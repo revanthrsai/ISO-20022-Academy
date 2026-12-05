@@ -487,64 +487,6 @@ function currentNavPage() {
     return NAV_ORDER.includes(page) ? page : NAV_ORDER[0];
 }
 
-// The Library reading order: every article, level ascending, each level by num
-// — the exact order the Library index renders them in.
-function orderedArticleIds() {
-    if (typeof ACADEMY_TOC === 'undefined') return [];
-    const levels = Array.from(new Set(ACADEMY_TOC.map(function (x) { return x.level; }))).sort(function (m, n) { return m - n; });
-    const ids = [];
-    levels.forEach(function (l) { getArticlesByLevel(l).forEach(function (x) { ids.push(x.id); }); });
-    return ids;
-}
-
-// Step the header arrows. Context-aware:
-//   • reading a Library article  → prev / next article (past an end → the Library index)
-//   • reading a History chapter  → prev / next ready chapter (past an end → the History landing)
-//   • on a top-level page        → prev / next section through NAV_ORDER
-function stepNav(dir) {
-    if (window.__currentArticle) {
-        const order = orderedArticleIds();
-        const i = order.indexOf(window.__currentArticle);
-        if (i !== -1) {
-            const j = i + dir;
-            if (j < 0 || j >= order.length) { navigate('library'); return; }
-            openArticle(order[j]);
-            return;
-        }
-    }
-    if (window.__currentHistory && typeof HISTORY_CHAPTERS !== 'undefined') {
-        const ready = HISTORY_CHAPTERS.filter(function (c) { return c.status === 'ready'; });
-        const i = ready.findIndex(function (c) { return c.slug === window.__currentHistory; });
-        if (i !== -1) {
-            const j = i + dir;
-            if (j < 0 || j >= ready.length) { navigate('history'); return; }
-            openHistoryChapter(ready[j].slug);
-            return;
-        }
-    }
-    const i = NAV_ORDER.indexOf(currentNavPage());
-    const next = i + dir;
-    if (next < 0 || next >= NAV_ORDER.length) return;
-    navigate(NAV_ORDER[next]);
-}
-
-// Enable/disable the arrows. While reading an article or chapter both stay live
-// (a step past either end drops back to that section's index); on a top-level
-// page they dim at the ends of NAV_ORDER.
-function updateNavArrows() {
-    const prev = document.getElementById('nav-prev');
-    const next = document.getElementById('nav-next');
-    if (!prev || !next) return;
-    if (window.__currentArticle || window.__currentHistory) {
-        prev.disabled = false;
-        next.disabled = false;
-        return;
-    }
-    const i = NAV_ORDER.indexOf(currentNavPage());
-    prev.disabled = (i <= 0);
-    next.disabled = (i >= NAV_ORDER.length - 1);
-}
-
 function navigate(page, evt) {
     if (page === 'reference') page = 'glossary'; // the Reference tab opens on the Glossary
     const content = document.getElementById('content');
@@ -570,7 +512,6 @@ function navigate(page, evt) {
     navItems.forEach(item => item.classList.remove('active'));
     if (triggerEl) triggerEl.classList.add('active');
     moveNavIndicator();
-    updateNavArrows();
 
     // Close detail panel
     closeDetailPanel();
@@ -1203,7 +1144,6 @@ function renderHistoryChapter(slug){
     const hNav = document.querySelector('.nav-item[data-page="history"]');
     if (hNav) hNav.classList.add('active');
     if (typeof moveNavIndicator === 'function') moveNavIndicator();
-    if (typeof updateNavArrows === 'function') updateNavArrows();
 
     content.innerHTML = historyChapterHtml(ch, index);
     setTitle(ch.title + ' · History');

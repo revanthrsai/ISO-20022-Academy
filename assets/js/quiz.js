@@ -479,7 +479,6 @@ function openQuiz(level) {
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
     const libNav = document.querySelector('.nav-item[data-page="library"]');
     if (libNav) libNav.classList.add('active');
-    if (typeof updateNavArrows === 'function') updateNavArrows();
     content.innerHTML = '<div class="page"><div id="quiz-root"></div></div>';
     Quiz.start('quiz-root', level);
 }

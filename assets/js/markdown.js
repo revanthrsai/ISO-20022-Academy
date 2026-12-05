@@ -604,7 +604,6 @@ async function openArticle(id) {
     const libNav = document.querySelector('.nav-item[data-page="library"]');
     if (libNav) libNav.classList.add('active');
     if (typeof moveNavIndicator === 'function') moveNavIndicator();
-    if (typeof updateNavArrows === 'function') updateNavArrows();
 
     content.innerHTML = '<div class="page"><div class="article-loading">Loading the article…</div></div>';
     try {

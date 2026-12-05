@@ -5,9 +5,10 @@
 }
 
 :root {
-    /* ===== WARM PAPER + EMERALD (single light theme) ==================
-       Warm off-white paper, deep green-black ink, emerald as the one
-       accent. Dark mode was retired 2026-07 - this is the only theme. */
+    /* Warm Paper + Emerald is the default; dark overrides below. */
+    color-scheme: light;
+    --reader-text: #2C3B34;
+    --reader-em: #16221C;
     --bg: #FAF9F5;
     --bg-deep: #F1EFE8;
     --surface: #FFFFFF;
@@ -179,6 +180,26 @@
     --cine-vignette: radial-gradient(80% 80% at 50% 44%, transparent 56%, rgba(244,242,235,0.58) 100%);
     --cine-feather-color: var(--bg-deep);
 }
+
+/* Forest + Emerald shares the same layout and component tokens. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101A17; --bg-deep: #0B1310;
+    --surface: #1A2923; --surface-alt: #16231E; --surface-hi: #25382F;
+    --primary-text: #6DDFB1; --primary-bright: #40D69D;
+    --text: #EDF3EE; --text-muted: #B0C0B5; --text-secondary: #B0C0B5; --text-faint: #A1B3A7;
+    --reader-text: #D5E2D9; --reader-em: #E5EEE8;
+    --border: #304238; --border-hi: #455D4F;
+    --glass-bg: rgba(22,35,30,.82); --glass-bg-strong: rgba(26,41,35,.94);
+    --glass-border: rgba(176,208,187,.16); --glass-highlight: rgba(204,235,215,.08);
+    --glass-tint: rgba(109,223,177,.06); --glass-tint-strong: rgba(109,223,177,.12);
+    --shadow-sm: 0 2px 6px rgba(0,0,0,.3);
+    --shadow: 0 10px 30px -10px rgba(0,0,0,.5);
+    --glass-shadow: 0 16px 50px -14px rgba(0,0,0,.5);
+    --cine-tint: linear-gradient(168deg, rgba(11,19,16,.2), rgba(11,19,16,.5));
+    --cine-vignette: radial-gradient(80% 80% at 50% 44%, transparent 56%, rgba(11,19,16,.7) 100%);
+}
+:root[data-theme="dark"] .md-body a { color: var(--primary-text); }
 
 /* ===== HISTORY PAGE — PINNED SCRUB TIMELINE (Apple spec-page style) ===== */
 .scrub-section {
@@ -746,39 +767,27 @@ body {
     gap: 16px;
 }
 
-/* prev/next section arrows — glass pill */
-.nav-arrows {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 32px;
-    padding: 2px;
-    background-color: var(--glass-bg-strong);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--glass-border);
-    border-radius: 50px;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 -1px 0 var(--glass-highlight);
+/* Sun / moon switch */
+.theme-toggle {
+    position: relative; display: inline-flex; align-items: center; justify-content: space-around;
+    flex: 0 0 auto; width: 76px; height: 40px; padding: 3px;
+    border: 1px solid var(--border-hi); border-radius: var(--radius-pill);
+    background: var(--surface-alt); color: var(--text-muted); cursor: pointer;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.08);
 }
-.nav-arrow {
-    width: 30px;
-    height: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    border-radius: 50px;
-    cursor: pointer;
-    transition: color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+.theme-toggle-thumb {
+    position: absolute; left: 3px; top: 3px; width: 32px; height: 32px;
+    border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-sm);
+    transition: transform .2s ease;
 }
-.nav-arrow:hover { color: var(--text); background-color: var(--glass-border); }
-.nav-arrow:active { transform: scale(0.92); }
-.nav-arrow:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
-.nav-arrow svg { display: block; }
-.nav-arrow:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--primary-bright); }
+.theme-toggle svg { position: relative; z-index: 1; pointer-events: none; }
+.theme-toggle .theme-sun { color: var(--primary-text); }
+.theme-toggle[aria-checked="true"] .theme-toggle-thumb { transform: translateX(36px); }
+.theme-toggle[aria-checked="true"] .theme-sun { color: var(--text-muted); }
+.theme-toggle[aria-checked="true"] .theme-moon { color: var(--primary-text); }
+.theme-toggle:hover { border-color: var(--primary-text); }
+.theme-toggle:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .theme-toggle-thumb { transition: none; } }
 
 /* ===== MAIN LAYOUT ===== */
 .main-container {
@@ -3985,7 +3994,7 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
     font-family: var(--font-serif);
     font-size: 18.5px;
     line-height: 1.72;
-    color: #2C3B34;
+    color: var(--reader-text);
 }
 .md-body > *:first-child { margin-top: 0; }
 .md-body p { margin: 0 0 22px; }
@@ -4015,7 +4024,7 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
     margin: 26px 0 10px;
 }
 .md-body strong { color: var(--text); font-weight: 700; }
-.md-body em { color: #16221C; }
+.md-body em { color: var(--reader-em); }
 .md-body a { color: var(--primary-hover); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--primary-deep); }
 .md-body a:hover { color: var(--primary-text); }
 
@@ -4061,7 +4070,7 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
 }
 .md-body pre code {
     font-size: 13px;
-    color: #2C3B34;
+    color: var(--reader-text);
     background: none;
     border: none;
     padding: 0;
@@ -4092,7 +4101,7 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
 .md-body td {
     padding: 11px 14px;
     border-bottom: 1px solid var(--border);
-    color: #2C3B34;
+    color: var(--reader-text);
     vertical-align: top;
 }
 .md-body tr:last-child td { border-bottom: none; }
@@ -4319,7 +4328,7 @@ input, textarea, select, [contenteditable="true"], .xml-readonly {
 /* ---- #1 Library reader: readable body text in LIGHT mode ---------------- */
 /* .md-body had a hardcoded near-white (#DCE6E1) that never flipped, so only
    bold (var(--text)) stayed visible on the light background. */
-/* (single light theme: reader ink is set directly on .md-body above) */
+/* Reader ink follows the theme through --reader-text. */
 
 /* ---- #2 Hero video backdrop (replaced the animated financial stream) ---- */
 @media (prefers-reduced-motion: reduce) {

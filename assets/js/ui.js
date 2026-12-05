@@ -369,4 +369,22 @@ function applyGlossaryHash() {
     if (box) box.value = glossaryState.q;
 }
 
-// Theme system retired 2026-07: the site ships one theme (Warm Paper + Emerald).
+// Persist the reader's choice when storage is available.
+(function () {
+    const toggle = document.getElementById('theme-toggle');
+    if (!toggle) return;
+    function applyTheme(dark) {
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        toggle.setAttribute('aria-checked', String(dark));
+        toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+    applyTheme(document.documentElement.dataset.theme === 'dark');
+    toggle.addEventListener('click', function () {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        applyTheme(dark);
+        try { localStorage.setItem('iso-theme', dark ? 'dark' : 'light'); } catch (_) {}
+    });
+    window.addEventListener('storage', function (event) {
+        if (event.key === 'iso-theme' || event.key === null) applyTheme(event.newValue === 'dark');
+    });
+})();
