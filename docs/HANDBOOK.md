@@ -39,8 +39,8 @@ Every feature answers one of four questions:
 academy (History, Library, Playground, Glossary) deploys to **GitHub Pages** from
 `main` via GitHub Actions, with Decap CMS at `/admin` and the Library registry
 generated from content frontmatter on every deploy (§6). Behind it runs a
-separate **Spring Boot + Prowide** service (`/transform-api`, on Render) that
-performs live **MT ⇄ MX** transformation. Also shipped since the original five
+separate **Python / FastAPI** service (`/ai-api`, on Render) that
+performs live **MT ⇄ MX** translation with a rules engine and AI fallback. Also shipped since the original five
 phases: per-lesson SEO pages, a static-JSON message catalogue, per-level quizzes,
 a ⌘K command palette, a live compliance calendar, and a status page. The
 full-stack architecture and operations are documented in **§9**.
@@ -311,7 +311,6 @@ assets/js/motion.js        motion design system (reduced-motion gated)
 assets/js/preloader.js     one-time intro animation
 
 ai-api/                    the Translator service: rules engine first, Gemini as fallback — see §9
-transform-api/             the retired Spring Boot + Prowide engine (no longer called by the site)
 ```
 
 The Playground is the **Live Translator** (2026-10): pick a Source format (a valid
@@ -527,7 +526,7 @@ translating and checking payment messages.
   `POST /api/repair`, and the private `/api/admin/*` used by `/insights/`.
 - Details, limits and env vars: `ai-api/README.md`.
 
-The old Java service in `/transform-api` is kept for reference only.
+The retired Java service was removed during repository cleanup; its source remains in Git history.
 
 ### Hosting & services
 

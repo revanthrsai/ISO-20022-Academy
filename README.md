@@ -90,7 +90,6 @@ The web-facing folders **must** stay at the repo root — GitHub Pages serves th
 | `admin/` | Decap CMS panel at `/admin` for authoring lessons | ✅ |
 | `scripts/` | Zero-dependency Node build scripts (run in CI) | build-time |
 | `ai-api/` | The **Translator service**: rules engine + Google ADK/Gemini fallback (Render) | separate, not published |
-| `transform-api/` | The retired Java + Prowide engine, kept for reference | not published |
 | `docs/` | Project documentation — start with [`HANDBOOK.md`](./docs/HANDBOOK.md) | — |
 | `.github/workflows/` | The GitHub Pages deploy pipeline | CI |
 

@@ -62,10 +62,10 @@ jobs:
           npx --yes esbuild assets/css/style.css --minify --allow-overwrite --outfile=assets/css/style.css
 
       # Publish only what the website serves. The Translator service (ai-api),
-      # the retired Java engine, docs and build scripts stay in the repo only.
+      # docs and build scripts stay in the repo only.
       - name: Collect the web-facing files
         run: |
-          rsync -a --exclude='.git' --exclude='.github' --exclude='ai-api' --exclude='transform-api' \
+          rsync -a --exclude='.git' --exclude='.github' --exclude='ai-api' \
                 --exclude='docs' --exclude='scripts' --exclude='README.md' --exclude='LICENSE' \
                 --exclude='_site' ./ _site/
 
