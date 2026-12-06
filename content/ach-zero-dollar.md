@@ -2,7 +2,7 @@
 title: "Three Ways to Send a $0 ACH Entry"
 level: 300
 category: U.S. ACH
-num: 709
+num: 718
 summary: "Tell a prenote, zero-dollar remittance, and a Notification of Change apart by the job each one does."
 minutes: 5
 updated: 2026-12-06

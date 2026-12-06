@@ -2,7 +2,7 @@
 title: "From pain.001 to ACH: Trace Invoice 0042"
 level: 200
 category: U.S. ACH
-num: 706
+num: 712
 summary: "Compare a corporate credit instruction with the data that appears in an illustrative ACH entry."
 minutes: 5
 updated: 2026-12-06

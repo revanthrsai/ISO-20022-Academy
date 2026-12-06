@@ -2,7 +2,7 @@
 title: "Read Your First ACH File"
 level: 200
 category: U.S. ACH
-num: 704
+num: 706
 summary: "Open a simplified payroll file, identify the roles of each record, and reconcile the batch controls."
 minutes: 5
 updated: 2026-12-06

@@ -2,7 +2,7 @@
 title: "Three ACH Codes, Three Different Jobs"
 level: 200
 category: U.S. ACH
-num: 705
+num: 707
 summary: "Read a payroll batch and a supplier payment without confusing SEC, service class, and transaction codes."
 minutes: 5
 updated: 2026-12-06

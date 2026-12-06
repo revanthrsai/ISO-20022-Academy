@@ -2,7 +2,7 @@
 title: "ACH Reversals: Correct an Eligible Error"
 level: 300
 category: U.S. ACH
-num: 708
+num: 717
 summary: "Work through an erroneous payroll credit and identify who sends the correcting entry and in which direction."
 minutes: 5
 updated: 2026-12-06

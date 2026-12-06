@@ -2,7 +2,7 @@
 title: "ACH Returns: The Entry Comes Back"
 level: 300
 category: U.S. ACH
-num: 707
+num: 715
 summary: "Trace an insufficient-funds return and distinguish its reason from a file acknowledgment or a reversal."
 minutes: 5
 updated: 2026-12-06
