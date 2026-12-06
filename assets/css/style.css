@@ -5153,7 +5153,7 @@ body.pg2-locked { overflow: hidden; }
 .learn-section > summary { font-size: clamp(16px, 2.3vw, 20px); }
 .learn-section-count { color: var(--text-muted); font-size: 13px; font-weight: 400; margin-inline-start: 8px; white-space: nowrap; }
 .learn-section-description { color: var(--text-muted); margin: 0 0 12px; }
-.learn-section-quizzes { margin-top: 12px; }
+.learn-section-quiz { margin-top: 12px; }
 
 .course-outline { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
 .cs-item + .cs-item { border-top: 1px solid var(--border); }

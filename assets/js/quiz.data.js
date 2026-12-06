@@ -1,8 +1,9 @@
 // ===========================================================================
-// quiz.data.js  —  Per-level knowledge-check questions for the Library.
+// quiz.data.js  —  Knowledge-check questions for the Library.
 // ===========================================================================
 // Fresh, scenario-based retrieval practice — deliberately harder than the
-// inline {{check}} gut-checks embedded in lessons. One quiz per Library level.
+// inline {{check}} gut-checks embedded in lessons. Existing question IDs and
+// authoring groups stay intact; quiz.js groups questions by their lesson links.
 //
 // All content data lives here (per project convention); the quiz UI in
 // assets/js/quiz.js reads this object and never hardcodes questions.
@@ -165,11 +166,11 @@ const ACADEMY_QUIZ = {
                 {
                     id: "q-200-4",
                     type: "boolean",
-                    prompt: "The Business Application Header (head.001 / BAH) lets a network route a message without opening the business payload inside.",
+                    prompt: "When a service uses the Business Application Header (head.001 / BAH), it can read sender and receiver identifiers from that header.",
                     ref: "201-business-application-header",
                     tags: ["BAH", "head.001", "routing"],
                     answer: true,
-                    explanation: "True. The BAH is the envelope: who sent it, who it's for, what's inside. The network routes on the envelope, just like a postal system delivers without reading the letter."
+                    explanation: "True. The BAH can identify the sender, receiver, and business message. The service's rules determine when the header is required and how it is used."
                 },
                 {
                     id: "q-200-5",
@@ -469,16 +470,16 @@ const ACADEMY_QUIZ = {
                 {
                     id: "q-600-5",
                     type: "multi",
-                    prompt: "From November 2026, which address shapes are permitted for in-scope CBPR+ parties? (Select all that apply.)",
+                    prompt: "Which formats are permitted for a supplied postal address covered by the CBPR+ rule effective 14 November 2026? (Select all that apply.)",
                     ref: "603-structured-addresses",
                     tags: ["structured address", "cbpr+", "2026 deadline"],
                     options: [
                         { text: "Fully structured — every component in its named element, no AdrLine", correct: true },
                         { text: "Hybrid — town and country structured, plus up to two AdrLine lines", correct: true },
                         { text: "Purely free-text AdrLine only", correct: false },
-                        { text: "No address at all", correct: false }
+                        { text: "A hybrid address with a town in free text and no designated country field", correct: false }
                     ],
-                    explanation: "Two shapes are allowed — fully structured, or hybrid — and both share the same floor: town and country, structured, always. Addresses made only of free-text AdrLine stop being acceptable."
+                    explanation: "A supplied in-scope address can be fully structured or hybrid. Both formats require town and country in their designated fields."
                 }
             ]
         }

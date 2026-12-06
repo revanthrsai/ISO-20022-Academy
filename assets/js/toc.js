@@ -81,7 +81,6 @@ const ACADEMY_LEARNING = {
         {
             id: 'fundamentals', name: 'Fundamentals',
             blurb: 'See how money moves and what payment systems do.',
-            quizzes: [100, 200],
             lessons: [
                 '101-what-is-money', '102-what-is-a-payment', '105-payment-participants',
                 '102-clearing-and-settlement', '103-payment-lifecycle', '209-what-is-iso-20022',
@@ -92,7 +91,6 @@ const ACADEMY_LEARNING = {
         {
             id: 'practice', name: 'ISO 20022 in Practice',
             blurb: 'Read messages, trace payments, and work through common exceptions.',
-            quizzes: [300, 400, 500],
             lessons: [
                 '305-message-lifecycle', '306-anatomy-of-a-message', '301-pain-family',
                 '302-pain-001', '302-pacs-family', '301-pacs-008', '303-camt-family',
@@ -104,7 +102,6 @@ const ACADEMY_LEARNING = {
         {
             id: 'advanced', name: 'Advanced Topics',
             blurb: 'Explore cross-border routing, investigations, reconciliation, and field rules.',
-            quizzes: [600],
             lessons: [
                 '101-nostro-vostro', '207-cbpr-and-hvps', '208-the-end-of-mt',
                 '311-camt-053-reconciliation', '312-pacs-009-cover', '401-camt-056-cancellation',

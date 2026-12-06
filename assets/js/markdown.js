@@ -309,13 +309,12 @@ const Articles = (function () {
     function indexHtml() {
         const sections = getLearningSections(ACADEMY_TOC).map(section => {
             const count = section.items.filter(a => a.status !== 'draft').length;
-            const quizzes = typeof Quiz !== 'undefined' && Quiz.ctaHtml
-                ? section.quizzes.map(level => Quiz.ctaHtml(level).replace(' data-reveal="up"', '')).join('') : '';
+            const quiz = typeof Quiz !== 'undefined' ? Quiz.ctaHtml(section.id) : '';
             return `<details class="course-browse learn-section" id="learn-${section.id}">
                 <summary>${esc(section.name)} <span class="learn-section-count">${count} lessons</span></summary>
                 <p class="learn-section-description">${esc(section.blurb)}</p>
                 <ol class="cs-lessons course-outline">${section.items.map(lessonRowHtml).join('')}</ol>
-                ${quizzes ? `<details class="course-browse learn-section-quizzes"><summary>Section quizzes</summary>${quizzes}</details>` : ''}
+                ${quiz}
             </details>`;
         }).join('');
         const path = beginnerLessons();

@@ -1,9 +1,9 @@
 // =============================================================================
-// quiz.js  —  Per-level knowledge quiz (Session: Track 2 / task 8)
+// quiz.js  —  Knowledge quizzes for the Learn sections
 // -----------------------------------------------------------------------------
-// Renders a scenario-based quiz for a Library level from ACADEMY_QUIZ
+// Renders a scenario-based quiz from questions linked to the section's lessons
 // (assets/js/quiz.data.js). Self-contained: one global `Quiz` object plus a
-// global `openQuiz(level)` entry point, its own injected styles (theme-aware via
+// global `openQuiz(sectionId)` entry point, its own injected styles (theme-aware via
 // the shared CSS variables), and a small localStorage best-score store. No
 // dependencies beyond the DOM and the quiz data.
 //
@@ -25,24 +25,24 @@ const Quiz = (function () {
         try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
         catch (e) { /* private mode / quota — best score just won't persist */ }
     }
-    function getBest(level) {
+    function getBest(sectionId) {
         const s = readStore();
-        return s[String(level)] || null;
+        return s[sectionId] || null;
     }
-    function saveBest(level, rec) {
+    function saveBest(sectionId, rec) {
         const s = readStore();
-        const prev = s[String(level)];
-        if (!prev || rec.pct > prev.pct) { s[String(level)] = rec; writeStore(s); }
+        const prev = s[sectionId];
+        if (!prev || rec.pct > prev.pct) { s[sectionId] = rec; writeStore(s); }
     }
 
     // ---- data helpers -------------------------------------------------------
-    function levelData(level) {
+    function sectionData(id) {
         if (typeof ACADEMY_QUIZ === 'undefined') return null;
-        return (ACADEMY_QUIZ.levels || []).find(l => l.level === Number(level)) || null;
-    }
-    function hasQuestions(level) {
-        const l = levelData(level);
-        return !!(l && l.questions && l.questions.length);
+        const section = getLearningSections(ACADEMY_TOC).find(s => s.id === id);
+        if (!section) return null;
+        const lessonIds = new Set(section.items.filter(a => a.status !== 'draft').map(a => a.id));
+        const questions = ACADEMY_QUIZ.levels.flatMap(group => group.questions).filter(q => lessonIds.has(q.ref));
+        return { title: section.name, blurb: section.blurb, questions };
     }
     function passPct() {
         return (typeof ACADEMY_QUIZ !== 'undefined' && ACADEMY_QUIZ.meta && ACADEMY_QUIZ.meta.passPct) || 70;
@@ -73,28 +73,25 @@ const Quiz = (function () {
 
     // ---- live quiz state ----------------------------------------------------
     let root = null;           // container element
-    let state = null;          // { level, meta, questions, idx, results[], sel, checked }
+    let state = null;
 
-    function start(containerId, level) {
-        root = document.getElementById(containerId);
+    function start(containerId, sectionId) {
+        const nextRoot = document.getElementById(containerId);
+        if (root !== nextRoot) {
+            root?.removeEventListener('click', onClick);
+            root = nextRoot;
+            root?.addEventListener('click', onClick);
+        }
         if (!root) return;
-        const meta = levelData(level);
+        const meta = sectionData(sectionId);
         if (!meta || !meta.questions || !meta.questions.length) {
-            root.innerHTML = `<div class="quiz"><p class="quiz-empty">No quiz questions for this level yet — check back soon.</p></div>`;
+            root.innerHTML = `<div class="quiz"><p class="quiz-empty">No quiz questions for this section yet.</p></div>`;
             return;
         }
-        state = { level: Number(level), meta, questions: meta.questions, idx: 0, results: [], sel: null, checked: false };
-        bind();
+        state = { sectionId, meta, questions: meta.questions, idx: 0, results: [], sel: null, checked: false };
         renderIntro();
     }
 
-    // single delegated handler for the whole quiz
-    let bound = false;
-    function bind() {
-        if (bound || !root) return;
-        bound = true;
-        root.addEventListener('click', onClick);
-    }
     function onClick(e) {
         const el = e.target.closest('[data-action]');
         if (!el || !root.contains(el)) return;
@@ -111,7 +108,7 @@ const Quiz = (function () {
     // ---- INTRO --------------------------------------------------------------
     function renderIntro() {
         const m = state.meta;
-        const best = getBest(state.level);
+        const best = getBest(state.sectionId);
         const n = state.questions.length;
         const bestHtml = best ? `
             <div class="quiz-best">Your best: <strong>${best.correct}/${best.total}</strong> (${best.pct}%)</div>` : '';
@@ -119,7 +116,7 @@ const Quiz = (function () {
         <div class="quiz">
             <button class="quiz-back" data-action="library">← Library</button>
             <div class="quiz-intro">
-                <div class="quiz-eyebrow">Level ${state.level} · Knowledge check</div>
+                <div class="quiz-eyebrow">Section quiz</div>
                 <h2 class="quiz-title">${esc(m.title)}</h2>
                 <p class="quiz-blurb">${esc(m.blurb || '')}</p>
                 <div class="quiz-meta">
@@ -266,7 +263,7 @@ const Quiz = (function () {
         const correct = state.results.filter(r => r.correct).length;
         const pct = Math.round(correct / total * 100);
         const passed = pct >= passPct();
-        saveBest(state.level, { correct, total, pct, at: new Date().toISOString() });
+        saveBest(state.sectionId, { correct, total, pct, at: new Date().toISOString() });
 
         const verdict = passed
             ? { t: 'Passed', m: pctMessage(pct, true) }
@@ -290,7 +287,7 @@ const Quiz = (function () {
                     <span class="quiz-score-frac">${correct}/${total}</span>
                 </div>
                 <div class="quiz-result-body">
-                    <div class="quiz-eyebrow">Level ${state.level} · ${esc(state.meta.title)}</div>
+                    <div class="quiz-eyebrow">${esc(state.meta.title)} · Quiz results</div>
                     <h2 class="quiz-result-title">${verdict.t}</h2>
                     <p class="quiz-result-msg">${esc(verdict.m)}</p>
                     <div class="quiz-result-actions">
@@ -309,10 +306,10 @@ const Quiz = (function () {
     }
 
     function pctMessage(pct, passed) {
-        if (pct === 100) return 'A perfect run. You could teach this level.';
-        if (passed) return 'Solid — you have the fundamentals of this level down.';
+        if (pct === 100) return 'You answered every question correctly.';
+        if (passed) return 'You passed. Review any questions you missed below.';
         if (pct >= 50) return 'Close. Review the ones you missed and run it again.';
-        return 'Worth another read through the level before you retake this.';
+        return 'Review the linked lessons before you try again.';
     }
 
     function shareResult(btn) {
@@ -440,25 +437,19 @@ const Quiz = (function () {
 
     // ---- public API ---------------------------------------------------------
     return {
-        hasQuestions,
-        levelData,
         getBest,
-        start(containerId, level) { injectStyles(); start(containerId, level); },
-        ctaHtml(level) {
-            // Only surface a level's quiz once it's "ready" (fully authored).
-            // Task 9 raises the other levels above this threshold; until then
-            // only the complete Level 300 pilot appears on the live Library.
-            const READY_MIN = 5;
-            const l = levelData(level);
-            if (!l || !l.questions || l.questions.length < READY_MIN) return '';
-            const n = l.questions.length;
-            const best = getBest(level);
+        start(containerId, sectionId) { injectStyles(); start(containerId, sectionId); },
+        ctaHtml(sectionId) {
+            const section = sectionData(sectionId);
+            if (!section?.questions.length) return '';
+            const n = section.questions.length;
+            const best = getBest(sectionId);
             const bestHtml = best ? `<span class="quiz-cta-best">Best ${best.pct}%</span>` : '';
             return `
-                <button class="quiz-cta" data-reveal="up" onclick="openQuiz(${Number(level)})" aria-label="Take the Level ${Number(level)} quiz">
+                <button class="quiz-cta learn-section-quiz" type="button" onclick="openQuiz('${esc(sectionId)}')" aria-label="Take the ${esc(section.title)} quiz">
                     <span class="quiz-cta-ico" aria-hidden="true">?</span>
                     <span class="quiz-cta-body">
-                        <span class="quiz-cta-title">Test yourself on Level ${Number(level)}</span>
+                        <span class="quiz-cta-title">${esc(section.title)} quiz</span>
                         <span class="quiz-cta-sub">${n} scenario-based question${n === 1 ? '' : 's'} — see what stuck.</span>
                     </span>
                     ${bestHtml}
@@ -469,7 +460,7 @@ const Quiz = (function () {
 })();
 
 // Global entry point — renders the quiz into the main content area.
-function openQuiz(level) {
+function openQuiz(sectionId) {
     const content = document.getElementById('content');
     if (!content) return;
     if (typeof closeDetailPanel === 'function') closeDetailPanel();
@@ -480,5 +471,5 @@ function openQuiz(level) {
     const libNav = document.querySelector('.nav-item[data-page="library"]');
     if (libNav) libNav.classList.add('active');
     content.innerHTML = '<div class="page"><div id="quiz-root"></div></div>';
-    Quiz.start('quiz-root', level);
+    Quiz.start('quiz-root', sectionId);
 }
