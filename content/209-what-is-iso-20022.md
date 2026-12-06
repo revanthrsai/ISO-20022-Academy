@@ -16,6 +16,14 @@ status: published
 
 You've read pacs.008s and camt.053s for a whole Library without ever asking what ISO 20022 actually *is*. Time to look straight at it — and, in keeping with everything else here, to work out the answer before it's handed to you.
 
+## Where the rules fit in Invoice 0042
+
+In Level 100, Bob asked his bank to pay Sweety. Now follow that instruction through one example bank. Banks can arrange these components differently.
+
+{{flow:Invoice 0042 through one bank|Bob’s app ~ sends the payment request|-> request|Bank gateway ~ checks the incoming request and hands it off|-> instruction|Payment hub ~ chooses the route and prepares the instruction|-> interbank message|Payment system ~ carries the instruction and applies its clearing and settlement arrangements}}
+
+**ISO 20022** gives the interbank instruction a shared vocabulary, such as fields for the payer, payee, and amount. The **service’s usage guideline** tells the bank how those fields must be used on the selected route. For example, it can require town and country in designated address fields. The hub can apply those checks before sending the instruction, and the receiving service can check the message again.
+
 ## What would it take to make finance agree?
 
 {{think}}

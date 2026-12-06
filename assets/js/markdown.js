@@ -320,14 +320,12 @@ const Articles = (function () {
     function indexHtml() {
         const levels = Object.keys(ACADEMY_LEVELS).map(Number).sort((a, b) => a - b);
         const opened = openSections();
-        let totalMinutes = 0;
         const sections = levels.map(lvl => {
             const meta = ACADEMY_LEVELS[lvl];
             const items = getArticlesByLevel(lvl);
             if (!items.length) return '';
             const published = items.filter(a => a.status !== 'draft');
             const minutes = published.reduce((s, a) => s + (Number(a.minutes) || 0), 0);
-            totalMinutes += minutes;
             const done = (typeof Progress !== 'undefined')
                 ? published.filter(a => Progress.isLearned(a.id)).length : 0;
             const pct = published.length ? Math.round(done / published.length * 100) : 0;
@@ -356,46 +354,26 @@ const Articles = (function () {
                 </li>`;
         }).join('');
 
-        const termCount = (typeof DATA !== 'undefined' && DATA.glossary) ? DATA.glossary.length : 0;
-        // Honest proof numbers for the hero strip — counted from the data, never typed in.
-        const lessonCount = (typeof ACADEMY_TOC !== 'undefined')
-            ? ACADEMY_TOC.filter(a => a.status !== 'draft').length : 0;
-        const workshopCount = (typeof WORKSHOPS !== 'undefined' && Array.isArray(WORKSHOPS.LIST))
-            ? WORKSHOPS.LIST.length : 0;
-        const hours = Math.round(totalMinutes / 6) / 10;
-
-        // The Library is the site's front door: a short course header, then the
-        // full course outline filling the page. The Glossary is reached from the
-        // footer and ⌘K, so it no longer competes here.
+        const path = beginnerLessons();
+        const hasProgress = typeof Progress !== 'undefined' && path.some(a => Progress.isLearned(a.id));
+        const next = path.find(a => typeof Progress === 'undefined' || !Progress.isLearned(a.id));
         return `
             <div class="course">
-                <div class="learn-head course-head" data-reveal-group>
+                <div class="learn-head course-head">
                     <div class="learn-head-copy">
-                        <div class="eyebrow" data-reveal="fade">The course &middot; free &middot; no signup</div>
-                        <h1 class="section-title" data-reveal="up">Learn ISO&nbsp;20022 the way you wish someone had taught you.</h1>
-                        <p class="section-description" data-reveal="up">
-                            ${levels.length} sections, from &ldquo;what is money&rdquo; to reading a real pacs.008.
-                            Open a section to see its chapters, or start at the beginning.
-                        </p>
-                        <div class="learn-hero-ctas" data-reveal="up">
-                            <a class="learn-hero-cta learn-hero-cta-primary" href="/library/101-what-is-money/">Start here &middot; Chapter 101 &rarr;</a>
-                            <button class="learn-hero-cta" onclick="translatorHome(event)">Try the Live Translator</button>
-                        </div>
-                        <div class="learn-hero-proof" data-reveal="up" aria-label="What's inside">
-                            <span>${lessonCount} lessons</span><span class="learn-hero-proof-dot" aria-hidden="true">&middot;</span>
-                            <span>about ${hours} hours</span><span class="learn-hero-proof-dot" aria-hidden="true">&middot;</span>
-                            <span>${workshopCount} workshops</span><span class="learn-hero-proof-dot" aria-hidden="true">&middot;</span>
-                            <span>${termCount} glossary terms</span>
-                        </div>
+                        <h1 class="section-title">Learn ISO&nbsp;20022 step by step</h1>
+                        <p class="section-description">Follow one payment from the basics through reading messages and applying usage guidelines.</p>
+                        ${next ? `<div class="learn-hero-ctas">
+                            <a class="learn-hero-cta learn-hero-cta-primary" href="/library/${next.id}/">
+                                ${hasProgress ? 'Continue with' : 'Start with'} ${esc(splitTitle(next.title).main)} &rarr;
+                            </a>
+                        </div>` : '<p>You’ve completed the beginner path.</p>'}
                     </div>
                 </div>
-                ${(typeof Progress !== 'undefined' && Progress.learnedCount()) ? progressNote() : ''}
-                <div class="course-bar">
-                    <span class="course-bar-label">Course outline</span>
-                    <button type="button" class="course-toggle" onclick="Articles.toggleAllSections(this)">Expand all</button>
-                </div>
-                <p>Follow “Next lesson” to trace Invoice 0042 from payment basics through message validation and field repair. Open the optional deep dives when you want more detail.</p>
-                <ol class="course-outline">${sections}</ol>
+                <details class="course-browse"${next ? '' : ' open'}>
+                    <summary>Browse all lessons</summary>
+                    <ol class="course-outline">${sections}</ol>
+                </details>
             </div>`;
     }
 
@@ -406,15 +384,6 @@ const Articles = (function () {
             if (el.open) set.add(lvl); else set.delete(lvl);
             localStorage.setItem(OUTLINE_KEY, JSON.stringify([...set]));
         } catch (e) { /* storage blocked — the outline still works, it just forgets */ }
-        const btn = document.querySelector('.course-toggle');
-        if (btn) btn.textContent = document.querySelector('.course-sec:not([open])') ? 'Expand all' : 'Collapse all';
-    }
-
-    function toggleAllSections(btn) {
-        const all = [...document.querySelectorAll('.course-sec')];
-        const open = all.some(d => !d.open);
-        all.forEach(d => { d.open = open; });
-        if (btn) btn.textContent = open ? 'Collapse all' : 'Expand all';
     }
 
     // ---- On-this-page TOC: give every h2 an id, collect the outline -------
@@ -503,8 +472,12 @@ const Articles = (function () {
             </div>`;
     }
 
+    function beginnerLessons() {
+        return ACADEMY_TOC.filter(a => a.status !== 'draft' && !a.deepDive);
+    }
+
     function lessonPager(entry) {
-        const path = ACADEMY_TOC.filter(a => a.status !== 'draft' && !a.deepDive);
+        const path = beginnerLessons();
         const index = path.findIndex(a => a.id === entry.id);
         if (index < 0) return '';
         const link = (lesson, direction, label) => `<a class="pager-link pager-${direction}" href="/library/${lesson.id}/" rel="${direction}">
@@ -528,28 +501,10 @@ const Articles = (function () {
             </div>`;
     }
 
-    // ---- Library progress note (Session 7.5) ------------------------------
-    function progressNote() {
-        if (typeof Progress === 'undefined' || typeof ACADEMY_TOC === 'undefined') return '';
-        const n = Progress.learnedCount();
-        const total = ACADEMY_TOC.length;
-        if (!n) {
-            const first = (typeof getArticlesByLevel === 'function' && (getArticlesByLevel(100) || [])
-                .filter(a => a.status !== 'draft')[0]) || null;
-            if (!first) return '';
-            return `<div class="learn-progress" data-reveal="fade">
-                New here? Start with
-                <a href="javascript:void(0)" class="learn-progress-start" onclick="openArticle('${first.id}')">${esc(first.title.split(/[?:]/)[0])}</a>
-                and use the lesson navigation to follow the beginner route. Mark lessons as learned to track your progress.</div>`;
-        }
-        return `<div class="learn-progress" data-reveal="fade"><span class="learn-progress-count">${n} of ${total}</span> lessons marked learned</div>`;
-    }
-
     return {
         load,
         indexHtml,
         rememberSection,
-        toggleAllSections,
         articleHtml,
         // expose for debugging
         _splitFrontmatter: splitFrontmatter

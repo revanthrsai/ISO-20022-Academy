@@ -39,34 +39,34 @@
 
 const ACADEMY_LEVELS = {
     100: {
-        name: 'Fundamentals',
-        tag: '100 · Fundamentals',
-        blurb: 'How money actually moves — value, trust, clearing, settlement, correspondent banking. No XML yet.'
+        name: 'Payment Fundamentals',
+        tag: '100 · Payment Fundamentals',
+        blurb: 'Follow a payment from instruction to settlement.'
     },
     200: {
-        name: 'Architecture',
-        tag: '200 · Architecture',
-        blurb: 'The machinery that moves money between and inside banks — the shared payment systems, the gateway, the hub, the switch, and the instant rails. Still no XML.'
+        name: 'Payment Systems & Rules',
+        tag: '200 · Payment Systems & Rules',
+        blurb: 'See how banks route payments and which rules apply.'
     },
     300: {
-        name: 'Message Deep Dives',
-        tag: '300 · Message Deep Dives',
-        blurb: 'The message families that move and confirm a payment — pain (you instruct your bank), pacs (banks pay each other), camt, and friends — each opened by purpose, lifecycle, and a sample message.'
+        name: 'Reading Payment Messages',
+        tag: '300 · Reading Payment Messages',
+        blurb: 'Read a payment instruction, a status report, and an account report.'
     },
     400: {
-        name: 'Exceptions',
-        tag: '400 · Exceptions',
-        blurb: 'When a payment goes wrong — the five exits off the happy path: reject, return, recall, reversal, and the investigations that hunt down a payment gone quiet. The one question behind them all: has the money settled yet?'
+        name: 'When Payments Go Wrong',
+        tag: '400 · When Payments Go Wrong',
+        blurb: 'Work out whether to reject, return, recall, reverse, or investigate.'
     },
     500: {
-        name: 'Case Studies',
-        tag: '500 · Case Studies',
-        blurb: 'Everything you have learned, put in motion. Real end-to-end flows — a single transfer, a payroll run, a cross-border payment — each one walked message by message, family by family, from the first tap to the final reconciled statement.'
+        name: 'Worked Payment Examples',
+        tag: '500 · Worked Payment Examples',
+        blurb: 'Trace a transfer, a payroll run, and a cross-border payment.'
     },
     600: {
-        name: 'Field Guides',
-        tag: '600 · Field Guides',
-        blurb: 'Zoom all the way in. One structured field per read — remittance information, the postal address, LEIs, purpose codes, the UETR — what it holds, why it is rich, and what breaks when it is abused.'
+        name: 'Usage Guidelines & Payment Fields',
+        tag: '600 · Usage Guidelines & Payment Fields',
+        blurb: 'Apply a guideline to remittance, postal addresses, and purpose codes.'
     }
 };
 

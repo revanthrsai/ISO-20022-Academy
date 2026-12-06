@@ -407,7 +407,8 @@ const simple = (rel, title, desc, body, extra) => writeShell(rel, {
 }, !(extra && extra.canonical));
 const lessonList = pages.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('');
 simple('library', 'The Library', 'A free ISO 20022 course in six sections, from what money is to reading a real pacs.008.',
-    `<ol>${lessonList}</ol>`, { canonical: '/' });
+    `<p><a href="/library/101-what-is-money/">Start with What Is Money?</a></p>
+    <details><summary>Browse all lessons</summary><ol>${lessonList}</ol></details>`, { canonical: '/' });
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
 simple('history', 'History', 'How money became information: five chapters from the first ledgers to ISO 20022.',
     `<ol>${chapters.map(c => `<li><a href="/history/${c.slug}/">${esc(c.title)}</a></li>`).join('')}</ol>`);

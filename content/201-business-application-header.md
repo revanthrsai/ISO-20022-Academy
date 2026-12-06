@@ -1,5 +1,5 @@
 ---
-title: "The Business Application Header: The Envelope Around Every Message"
+title: "The Business Application Header: Who Sent This Message and What Is It?"
 level: 200
 category: Architecture
 summary: "Before a bank reads what a message says, it reads the envelope: who sent it, who it's for, what's inside. That envelope is the BAH, and it's what lets a network route a payment without ever opening it."
