@@ -3476,12 +3476,11 @@ a.link:hover {
 .hero-stage {
     position: relative;
     isolation: isolate;
-    /* full-bleed out of the content-area padding, and pull up under the
-       transparent header so the opening fills the viewport */
+    /* Bleed horizontally beyond the content padding. The History intro and
+       its links sit above the video in normal flow. */
     width: calc(100% + var(--content-pad) * 2);
     margin-left: calc(var(--content-pad) * -1);
     margin-right: calc(var(--content-pad) * -1);
-    margin-top: calc(clamp(32px, 5vw, 72px) * -1);
     margin-bottom: clamp(16px, 3vw, 40px);
     /* match the 16:9 video frame so the whole globe is visible,
        capped by the viewport so it never overflows the first screen */
