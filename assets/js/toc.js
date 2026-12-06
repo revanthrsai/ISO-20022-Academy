@@ -39,33 +39,33 @@
 
 const ACADEMY_LEVELS = {
     100: {
-        name: 'Payment Fundamentals',
-        tag: '100 · Payment Fundamentals',
+        name: 'Fundamentals',
+        tag: '100 · Fundamentals',
         blurb: 'Follow a payment from instruction to settlement.'
     },
     200: {
-        name: 'Payment Systems & Rules',
-        tag: '200 · Payment Systems & Rules',
+        name: 'Architecture',
+        tag: '200 · Architecture',
         blurb: 'See how banks route payments and which rules apply.'
     },
     300: {
-        name: 'Reading Payment Messages',
-        tag: '300 · Reading Payment Messages',
+        name: 'Message Deep Dives',
+        tag: '300 · Message Deep Dives',
         blurb: 'Read a payment instruction, a status report, and an account report.'
     },
     400: {
-        name: 'When Payments Go Wrong',
-        tag: '400 · When Payments Go Wrong',
+        name: 'Exceptions',
+        tag: '400 · Exceptions',
         blurb: 'Work out whether to reject, return, recall, reverse, or investigate.'
     },
     500: {
-        name: 'Worked Payment Examples',
-        tag: '500 · Worked Payment Examples',
+        name: 'Case Studies',
+        tag: '500 · Case Studies',
         blurb: 'Trace a transfer, a payroll run, and a cross-border payment.'
     },
     600: {
-        name: 'Usage Guidelines & Payment Fields',
-        tag: '600 · Usage Guidelines & Payment Fields',
+        name: 'Field Guides',
+        tag: '600 · Field Guides',
         blurb: 'Apply a guideline to remittance, postal addresses, and purpose codes.'
     }
 };
@@ -76,45 +76,9 @@ const ACADEMY_LEARNING = {
         '101-what-is-money', '102-what-is-a-payment', '105-payment-participants',
         '102-clearing-and-settlement', '103-payment-lifecycle', '209-what-is-iso-20022'
     ],
-    workshop: 'follow-a-payment',
-    sections: [
-        {
-            id: 'fundamentals', name: 'Fundamentals',
-            blurb: 'See how money moves and what payment systems do.',
-            lessons: [
-                '101-what-is-money', '102-what-is-a-payment', '105-payment-participants',
-                '102-clearing-and-settlement', '103-payment-lifecycle', '209-what-is-iso-20022',
-                '201-payment-systems', '202-payment-gateway', '203-payment-hub',
-                '204-payment-switch', '205-real-time-payments'
-            ]
-        },
-        {
-            id: 'practice', name: 'ISO 20022 in Practice',
-            blurb: 'Read messages, trace payments, and work through common exceptions.',
-            lessons: [
-                '305-message-lifecycle', '306-anatomy-of-a-message', '301-pain-family',
-                '302-pain-001', '302-pacs-family', '301-pacs-008', '303-camt-family',
-                '201-business-application-header', '304-head-admi', '309-the-four-identifiers',
-                '310-status-reports', '501-customer-transfer', '502-payroll',
-                '407-the-r-transactions-map', '401-reject', '402-return'
-            ]
-        },
-        {
-            id: 'advanced', name: 'Advanced Topics',
-            blurb: 'Explore cross-border routing, investigations, reconciliation, and field rules.',
-            lessons: [
-                '101-nostro-vostro', '207-cbpr-and-hvps', '208-the-end-of-mt',
-                '311-camt-053-reconciliation', '312-pacs-009-cover', '401-camt-056-cancellation',
-                '403-recall', '404-reversal', '405-investigations', '408-reason-codes',
-                '409-new-investigations', '503-cross-border-payment', '504-treasury',
-                '505-end-to-end-payment-flow', '600-how-to-read-a-usage-guideline',
-                '601-remittance-information', '603-structured-addresses', '604-purpose-codes'
-            ]
-        }
-    ]
+    workshop: 'follow-a-payment'
 };
 
-// Keep newly published lessons discoverable until they are assigned a section.
 function isAchLesson(id) { return id.startsWith('ach-'); }
 
 function getAchSections(entries) {
@@ -130,18 +94,13 @@ function getAchSections(entries) {
     }));
 }
 
-function getLearningSections(entries) {
-    const byId = new Map(entries.filter(entry => !isAchLesson(entry.id)).map(entry => [entry.id, entry]));
-    let chapter = 101;
-    return ACADEMY_LEARNING.sections.map((section, index) => {
-        const items = section.lessons.map(id => {
-            const entry = byId.get(id);
-            byId.delete(id);
-            return entry;
-        }).filter(Boolean);
-        if (index === ACADEMY_LEARNING.sections.length - 1) items.push(...byId.values());
-        return { ...section, items: items.map(entry => ({ ...entry, displayNum: chapter++ })) };
-    });
+function getLibrarySections(entries) {
+    return Object.entries(ACADEMY_LEVELS).map(([key, meta]) => {
+        const level = Number(key);
+        const items = entries.filter(a => a.level === level && !isAchLesson(a.id))
+            .sort((a, b) => a.num - b.num);
+        return { level, ...meta, items };
+    }).filter(section => section.items.length);
 }
 
 // The article registry itself (ACADEMY_TOC) lives in assets/js/toc.data.js —

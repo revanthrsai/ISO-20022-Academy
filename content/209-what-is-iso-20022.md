@@ -3,7 +3,7 @@ title: "What Is ISO 20022? The Standard Behind Every Message"
 level: 200
 category: Architecture
 num: 201
-summary: "You've been reading pacs.008s and camt.053s for a whole Library. But what IS ISO 20022? Not a format. Not a network. A dictionary and a method — and once you see that, the whole standard stops feeling arbitrary."
+summary: "See how a shared vocabulary lets payment systems describe the same instruction, and how each network applies its own rules."
 minutes: 7
 updated: 2026-07-13
 tags: [iso 20022, standard, data dictionary, registry, meta-model, versions, maintenance cycle]

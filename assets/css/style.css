@@ -3731,10 +3731,20 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
     border: 1px solid var(--border);
     border-radius: 16px;
     cursor: pointer;
+    color: var(--text);
+    text-decoration: none;
     transition: transform var(--dur-fast) var(--ease-out),
                 border-color var(--dur-fast) var(--ease-out),
                 background var(--dur-fast) var(--ease-out),
                 box-shadow var(--dur-fast) var(--ease-out);
+}
+.course > .learn-level { margin-top: clamp(12px, 2vw, 28px); }
+.course > .learn-level .learn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1020px) {
+    .course > .learn-level .learn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+    .course > .learn-level .learn-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .learn-card:hover {
     transform: translateY(-3px);

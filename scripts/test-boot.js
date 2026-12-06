@@ -93,17 +93,17 @@ setTimeout(()=>{
   t('Library opens at its own URL', !!d.getElementById('learn-root') && w.location.pathname === '/library/');
 
   console.log('\n── spine + navigation ───────────────────────────────────');
-  t(`outline lists all ${lessons} lessons`, d.querySelectorAll('.cs-lesson').length === lessons);
-  const learningSections = [...d.querySelectorAll('.learn-sections > details')];
-  t('three learning sections start collapsed', learningSections.length === 3 && learningSections.every(s => !s.open));
-  t('chapters link to crawlable /library/ pages', d.querySelectorAll('a.cs-lesson-row[href^="/library/"]').length === lessons);
+  t(`card shelves list all ${lessons} lessons`, d.querySelectorAll('.learn-level .learn-card').length === lessons);
+  t('six numbered levels are visible', [...d.querySelectorAll('.learn-level-num')].map(el => el.textContent).join() === '100,200,300,400,500,600');
+  t('each level has a quiz', d.querySelectorAll('.learn-level .quiz-cta').length === 6);
+  t('chapters link to crawlable /library/ pages', d.querySelectorAll('a.learn-card[href^="/library/"]').length === lessons);
   t('no spine beside the outline', !d.body.classList.contains('has-spine'));
   w.navigate('workshop');
   t('nav to Workshop works', !!d.getElementById('ws-root'));
   t('no spine on the Workshop', !d.body.classList.contains('has-spine'));
   w.navigate('library');
   t('nav back to Library works', !!d.getElementById('learn-root'));
-  t('outline re-renders', d.querySelectorAll('.learn-sections > details').length === 3);
+  t('card shelves re-render', d.querySelectorAll('.learn-level').length === 6);
 
   console.log('\n── content wiring ───────────────────────────────────────');
   t('every workshop in LIST has a definition',

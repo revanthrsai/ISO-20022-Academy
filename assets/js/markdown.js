@@ -306,16 +306,46 @@ const Articles = (function () {
                     onclick="if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey){event.preventDefault();openArticle('${a.id}')}">${inner}</a></li>`;
     }
 
+    function lessonCardHtml(lesson) {
+        const draft = lesson.status === 'draft';
+        const learned = !draft && typeof Progress !== 'undefined' && Progress.isLearned(lesson.id);
+        const status = draft ? '<span class="learn-card-status">Coming soon</span>'
+            : learned ? '<span class="learn-card-done">✓ Learned</span>'
+                : `<span class="learn-card-min">${lesson.minutes} min read</span>`;
+        const tags = (lesson.tags || []).slice(0, 3).map(tag => `<span class="learn-tag">${esc(tag)}</span>`).join('');
+        const body = `
+            <div class="learn-card-top"><span class="learn-card-num">${lesson.num}</span>${status}</div>
+            <h3 class="learn-card-title">${titleHtml(lesson.title, 'title-tail title-tail-sm')}</h3>
+            <p class="learn-card-summary">${esc(lesson.summary)}</p>
+            <div class="learn-card-foot">
+                <div class="learn-tags">${tags}</div>
+                ${draft ? '' : '<span class="learn-card-go" aria-hidden="true">→</span>'}
+            </div>`;
+        return draft ? `<article class="learn-card is-draft">${body}</article>`
+            : `<a class="learn-card${learned ? ' is-learned' : ''}" href="/library/${lesson.id}/">${body}</a>`;
+    }
+
     function indexHtml() {
-        const sections = getLearningSections(ACADEMY_TOC).map(section => {
-            const count = section.items.filter(a => a.status !== 'draft').length;
-            const quiz = typeof Quiz !== 'undefined' ? Quiz.ctaHtml(section.id) : '';
-            return `<details class="course-browse learn-section" id="learn-${section.id}">
-                <summary>${esc(section.name)} <span class="learn-section-count">${count} lessons</span></summary>
-                <p class="learn-section-description">${esc(section.blurb)}</p>
-                <ol class="cs-lessons course-outline">${section.items.map(lessonRowHtml).join('')}</ol>
+        const sections = getLibrarySections(ACADEMY_TOC).map(section => {
+            const published = section.items.filter(lesson => lesson.status !== 'draft');
+            const learned = typeof Progress === 'undefined' ? 0 : published.filter(lesson => Progress.isLearned(lesson.id)).length;
+            const pct = published.length ? Math.round(learned / published.length * 100) : 0;
+            const quiz = typeof Quiz !== 'undefined' ? Quiz.ctaHtml(section.level) : '';
+            return `<section class="learn-level" aria-labelledby="learn-level-${section.level}">
+                <header class="learn-level-head">
+                    <span class="learn-level-num">${section.level}</span>
+                    <div>
+                        <h2 class="learn-level-name" id="learn-level-${section.level}">${esc(section.name)}</h2>
+                        <p class="learn-level-blurb">${esc(section.blurb)}</p>
+                    </div>
+                    <div class="shelf-progress${learned ? '' : ' is-empty'}${pct === 100 ? ' is-complete' : ''}">
+                        <span class="shelf-progress-count">${learned}/${published.length} learned</span>
+                        <span class="shelf-progress-track" aria-hidden="true"><span class="shelf-progress-fill" style="width:${pct}%"></span></span>
+                    </div>
+                </header>
+                <div class="learn-grid">${section.items.map(lessonCardHtml).join('')}</div>
                 ${quiz}
-            </details>`;
+            </section>`;
         }).join('');
         const path = beginnerLessons();
         const hasProgress = typeof Progress !== 'undefined' && path.some(a => Progress.isLearned(a.id));
@@ -333,7 +363,7 @@ const Articles = (function () {
                         </div>` : `<p>You’ve completed the beginner path.</p>${beginnerWorkshopLink('learn-hero-cta learn-hero-cta-primary')}`}
                     </div>
                 </div>
-                <div class="learn-sections">${sections}</div>
+                ${sections}
             </div>`;
     }
 
@@ -381,8 +411,6 @@ const Articles = (function () {
         const minutes = meta.minutes || entry.minutes;
         const related = (meta.related || entry.related || [])
             .map(getArticle).filter(a => a && a.id !== entry.id);
-        const chapterNumbers = new Map(getLearningSections(ACADEMY_TOC)
-            .flatMap(section => section.items.map(a => [a.id, a.displayNum])));
 
         const relatedHtml = related.length ? `
             <div class="article-related">
@@ -390,7 +418,7 @@ const Articles = (function () {
                 <div class="article-related-grid">
                     ${related.map(r => `
                         <a class="article-related-card" href="javascript:void(0)" onclick="openArticle('${r.id}')">
-                            <span class="article-related-num">${chapterNumbers.get(r.id) ?? r.num}</span>
+                            <span class="article-related-num">${r.num}</span>
                             <span class="article-related-title">${esc(r.title)}</span>
                         </a>`).join('')}
                 </div>

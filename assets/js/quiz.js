@@ -1,5 +1,5 @@
 // =============================================================================
-// quiz.js  —  Knowledge quizzes for the Learn sections
+// quiz.js  —  Knowledge quizzes for Learn levels
 // -----------------------------------------------------------------------------
 // Renders a scenario-based quiz from questions linked to the section's lessons
 // (assets/js/quiz.data.js). Self-contained: one global `Quiz` object plus a
@@ -38,11 +38,12 @@ const Quiz = (function () {
     // ---- data helpers -------------------------------------------------------
     function sectionData(id) {
         if (typeof ACADEMY_QUIZ === 'undefined') return null;
-        const section = getLearningSections(ACADEMY_TOC).find(s => s.id === id);
+        const level = Number(id);
+        const section = ACADEMY_LEVELS[level];
         if (!section) return null;
-        const lessonIds = new Set(section.items.filter(a => a.status !== 'draft').map(a => a.id));
+        const lessonIds = new Set(getArticlesByLevel(level).filter(a => a.status !== 'draft').map(a => a.id));
         const questions = ACADEMY_QUIZ.levels.flatMap(group => group.questions).filter(q => lessonIds.has(q.ref));
-        return { title: section.name, blurb: section.blurb, questions };
+        return { title: section.name, blurb: section.blurb, level, questions };
     }
     function passPct() {
         return (typeof ACADEMY_QUIZ !== 'undefined' && ACADEMY_QUIZ.meta && ACADEMY_QUIZ.meta.passPct) || 70;
@@ -116,7 +117,7 @@ const Quiz = (function () {
         <div class="quiz">
             <button class="quiz-back" data-action="library">← Library</button>
             <div class="quiz-intro">
-                <div class="quiz-eyebrow">Section quiz</div>
+                <div class="quiz-eyebrow">Level ${m.level} · Knowledge check</div>
                 <h2 class="quiz-title">${esc(m.title)}</h2>
                 <p class="quiz-blurb">${esc(m.blurb || '')}</p>
                 <div class="quiz-meta">
@@ -287,7 +288,7 @@ const Quiz = (function () {
                     <span class="quiz-score-frac">${correct}/${total}</span>
                 </div>
                 <div class="quiz-result-body">
-                    <div class="quiz-eyebrow">${esc(state.meta.title)} · Quiz results</div>
+                    <div class="quiz-eyebrow">Level ${state.meta.level} · ${esc(state.meta.title)}</div>
                     <h2 class="quiz-result-title">${verdict.t}</h2>
                     <p class="quiz-result-msg">${esc(verdict.m)}</p>
                     <div class="quiz-result-actions">
@@ -446,10 +447,10 @@ const Quiz = (function () {
             const best = getBest(sectionId);
             const bestHtml = best ? `<span class="quiz-cta-best">Best ${best.pct}%</span>` : '';
             return `
-                <button class="quiz-cta learn-section-quiz" type="button" onclick="openQuiz('${esc(sectionId)}')" aria-label="Take the ${esc(section.title)} quiz">
+                <button class="quiz-cta learn-section-quiz" type="button" onclick="openQuiz(${section.level})" aria-label="Take the Level ${section.level} quiz">
                     <span class="quiz-cta-ico" aria-hidden="true">?</span>
                     <span class="quiz-cta-body">
-                        <span class="quiz-cta-title">${esc(section.title)} quiz</span>
+                        <span class="quiz-cta-title">Test yourself on Level ${section.level}</span>
                         <span class="quiz-cta-sub">${n} scenario-based question${n === 1 ? '' : 's'} — see what stuck.</span>
                     </span>
                     ${bestHtml}

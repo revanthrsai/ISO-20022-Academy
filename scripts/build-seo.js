@@ -423,11 +423,13 @@ const simple = (rel, title, desc, body, extra) => writeShell(rel, {
     title: `${title} · ISO 20022 Academy`, ogTitle: title, desc,
     prerender: `<section class="prerender-ref"><h1>${esc(title)}</h1><p class="prerender-standfirst">${esc(desc)}</p>${body || ''}</section>`, ...(extra || {})
 }, !(extra && extra.canonical));
-const librarySections = loadGlobal('assets/js/toc.js', 'getLearningSections')(pages);
-simple('library', 'Payments Learning Library', 'Learn payments fundamentals, ISO 20022 in practice, and advanced topics at your own pace.',
+const librarySections = loadGlobal('assets/js/toc.js', 'getLibrarySections')(
+    pages.map(p => ({ ...p, level: Number(p.meta.level), num: chapter(p) }))
+);
+simple('library', 'Payments Learning Library', 'Learn ISO 20022 across six levels, from payment fundamentals to field guides.',
     `<p><a class="learn-hero-cta learn-hero-cta-primary" href="/library/${beginnerPath[0].id}/">Start with What Is Money? &rarr;</a></p>
-    ${librarySections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
-        <p>${esc(s.blurb)}</p><ol start="${s.items[0]?.displayNum ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
+    ${librarySections.map(s => `<section><h2>${s.level} · ${esc(s.name)}</h2>
+        <p>${esc(s.blurb)}</p><ol>${s.items.map(p => `<li value="${p.num}"><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></section>`).join('')}`);
 simple('payment-rails', 'Payment Rails', 'Explore U.S. ACH, from payroll and payment files to returns, reversals, and zero-dollar entries.',
     `<h2>U.S. ACH</h2><p><a href="/library/ach-basics/">Start with ACH Basics</a></p>
     ${achSections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
