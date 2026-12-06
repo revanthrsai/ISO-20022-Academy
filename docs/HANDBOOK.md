@@ -238,9 +238,7 @@ Library shelves are defined in §6.
 ### Tokens — the live source is `assets/css/style.css :root`
 
 Never hard-code a color, radius, shadow, or duration; a new hex in a component
-is a bug. The site defaults to Warm Paper + Emerald (light), with a saved
-Charcoal + Emerald dark mode selected by the header switch. Dark overrides live
-under `:root[data-theme="dark"]`. Use `--primary-text` for accent text,
+is a bug. The site uses the Warm Paper + Emerald palette. Use `--primary-text` for accent text,
 `--on-primary` for text on solid primary fills, and `--danger-text`,
 `--warning-text`, `--success-text`, `--info-text` for status text. Keep the base
 status tokens for solid fills and borders. Core light palette:

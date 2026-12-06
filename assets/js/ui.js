@@ -368,23 +368,3 @@ function applyGlossaryHash() {
     const box = document.getElementById('glossary-search');
     if (box) box.value = glossaryState.q;
 }
-
-// Persist the reader's choice when storage is available.
-(function () {
-    const toggle = document.getElementById('theme-toggle');
-    if (!toggle) return;
-    function applyTheme(dark) {
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        toggle.setAttribute('aria-checked', String(dark));
-        toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-    }
-    applyTheme(document.documentElement.dataset.theme === 'dark');
-    toggle.addEventListener('click', function () {
-        const dark = document.documentElement.dataset.theme !== 'dark';
-        applyTheme(dark);
-        try { localStorage.setItem('iso-theme', dark ? 'dark' : 'light'); } catch (_) {}
-    });
-    window.addEventListener('storage', function (event) {
-        if (event.key === 'iso-theme' || event.key === null) applyTheme(event.newValue === 'dark');
-    });
-})();
