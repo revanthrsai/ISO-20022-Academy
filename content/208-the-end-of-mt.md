@@ -2,7 +2,8 @@
 title: "The End of MT: The Weekend the Old Language Retired"
 level: 200
 category: Architecture
-num: 208
+num: 209
+track: deep-dive
 summary: "On 22 November 2025, after a two-decade goodbye, the MT payment messages stopped being accepted for cross-border payments. What changed that weekend, what didn't, and why 'the migration is done' is only half true."
 minutes: 6
 updated: 2026-07-13

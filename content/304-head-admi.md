@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [head, admi, head.001, BAH, business-application-header, admi.004, housekeeping]
 related: [305-message-lifecycle, 302-pacs-family, 201-business-application-header]
 earnedSkill: "Explain what the Business Application Header (head.001) does and why it sits outside the message, tell the head family from the admi family, and recognise an admi message as network housekeeping rather than a payment."
-num: 304
+num: 308
+track: deep-dive
 status: published
 ---
 

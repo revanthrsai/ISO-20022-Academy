@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [pain, initiation, pain.001, pain.002, customer-to-bank]
 related: [302-pacs-family, 302-pain-001, 306-anatomy-of-a-message, 103-payment-lifecycle]
 earnedSkill: "Explain what the pain family is for, name pain.001 and pain.002 and what each does, walk the three nested levels of a pain.001, and pinpoint the moment your bank stops speaking pain and starts speaking pacs."
-num: 301
+num: 305
+track: deep-dive
 status: published
 ---
 

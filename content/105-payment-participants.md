@@ -8,7 +8,7 @@ updated: 2026-07-13
 tags: [participants, debtor, creditor, agent, intermediary]
 related: [102-what-is-a-payment, 102-clearing-and-settlement, 101-nostro-vostro]
 earnedSkill: "Name every party in a payment by its role — payer, payee, their banks, any intermediaries, and the systems behind them — and map a real transfer onto that cast."
-num: 105
+num: 103
 status: published
 ---
 

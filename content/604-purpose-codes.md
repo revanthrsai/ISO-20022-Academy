@@ -5,7 +5,7 @@ category: Field Guides
 num: 604
 summary: "SALA means salary. DIVD means dividend. Four letters that decide how a payment is processed, taxed, screened, and reported — and one of the easiest fields to get quietly wrong."
 minutes: 6
-updated: 2026-07-13
+updated: 2026-12-06
 tags: [purpose codes, purp, ctgypurp, external code sets, compliance]
 related: [302-pain-001, 502-payroll, 408-reason-codes]
 earnedSkill: "Tell Purp from CtgyPurp, know where purpose codes come from and who sets them, and explain why some corridors reject a payment that arrives without one."
@@ -42,6 +42,8 @@ Triggering **processing**. `CtgyPurp` is a high-level category the intermediary 
 So: `Purp` = *what this payment is* (read at the far end); `CtgyPurp` = *how to handle it* (read in the middle). A payroll run uses both — a salary category so banks process the batch as payroll, and `SALA` on each transaction so the far end knows what each credit is.
 {{/think}}
 
+Use those roles as a reading aid. The applicable guideline decides who populates the fields, which codes are allowed, and what processing a code triggers. Check the external code set for each field separately.
+
 {{flow:Who reads which code|Corporate ERP ~ sets Purp and CtgyPurp in the pain.001|-> pain.001|Banks in the chain ~ read CtgyPurp for processing decisions|-> pacs.008|Beneficiary bank ~ applies local rules to Purp|-> reporting|Regulator and statistics ~ consume Purp downstream}}
 
 In much of the world `Purp` is good practice; in a growing set of corridors it is *law*. Several jurisdictions — across the Middle East, South Asia, and East Asia — require an approved purpose code on incoming or outgoing cross-border payments and will **reject or hold** one that arrives without it (the lists are sometimes national, published by the central bank, not the ISO external list). There, the purpose code isn't metadata — it's a condition of the money arriving at all. Even where it's voluntary, a correctly coded payment sails past filters that would otherwise stop it for a human question, because the question — *what is this payment for?* — was answered before anyone had to ask.
@@ -68,6 +70,14 @@ The field that says why — and the end of the Library:
 - `CtgyPurp` doing real work → {{link:article:502-payroll|the payroll batch}}.
 - The same external-code machinery, pointed at failure → {{link:article:408-reason-codes|reason codes}}.
 {{/aside}}
+
+## Finish Invoice 0042
+
+{{think}}
+Sweety’s bank credited the supplier. The payment carries a salary purpose code, the remittance record has no invoice reference, and Bob’s postal address has town and country in separate fields. What would you check before closing the case?
+{{reveal}}
+Check the payment’s status separately from its data. Confirm what settled and what was credited. Check the purpose against the applicable service or corridor’s code list and Bob’s actual reason for paying. Use the invoice or the payer’s records to recover the remittance reference so the supplier can match the credit. Town and country are part of the address check. If the address is in scope, check the complete block against the applicable guideline. Correct the records through the appropriate process before considering any resend.
+{{/think}}
 
 {{aside:ref|Reference card}}
 - **`Purp`** = the payment's declared reason (SALA, SUPP, DIVD, TAXS, PENS, INTC…). Fine-grained, far end.

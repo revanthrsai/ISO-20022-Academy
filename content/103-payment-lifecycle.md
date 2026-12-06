@@ -4,11 +4,11 @@ level: 100
 category: Fundamentals
 summary: "A payment isn't one event, it's a short relay with named legs. Learn them once and every stuck, failed, or missing payment suddenly has an address."
 minutes: 8
-updated: 2026-07-13
+updated: 2026-12-06
 tags: [lifecycle, initiation, clearing, settlement, reconciliation]
 related: [102-what-is-a-payment, 102-clearing-and-settlement, 105-payment-participants]
 earnedSkill: "Name the stages a payment runs through from initiation to reconciliation, and locate any failure by asking which stage it stopped on."
-num: 103
+num: 105
 status: published
 ---
 
@@ -37,6 +37,8 @@ Skip validation and you move money you shouldn't. Skip reconciliation and errors
 That's the whole lifecycle. Almost every payment — simple or complex, domestic or cross-border — runs these five in the same order. Everything below is just a closer look at each leg, following Bob's $400.
 
 {{flow:The relay, leg by leg|Initiation ~ Someone asks for the payment|Validation ~ The bank checks it can happen|Clearing ~ The banks agree who owes what|Settlement ~ The value actually moves|Reconciliation ~ Everyone's books agree}}
+
+Use this as a map for a typical interbank transfer. A payment within one bank can skip interbank clearing, and reconciliation can happen later. The useful question is which step has been completed and what evidence you have.
 
 ## 1. Initiation — the ask
 
@@ -96,7 +98,7 @@ The lifecycle is the backbone the rest of the Library hangs stages off:
 {{/aside}}
 
 {{aside:ref|Reference card}}
-- **Five legs, always in order:** initiation → validation → clearing → settlement → reconciliation.
+- **Five stages in this example:** initiation → validation → clearing → settlement → reconciliation.
 - **Initiation** = the ask. **Validation** = can/should it happen. **Clearing** = agree who owes what. **Settlement** = move it for real. **Reconciliation** = confirm the books match.
 - **Most failures live in validation** — and that's the cheapest place to catch them.
 - **Debug rule:** ask *which stage did it stop on?* before *why?*

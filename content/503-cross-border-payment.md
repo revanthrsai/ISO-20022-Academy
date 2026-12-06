@@ -9,6 +9,7 @@ tags: [case-study, cross-border, correspondent, pacs.008, pacs.009, cover-paymen
 related: [501-customer-transfer, 302-pacs-family, 101-nostro-vostro, 312-pacs-009-cover]
 earnedSkill: "Walk a cross-border payment through correspondent banks, explain why intermediaries appear, tell the customer leg (pacs.008) from the cover leg (pacs.009 COV), see where FX happens, and follow the shared UETR that keeps it readable across banks that have never met."
 num: 503
+track: deep-dive
 status: published
 ---
 

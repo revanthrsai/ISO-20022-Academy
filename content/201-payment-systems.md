@@ -8,7 +8,7 @@ updated: 2026-07-13
 tags: [payment systems, RTGS, ACH, rails, scheme]
 related: [103-payment-lifecycle, 102-clearing-and-settlement, 105-payment-participants]
 earnedSkill: "Tell the major kinds of payment system apart by how and when they settle, and predict which one a payment rides from its size, speed, and direction."
-num: 201
+num: 202
 status: published
 ---
 

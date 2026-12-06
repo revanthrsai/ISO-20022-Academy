@@ -2,19 +2,19 @@
 title: "The Message Lifecycle: How the Families Move One Payment Together"
 level: 300
 category: Message Deep Dives
-summary: "You've met the families one at a time. Now watch them work as a single chain — pain, pacs, camt, and the head envelope around all of them — carrying one payment from a tap in Dubai to a confirmed arrival in Bangalore."
+summary: "Meet the message families by following one payment. The customer instructs, banks exchange transfer messages, and account reporting helps the receiver reconcile it."
 minutes: 8
-updated: 2026-07-13
+updated: 2026-12-06
 tags: [message-lifecycle, pain, pacs, camt, head, end-to-end, EndToEndId, UETR]
 related: [301-pain-family, 302-pacs-family, 303-camt-family, 304-head-admi]
 earnedSkill: "Trace one payment end-to-end through pain, pacs, and camt inside their head envelopes, name which family owns each step, and explain how one reference threads the whole journey so a payment crossing many banks reads as one."
-num: 305
+num: 301
 status: published
 ---
 
-> **The problem first.** You now know four families of message on their own: one initiates, one settles, one reports, one wraps the rest. But a real payment doesn't use them one at a time. Bob taps "send" once, and a relay begins — each family takes the baton, runs its leg, and hands off — until ₹33,000 reaches Sweety and everyone's been told it arrived.
+> **The problem first.** Bob taps “Send” to pay Sweety ₹33,000 for Invoice 0042. One tap starts several conversations. Bob’s bank needs an instruction, the banks need to arrange the transfer, and Sweety needs a record of the credit to match it to her invoice.
 
-This is the page that turns a pile of acronyms into one story. And you can assemble the story yourself before reading the answer.
+Start with three roles: **pain** carries customer instructions and their status; **pacs** carries interbank payment instructions and status; **camt** includes account reporting and other cash-management messages. Think of the Business Application Header as an envelope used where the service requires it. You only need this map before reading the XML.
 
 ## Put the families in order
 

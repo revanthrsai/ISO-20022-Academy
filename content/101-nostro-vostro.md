@@ -9,6 +9,7 @@ tags: [correspondent banking, accounts, settlement]
 related: [105-payment-participants, 102-clearing-and-settlement, 301-pacs-008]
 earnedSkill: "Explain why a cross-border payment needs a correspondent account, and tell a nostro from a vostro without hesitating — by asking whose books you're reading."
 num: 106
+track: deep-dive
 status: published
 ---
 

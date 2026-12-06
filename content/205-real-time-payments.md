@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [real-time payments, instant, irrevocable, push, 24x7]
 related: [103-payment-lifecycle, 102-clearing-and-settlement, 201-payment-systems]
 earnedSkill: "Define a real-time payment by its four traits (fast, always-on, final, push), trace how they compress the lifecycle into one burst, and see why finality makes the Exceptions level matter more, not less."
-num: 205
+num: 206
+track: deep-dive
 status: published
 ---
 

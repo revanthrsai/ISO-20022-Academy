@@ -2,10 +2,10 @@
 title: "The R-transactions: One Map of Every Way a Payment Fails"
 level: 400
 category: Exceptions
-num: 407
+num: 401
 summary: "Reject, return, recall, reversal, refusal: five R-words that sound interchangeable and absolutely aren't. Two questions sort every failure into its place, and once you have the map, you'll never confuse them again."
 minutes: 6
-updated: 2026-07-13
+updated: 2026-12-06
 tags: [r-transactions, reject, return, recall, reversal, exceptions]
 related: [401-reject, 402-return, 403-recall, 404-reversal]
 earnedSkill: "Classify any failed payment with two questions (settled yet? who acts?), name the message each R-transaction uses, and see the whole exceptions shelf as one system instead of five separate stories."
@@ -30,6 +30,15 @@ Two questions do it:
 
 Two questions, five residents. That's the whole map.
 {{/think}}
+
+### Same problem, two moments
+
+Bob sends Invoice 0042 to Sweety’s old, closed account. Assume an interbank credit transfer on a rail that uses the messages below.
+
+- **Caught before interbank settlement:** the receiving side rejects the instruction. Read the reason on the rejecting `pacs.002`. There are no settled interbank funds to send back.
+- **Caught after interbank settlement:** the receiving bank has the funds but cannot credit the closed account. It initiates a return, illustrated here with `pacs.004`, referencing the original transfer.
+
+The closed account is the same in both cases. Settlement is the fact that changes the response. If the sender spots a mistake and asks for the money back, that is a different action: a recall request.
 
 ## The five residents
 

@@ -2,10 +2,10 @@
 title: "Anatomy of a Payment Message: The Three-Block Skeleton"
 level: 300
 category: Message Deep Dives
-num: 306
+num: 302
 summary: "Open any payment message and the same skeleton looks back: one header, a grouping layer, and the transactions themselves. Learn it once and every message becomes a variation you can already read."
 minutes: 6
-updated: 2026-07-13
+updated: 2026-12-06
 tags: [grphdr, pmtinf, txinf, message structure, skeleton]
 related: [302-pain-001, 301-pacs-008, 209-what-is-iso-20022]
 earnedSkill: "Sketch the three-block skeleton from memory, say what belongs at each level and why, and predict where a field lives in a message you've never seen."
@@ -15,6 +15,8 @@ status: published
 > **One skeleton, many bodies.** A payroll file with 400 salaries. A single rupee transfer between two friends. A bank moving a billion of its own money. Three payments that couldn't be more different — yet open all three messages side by side and the same three shapes appear, in the same order, every time.
 
 Every other article in this shelf walks you through *a* message. This one hands you the master key to *all* of them. And the key isn't a fact to memorise — it's a design decision you can rederive yourself in about a minute.
+
+Two XML basics are enough to start. An opening tag such as `<Dbtr>` starts a block, and `</Dbtr>` ends it. Anything between them belongs to that block. In `<Dbtr><Nm>Bob</Nm></Dbtr>`, `Nm` is the name of the debtor because it sits inside `Dbtr`. The same `Nm` tag inside `Cdtr` would name the creditor. Read the parent tag first, then the field.
 
 ## Design the payroll file yourself
 

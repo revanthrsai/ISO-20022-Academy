@@ -97,6 +97,7 @@ for (const file of files) {
         title: String(meta.title),
         summary: meta.summary ? String(meta.summary) : '',
         minutes: Number(meta.minutes) || 5,
+        deepDive: meta.track === 'deep-dive',
         tags: Array.isArray(meta.tags) ? meta.tags : [],
         status: meta.status === 'draft' ? 'draft' : 'published'
     });

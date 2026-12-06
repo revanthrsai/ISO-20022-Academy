@@ -8,7 +8,7 @@ updated: 2026-07-13
 tags: [BAH, head.001, routing, namespaces]
 related: [304-head-admi, 301-pacs-008, 302-pacs-family, 202-payment-gateway]
 earnedSkill: "Explain what the Business Application Header carries, why it rides separately from the body, how Fr / To / BizMsgIdr / MsgDefIdr let a network route and validate a message without parsing it, and how it replaced the old MT header block."
-num: 206
+num: 207
 status: published
 ---
 

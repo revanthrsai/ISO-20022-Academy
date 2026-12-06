@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [camt.056, cancellation, recall, R-transactions]
 related: [403-recall, 402-return, 405-investigations, 407-the-r-transactions-map]
 earnedSkill: "Read a camt.056 field by field, name its three structural parts, pick the right cancellation reason code, trace how the camt.029 answer decides whether a pacs.004 return follows, and state the one distinction: a camt.056 requests, a pacs.004 returns."
-num: 406
+num: 407
+track: deep-dive
 status: published
 ---
 

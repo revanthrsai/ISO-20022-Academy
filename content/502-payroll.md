@@ -9,6 +9,7 @@ tags: [case-study, payroll, bulk, pain.001, batch-booking, pacs.008, camt.054]
 related: [501-customer-transfer, 301-pain-family, 303-camt-family, 311-camt-053-reconciliation]
 earnedSkill: "Explain how a bulk payment differs from a single transfer: one pain.001 carrying many transactions, batch vs single booking, the fan-out into one pacs.008 per employee, and how reporting ties hundreds of credits back to one payroll run."
 num: 502
+track: deep-dive
 status: published
 ---
 

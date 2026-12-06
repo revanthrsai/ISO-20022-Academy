@@ -8,7 +8,7 @@ updated: 2026-07-13
 tags: [payment hub, orchestration, routing, processing, core]
 related: [103-payment-lifecycle, 201-payment-systems, 105-payment-participants]
 earnedSkill: "Explain why a bank centralises payment processing into a hub, and trace how one payment is orchestrated — routed, processed, dispatched — from the moment it clears the gateway."
-num: 203
+num: 204
 status: published
 ---
 

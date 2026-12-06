@@ -2,7 +2,7 @@
 title: "CBPR+ and HVPS+: One Standard, Two Rulebooks"
 level: 200
 category: Architecture
-num: 207
+num: 208
 summary: "The same pacs.008 can be perfectly valid on one network and rejected on another. That's not a bug in ISO 20022. It's the gap between the standard and the rulebooks that govern how it's actually used."
 minutes: 6
 updated: 2026-07-13

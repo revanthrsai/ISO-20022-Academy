@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [payment switch, routing, authorisation, real-time, cards]
 related: [203-payment-hub, 201-payment-systems, 103-payment-lifecycle]
 earnedSkill: "Tell a switch from a hub by what each optimises for, and explain why an authorisation switch must answer in real time, what it does in that instant, and why its 'yes' isn't the money moving."
-num: 204
+num: 205
+track: deep-dive
 status: published
 ---
 

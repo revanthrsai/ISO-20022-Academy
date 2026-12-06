@@ -3,6 +3,7 @@ title: "pacs.009: How Banks Move Their Own Money — and Cover Someone Else's"
 level: 300
 category: Message Deep Dives
 num: 312
+track: deep-dive
 summary: "pacs.008 moves a customer's money. pacs.009 moves a bank's own — and in its COV form, it's the funds leg that quietly settles behind every serial cross-border payment. Field by field, including the block that once let dirty money hide, and the reform that closed the gap."
 minutes: 9
 updated: 2026-07-13

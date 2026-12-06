@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [reject, RJCT, pacs.002, pain.002, status, R-transactions]
 related: [402-return, 302-pacs-family, 301-pain-family, 310-status-reports]
 earnedSkill: "Tell a reject from a return, name the message that carries a reject (pain.002 to the customer, pacs.002 between banks), read the RJCT status and its reason code, and explain why a reject never needs money sent back."
-num: 401
+num: 402
+track: deep-dive
 status: published
 ---
 

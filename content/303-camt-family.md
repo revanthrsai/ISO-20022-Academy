@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [camt, reporting, camt.053, camt.054, camt.052, reconciliation, cash-management]
 related: [302-pacs-family, 305-message-lifecycle, 103-payment-lifecycle, 311-camt-053-reconciliation]
 earnedSkill: "Explain what the camt family is for, tell a statement (camt.053) from an intraday report (camt.052) from a single-payment notification (camt.054), and place reporting in the life of a payment."
-num: 303
+num: 307
+track: deep-dive
 status: published
 ---
 

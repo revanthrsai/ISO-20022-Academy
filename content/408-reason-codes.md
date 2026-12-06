@@ -3,6 +3,7 @@ title: "Reason Codes: The Four Letters That Explain Every Failure"
 level: 400
 category: Exceptions
 num: 408
+track: deep-dive
 summary: "AC04. AM04. RR04. When a payment fails, the explanation arrives as four letters from a shared external list. Learn how the codes are organised and a rejection stops being a mystery and becomes a diagnosis."
 minutes: 6
 updated: 2026-07-13

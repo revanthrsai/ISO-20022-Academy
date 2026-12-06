@@ -3,6 +3,7 @@ title: "The New Investigations: camt.110, camt.111 and the End of the Free-Text 
 level: 400
 category: Exceptions
 num: 409
+track: deep-dive
 summary: "The investigation you just learned is being rebuilt. Two new messages — camt.110 and camt.111 — replace a drawer full of narrow camt types and the free-text MT199 that quietly did the real work. Here's the new model, and the 2026/2027 dates that make it not optional."
 minutes: 7
 updated: 2026-07-13

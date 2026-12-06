@@ -231,13 +231,16 @@ for (const file of fs.readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md') && 
     titleById[id] = String(parsed.meta.title);
 }
 
-// Pass 2: render each page. Filename sort == numeric prefix == reading order,
-// so each page's neighbours are simply the adjacent entries.
+// Keep display order and beginner navigation aligned with the in-app Library.
+const chapter = p => Number(p.meta.num) || Number(p.id.split('-')[0]);
+pages.sort((a, b) => Number(a.meta.level) - Number(b.meta.level) || chapter(a) - chapter(b));
+const beginnerPath = pages.filter(p => p.meta.track !== 'deep-dive');
 const urls = [`${SITE}/`];
-pages.forEach((p, i) => {
+pages.forEach(p => {
     const dir = path.join(OUT_DIR, p.id);
     fs.mkdirSync(dir, { recursive: true });
-    const neighbors = { prev: pages[i - 1] || null, next: pages[i + 1] || null };
+    const i = beginnerPath.indexOf(p);
+    const neighbors = i < 0 ? null : { prev: beginnerPath[i - 1], next: beginnerPath[i + 1] };
     fs.writeFileSync(path.join(dir, 'index.html'), pageHtml(p.meta, mdToHtml(p.body), p.id, titleById, neighbors));
     // (each lesson folder now holds the full app, opened on that lesson)
     urls.push(`${SITE}/library/${p.id}/`);

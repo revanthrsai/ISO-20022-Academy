@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [reversal, pacs.007, direct debit, pain.007, R-transactions]
 related: [403-recall, 402-return, 302-pacs-family, 407-the-r-transactions-map]
 earnedSkill: "Explain what a reversal is and how it differs from a recall, name the message that performs it (pacs.007, with pain.007 on the customer side), describe why a reversal needs no permission, and connect reversals to the direct-debit world where they live."
-num: 404
+num: 405
+track: deep-dive
 status: published
 ---
 

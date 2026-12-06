@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [return, pacs.004, RtrRsn, settlement, R-transactions]
 related: [401-reject, 403-recall, 302-pacs-family, 408-reason-codes]
 earnedSkill: "Explain why a return exists only after settlement, name the message that performs it (pacs.004), read its return reason, describe the U-turn the funds make back to the debtor, and tell a return from a reject and a recall."
-num: 402
+num: 403
+track: deep-dive
 status: published
 ---
 

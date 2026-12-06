@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [recall, cancellation, camt.056, camt.029, R-transactions]
 related: [402-return, 401-camt-056-cancellation, 404-reversal, 405-investigations]
 earnedSkill: "Explain why a recall is a request and not a guaranteed return, name the message that asks (camt.056) and the one that answers (camt.029), describe how a granted recall becomes a pacs.004 return, and tell a recall from a return and a reversal."
-num: 403
+num: 404
+track: deep-dive
 status: published
 ---
 

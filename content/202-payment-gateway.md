@@ -8,7 +8,7 @@ updated: 2026-07-13
 tags: [payment gateway, ingress, validation, translation, channel]
 related: [102-what-is-a-payment, 103-payment-lifecycle, 201-payment-systems]
 earnedSkill: "Describe what a gateway does to an arriving payment (authenticate, validate, translate, normalise) and why that front-door work lets everything downstream stay simple."
-num: 202
+num: 203
 status: published
 ---
 

@@ -9,6 +9,7 @@ tags: [case-study, treasury, liquidity, pacs.009, camt.052, nostro]
 related: [501-customer-transfer, 101-nostro-vostro, 303-camt-family, 312-pacs-009-cover]
 earnedSkill: "Explain why a bank moves its own money, name the message that does it (pacs.009, no customer attached) and the camt reports the treasurer reads, and tell a treasury payment from a customer one by asking: whose money is moving, and to pay whom?"
 num: 504
+track: deep-dive
 status: published
 ---
 

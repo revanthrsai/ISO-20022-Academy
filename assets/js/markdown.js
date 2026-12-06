@@ -309,7 +309,7 @@ const Articles = (function () {
             : `<span class="cs-state">${a.minutes} min</span>`;
         const inner = `
                         <span class="cs-num">${a.num}</span>
-                        <span class="cs-title"><span class="cs-title-main">${esc(t.main)}</span>${t.tail ? `<span class="cs-title-tail">${esc(t.tail)}</span>` : ''}</span>
+                        <span class="cs-title"><span class="cs-title-main">${esc(t.main)}</span>${t.tail ? `<span class="cs-title-tail">${esc(t.tail)}</span>` : ''}${a.deepDive ? '<span class="cs-title-tail">Optional deep dive</span>' : ''}</span>
                         ${state}`;
         return draft
             ? `<li class="cs-lesson is-draft"><span class="cs-lesson-row">${inner}</span></li>`
@@ -378,7 +378,7 @@ const Articles = (function () {
                             Open a section to see its chapters, or start at the beginning.
                         </p>
                         <div class="learn-hero-ctas" data-reveal="up">
-                            <button class="learn-hero-cta learn-hero-cta-primary" onclick="openArticle('101-what-is-money')">Start with Chapter&nbsp;101 &rarr;</button>
+                            <a class="learn-hero-cta learn-hero-cta-primary" href="/library/101-what-is-money/">Start here &middot; Chapter 101 &rarr;</a>
                             <button class="learn-hero-cta" onclick="translatorHome(event)">Try the Live Translator</button>
                         </div>
                         <div class="learn-hero-proof" data-reveal="up" aria-label="What's inside">
@@ -394,6 +394,7 @@ const Articles = (function () {
                     <span class="course-bar-label">Course outline</span>
                     <button type="button" class="course-toggle" onclick="Articles.toggleAllSections(this)">Expand all</button>
                 </div>
+                <p>Follow “Next lesson” to trace Invoice 0042 from payment basics through message validation and field repair. Open the optional deep dives when you want more detail.</p>
                 <ol class="course-outline">${sections}</ol>
             </div>`;
     }
@@ -495,10 +496,23 @@ const Articles = (function () {
                 <div class="md-body">${toc.withIds}</div>
                 ${earned}
                 ${learnedRowHtml(entry.id)}
+                ${lessonPager(entry)}
                 ${relatedHtml}
             </article>
             ${tocHtml}
             </div>`;
+    }
+
+    function lessonPager(entry) {
+        const path = ACADEMY_TOC.filter(a => a.status !== 'draft' && !a.deepDive);
+        const index = path.findIndex(a => a.id === entry.id);
+        if (index < 0) return '';
+        const link = (lesson, direction, label) => `<a class="pager-link pager-${direction}" href="/library/${lesson.id}/" rel="${direction}">
+            <span class="pager-dir">${label}</span><span class="pager-label">${esc(splitTitle(lesson.title).main)}</span></a>`;
+        return `<nav class="pager" aria-label="Beginner lesson order">
+            ${path[index - 1] ? link(path[index - 1], 'prev', '&larr; Previous lesson') : '<span></span>'}
+            ${path[index + 1] ? link(path[index + 1], 'next', 'Next lesson &rarr;') : '<a class="pager-link pager-next" href="/library/">Back to the Library</a>'}
+        </nav>`;
     }
 
     // ---- "Mark as learned" (Session 7.5) ----------------------------------
@@ -526,7 +540,7 @@ const Articles = (function () {
             return `<div class="learn-progress" data-reveal="fade">
                 New here? Start with
                 <a href="javascript:void(0)" class="learn-progress-start" onclick="openArticle('${first.id}')">${esc(first.title.split(/[?:]/)[0])}</a>
-                and read your way up the shelves. Finish a lesson and mark it learned — the shelves keep your place.</div>`;
+                and use the lesson navigation to follow the beginner route. Mark lessons as learned to track your progress.</div>`;
         }
         return `<div class="learn-progress" data-reveal="fade"><span class="learn-progress-count">${n} of ${total}</span> lessons marked learned</div>`;
     }

@@ -8,7 +8,8 @@ updated: 2026-07-13
 tags: [investigations, camt.026, camt.027, camt.028, camt.029, case-management, R-transactions]
 related: [403-recall, 402-return, 305-message-lifecycle, 409-new-investigations]
 earnedSkill: "Explain what an investigation is and when it's needed, name the case-management messages (camt.027, camt.026, camt.028, camt.029), describe how a case opens and closes, and tell an investigation from the clean exceptions."
-num: 405
+num: 406
+track: deep-dive
 status: published
 ---
 

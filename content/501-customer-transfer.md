@@ -4,7 +4,7 @@ level: 500
 category: Case Studies
 summary: "You've met the families one at a time. Now watch a single ordinary payment — one person paying one invoice — pull every message you've learned into one traceable journey from tap to reconciled."
 minutes: 9
-updated: 2026-07-13
+updated: 2026-12-06
 tags: [case-study, customer-transfer, pain.001, pacs.008, camt.054, end-to-end]
 related: [305-message-lifecycle, 301-pain-family, 302-pacs-family, 502-payroll]
 earnedSkill: "Walk a domestic customer credit transfer end-to-end, naming the pain, pacs, and camt message at each step, the four parties, and the two references that keep it one payment — and read the whole thing as a sequence, not a pile of acronyms."
@@ -15,6 +15,8 @@ status: published
 > **The problem first.** Bob owes Sweety ₹33,000 for Invoice 0042. He opens his app, types her account, taps send, and a second later sees a tick. To Bob that was one action. But between his tap and the moment Sweety's accountant ticks the invoice paid, four institutions passed half a dozen instructions back and forth, money settled across a central system, and two ledgers were rewritten.
 
 This is the simplest real payment there is — one customer, one beneficiary, same country, same currency, no intermediaries. Every later case study is this one with something added. And before we play it back, you can assemble it yourself.
+
+This is an illustrative ISO 20022 flow for Invoice 0042. The app, participating banks and domestic rail are assumed to use the messages and acknowledgments shown. A real app may use an API for initiation, and a real rail defines which statuses and reports are sent.
 
 ## What has to happen in that second?
 
@@ -37,16 +39,16 @@ One instruction, one execution, one confirmation, one notification, one statemen
 
 ## The cast, and the flow
 
-Four parties, no more: **Bob** (the debtor, who starts it), **Bob's bank** (the debtor agent, holds his money and instructs the move), **Sweety's bank** (the creditor agent, receives and credits), and **Sweety** (the creditor). Bob and Sweety bank at different institutions, but both are reachable on the same domestic real-time rail — the shared system that lets their banks pay each other without ever having met.
+Four main customer and bank roles: **Bob** (the debtor, who starts it), **Bob's bank** (the debtor agent, holds his money and instructs the move), **Sweety's bank** (the creditor agent, receives and credits), and **Sweety** (the creditor). Bob and Sweety bank at different institutions, but both are reachable on the same domestic real-time rail — the shared system that lets their banks pay each other without ever having met.
 
 {{flow:One payment, four hands|Bob ~ The debtor — he starts it|-> instructs|Bob's bank ~ The debtor agent|-> pays across the shared rail|Clearing & settlement ~ The system both banks trust|-> credits|Sweety's bank ~ The creditor agent|-> notifies|Sweety ~ The creditor — it's for her}}
 
 Follow the ₹33,000, and each step is exactly one message you already know:
 
-1. **pain.001 — Bob instructs his bank.** *Pay ₹33,000 to Sweety, reference `BOB-INV0042`.* The only message a customer ever touches directly.
-2. **pain.002 — the receipt.** His bank validates (funds present, account well-formed) and replies *accepted*. Bob's tick. No money has moved.
+1. **pain.001 — Bob instructs his bank.** *Pay ₹33,000 to Sweety, reference `BOB-INV0042`.* In this example, the app turns Bob’s instruction into a customer-to-bank message.
+2. **pain.002 — the receipt.** His bank validates (funds present, account well-formed) and replies *accepted*. The app shows “Accepted.” This is acknowledgment of the instruction, before the interbank settlement in our example.
 3. **pacs.008 — the bank moves it.** His bank becomes the debtor agent, turns the instruction into an interbank transfer, stamps a `UETR`, and sends it over the shared rail. *The handoff: pain ends, pacs begins.*
-4. **pacs.002 — confirmation.** Sweety's bank applies the funds and reports *settled*. Now the money genuinely moved: Bob's bank down ₹33,000 across the settlement system, Sweety's up the same.
+4. **pacs.002 — confirmation.** The rail settles the transfer between the banks: Bob’s bank is down ₹33,000 across the settlement system and Sweety’s bank is up the same. In this example the receiving side reports the settlement status with a `pacs.002`. The report is evidence of the event. Crediting Sweety’s account is a separate step on her bank’s books.
 5. **camt.054 — Sweety is told.** A credit notification: *₹33,000 arrived, ref `BOB-INV0042`.* Her accounting system matches Invoice 0042 instantly.
 6. **camt.053 — the books close.** The end-of-day statement records the credit; reconciliation is complete.
 

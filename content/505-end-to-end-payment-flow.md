@@ -9,6 +9,7 @@ tags: [case-study, end-to-end, capstone, lifecycle, pain.001, pacs.008, camt.054
 related: [501-customer-transfer, 305-message-lifecycle, 103-payment-lifecycle, 407-the-r-transactions-map]
 earnedSkill: "Narrate a single payment through every level of the Library at once — the fundamentals that make it possible, the architecture it passes through, the full message chain, and the exception branch it avoids — and explain, at any point, both what is happening and why, using the right name for each."
 num: 505
+track: deep-dive
 status: published
 ---
 

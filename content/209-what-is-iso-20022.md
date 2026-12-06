@@ -2,7 +2,7 @@
 title: "What Is ISO 20022? The Standard Behind Every Message"
 level: 200
 category: Architecture
-num: 209
+num: 201
 summary: "You've been reading pacs.008s and camt.053s for a whole Library. But what IS ISO 20022? Not a format. Not a network. A dictionary and a method — and once you see that, the whole standard stops feeling arbitrary."
 minutes: 7
 updated: 2026-07-13

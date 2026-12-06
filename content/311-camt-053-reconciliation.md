@@ -3,6 +3,7 @@ title: "camt.053 Up Close: Reconciliation, Line by Line"
 level: 300
 category: Message Deep Dives
 num: 311
+track: deep-dive
 summary: "The end-of-day statement is where ISO 20022 earns its keep for corporates. Open a camt.053 the way an ERP does: balances that must tie out, entries that carry their own references, and the one field that decides whether reconciliation is automatic or a human typing all afternoon."
 minutes: 9
 updated: 2026-07-13

@@ -2,7 +2,7 @@
 title: "Remittance Information: The Invoice Inside the Payment"
 level: 600
 category: Field Guides
-num: 601
+num: 602
 summary: "The field that says WHY money moved — the closest thing ISO 20022 has to a reason for existing. Get it right and reconciliation is automatic; get it wrong and a human types it in by hand."
 minutes: 8
 updated: 2026-07-13
