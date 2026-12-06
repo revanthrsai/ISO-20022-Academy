@@ -440,7 +440,11 @@ simple('payment-rails', 'Payment Rails', 'Explore the networks that process paym
         <p>${esc(rail.description)}${rail.href ? '' : ' Coming later.'}</p></section>`).join(''));
 const achActivities = loadGlobal('assets/js/ach-tools.js', 'AchTools').activitiesHtml();
 simple('payment-rails/ach', 'U.S. ACH', 'Follow payroll, read an ACH file, and work through returns and reversals.',
-    `<p><a href="/payment-rails/">&larr; All payment rails</a></p><p><a href="/library/ach-basics/">Start with ACH Basics</a> · <a href="/glossary/?category=us-ach">Browse U.S. ACH terms</a></p>
+    `<p><a href="/payment-rails/">&larr; All payment rails</a></p>
+    <div class="learn-hero-ctas">
+        <a class="learn-hero-cta learn-hero-cta-primary" href="/library/ach-basics/">Start with ACH Basics &rarr;</a>
+        <a class="learn-hero-cta" href="/glossary/?category=us-ach">Browse U.S. ACH terms &rarr;</a>
+    </div>
     <section><h2>Try it yourself</h2><div class="learn-grid ach-activities">${achActivities}</div></section>
     ${achSections.map(s => `<section><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
         <ol start="${s.items[0]?.num ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></section>`).join('')}`);
