@@ -33,6 +33,8 @@ That flag shapes everything downstream: **batch booking (true)** shows the compa
 
 ## The fan-out
 
+To see what the same idea looks like on a specific network, start with {{link:article:ach-basics|ACH Basics: How One Payroll File Pays Many People}}.
+
 The company sent one pain.001; the bank does the multiplying: **pain.002** — the bank validates the whole file and accepts it (200 payments queued for the 30th); **200 × pacs.008** — on execution date the bank generates *one interbank credit transfer per employee*, each routed to that employee's bank, each with its own `UETR`; **200 × pacs.002** — each receiving bank confirms its credit; **camt.054** — every employee's bank fires a credit notification (*salary, ₹67,000, from Bob's company*); **camt.053** — the company's statement shows the single batch debit (matched to the register) while each employee's statement shows their one credit.
 
 {{embed:explorer:PAIN.001|Open the pain.001 that carries the whole batch}}

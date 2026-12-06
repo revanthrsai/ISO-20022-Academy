@@ -115,8 +115,23 @@ const ACADEMY_LEARNING = {
 };
 
 // Keep newly published lessons discoverable until they are assigned a section.
+function isAchLesson(id) { return id.startsWith('ach-'); }
+
+function getAchSections(entries) {
+    const sections = [
+        { level: 100, name: 'Fundamentals', blurb: 'Follow the people, banks, and events behind an ACH payment.' },
+        { level: 200, name: 'ACH in Practice', blurb: 'Open a payment file, check its controls, and trace it back to the instruction.' },
+        { level: 300, name: 'Advanced Topics', blurb: 'Handle returns, reversals, and entries that carry no money.' }
+    ];
+    return sections.map(section => ({
+        ...section,
+        items: entries.filter(entry => isAchLesson(entry.id) && entry.level === section.level && entry.status !== 'draft')
+            .sort((a, b) => a.num - b.num)
+    }));
+}
+
 function getLearningSections(entries) {
-    const byId = new Map(entries.map(entry => [entry.id, entry]));
+    const byId = new Map(entries.filter(entry => !isAchLesson(entry.id)).map(entry => [entry.id, entry]));
     let chapter = 101;
     return ACADEMY_LEARNING.sections.map((section, index) => {
         const items = section.lessons.map(id => {
@@ -136,5 +151,5 @@ function getLearningSections(entries) {
 // Convenience lookups used by markdown.js / app.js
 function getArticle(id) { return ACADEMY_TOC.find(a => a.id === id) || null; }
 function getArticlesByLevel(level) {
-    return ACADEMY_TOC.filter(a => a.level === level).sort((a, b) => a.num - b.num);
+    return ACADEMY_TOC.filter(a => a.level === level && !isAchLesson(a.id)).sort((a, b) => a.num - b.num);
 }

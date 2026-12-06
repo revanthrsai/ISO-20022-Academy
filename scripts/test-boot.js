@@ -67,7 +67,7 @@ setTimeout(()=>{
   // scope, not on window (the same trap spine.js documents), so these are read
   // with w.eval rather than w.<name>.
   const g = expr => w.eval(expr);
-  const lessons   = g('ACADEMY_TOC').filter(a => a.status === 'published').length;
+  const lessons   = g('ACADEMY_TOC.filter(a => a.status === "published" && !isAchLesson(a.id)).length');
 
   console.log('\n── shell ────────────────────────────────────────────────');
   t(`every <script src> carries defer (${order.length} tags)`, deferred);

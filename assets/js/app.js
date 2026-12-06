@@ -60,11 +60,7 @@ const PAGES = {
                 <h1 class="section-title">Payment Rails</h1>
                 <p class="section-description">A payment rail is a network and its rules for processing payments. A messaging standard describes the information a payment instruction carries.</p>
             </header>
-            <section class="academy-home-intro">
-                <h2>U.S. ACH</h2>
-                <p class="section-description">Our first rail module is in development. It will follow real-world scenarios such as payroll, supplier payments, and returns.</p>
-                <a class="learn-hero-cta" href="/library/201-payment-systems/">Read how payment systems work &rarr;</a>
-            </section>
+            <div id="ach-root"></div>
         </div>`,
     history: `
         <div class="page">
@@ -563,6 +559,8 @@ function navigate(page, evt) {
         if (window.Workshop) Workshop.showLanding();
     } else if (page === 'library') {
         renderArticleIndex();
+    } else if (page === 'payment-rails') {
+        document.getElementById('ach-root').innerHTML = Articles.achIndexHtml();
     } else if (page === 'whats-new') {
         renderUpdates();
     } else if (page === 'history') {

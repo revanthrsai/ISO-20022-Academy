@@ -337,6 +337,24 @@ const Articles = (function () {
             </div>`;
     }
 
+    function achIndexHtml() {
+        const sections = getAchSections(ACADEMY_TOC);
+        const first = sections[0].items[0];
+        return `
+            <section class="academy-home-intro">
+                <h2>U.S. ACH</h2>
+                <p class="section-description">Follow a payroll credit from the employer’s instruction to the employee’s account. Then read the file and see how banks handle exceptions.</p>
+                ${first ? `<a class="learn-hero-cta learn-hero-cta-primary" href="/library/${first.id}/">Start with ACH Basics &rarr;</a>` : ''}
+            </section>
+            <div class="learn-sections">
+                ${sections.map(s => `<details class="course-browse learn-section">
+                    <summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
+                    <p class="learn-section-description">${esc(s.blurb)}</p>
+                    <ol class="cs-lessons course-outline">${s.items.map(a => lessonRowHtml({ ...a, displayNum: a.num })).join('')}</ol>
+                </details>`).join('')}
+            </div>`;
+    }
+
     // ---- On-this-page TOC: give every h2 an id, collect the outline -------
     function outline(html) {
         const items = [];
@@ -357,7 +375,8 @@ const Articles = (function () {
     // ---- The single-article view -----------------------------------------
     function articleHtml(loaded) {
         const { entry, meta, html } = loaded;
-        const lvl = ACADEMY_LEVELS[entry.level] || { name: '', tag: '' };
+        const ach = isAchLesson(entry.id);
+        const lvl = ach ? { tag: 'U.S. ACH' } : ACADEMY_LEVELS[entry.level] || { name: '', tag: '' };
         const title = meta.title || entry.title;
         const minutes = meta.minutes || entry.minutes;
         const related = (meta.related || entry.related || [])
@@ -371,7 +390,7 @@ const Articles = (function () {
                 <div class="article-related-grid">
                     ${related.map(r => `
                         <a class="article-related-card" href="javascript:void(0)" onclick="openArticle('${r.id}')">
-                            <span class="article-related-num">${chapterNumbers.get(r.id)}</span>
+                            <span class="article-related-num">${chapterNumbers.get(r.id) ?? r.num}</span>
                             <span class="article-related-title">${esc(r.title)}</span>
                         </a>`).join('')}
                 </div>
@@ -390,9 +409,9 @@ const Articles = (function () {
                 <nav class="article-toc-list">
                     ${toc.items.map(i => `<a class="article-toc-link" href="javascript:void(0)" data-target="${i.id}" onclick="articleTocGo('${i.id}')">${esc(i.text)}</a>`).join('')}
                 </nav>
-                <button type="button" class="article-toc-back" onclick="navigate('library')">
+                <button type="button" class="article-toc-back" onclick="navigate('${ach ? 'payment-rails' : 'library'}')">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                    The Library
+                    ${ach ? 'Payment Rails' : 'The Library'}
                 </button>
             </aside>` : '';
 
@@ -434,14 +453,17 @@ const Articles = (function () {
     }
 
     function lessonPager(entry) {
-        const path = beginnerLessons();
+        const ach = isAchLesson(entry.id);
+        const path = ach ? getAchSections(ACADEMY_TOC).flatMap(section => section.items) : beginnerLessons();
         const index = path.findIndex(a => a.id === entry.id);
         if (index < 0) return '';
         const link = (lesson, direction, label) => `<a class="pager-link pager-${direction}" href="/library/${lesson.id}/" rel="${direction}">
             <span class="pager-dir">${label}</span><span class="pager-label">${esc(splitTitle(lesson.title).main)}</span></a>`;
-        return `<nav class="pager" aria-label="Beginner lesson order">
+        return `<nav class="pager" aria-label="Lesson order">
             ${path[index - 1] ? link(path[index - 1], 'prev', '&larr; Previous lesson') : '<span></span>'}
-            ${path[index + 1] ? link(path[index + 1], 'next', 'Next lesson &rarr;') : beginnerWorkshopLink('pager-link pager-next')}
+            ${path[index + 1] ? link(path[index + 1], 'next', 'Next lesson &rarr;') : ach
+                ? '<a class="pager-link pager-next" href="/payment-rails/">Back to Payment Rails &rarr;</a>'
+                : beginnerWorkshopLink('pager-link pager-next')}
         </nav>`;
     }
 
@@ -461,6 +483,7 @@ const Articles = (function () {
     return {
         load,
         indexHtml,
+        achIndexHtml,
         articleHtml,
         // expose for debugging
         _splitFrontmatter: splitFrontmatter
@@ -483,7 +506,7 @@ function renderArticleIndex() {
 // trap position:fixed) and removes itself as soon as the article is gone,
 // whichever route replaced it.
 let __backFabObserver = null;
-function showArticleBack(content) {
+function showArticleBack(content, page = 'library') {
     let btn = document.getElementById('article-back-fab');
     if (!btn) {
         btn = document.createElement('button');
@@ -491,9 +514,10 @@ function showArticleBack(content) {
         btn.type = 'button';
         btn.className = 'article-back-fab';
         btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>The Library</span>';
-        btn.addEventListener('click', () => navigate('library'));
         document.body.appendChild(btn);
     }
+    btn.querySelector('span').textContent = page === 'payment-rails' ? 'Payment Rails' : 'The Library';
+    btn.onclick = () => navigate(page);
     if (__backFabObserver) __backFabObserver.disconnect();
     if (typeof MutationObserver !== 'undefined' && content) {
         __backFabObserver = new MutationObserver(() => {
@@ -518,6 +542,7 @@ async function openArticle(id) {
     // Give the lesson its own address (/library/<id>/) so it can be shared and reloaded.
     if (typeof setUrl === 'function') setUrl('#/library/' + id, false);
     const tocEntry = typeof getArticle === 'function' ? getArticle(id) : null;
+    const parentPage = isAchLesson(id) ? 'payment-rails' : 'library';
     if (typeof setTitle === 'function' && tocEntry) setTitle(tocEntry.title);
 
     // Record reading context so the header arrows step between articles.
@@ -526,7 +551,7 @@ async function openArticle(id) {
 
     // Keep the Library lit in the global nav while reading an article.
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-    const libNav = document.querySelector('.nav-item[data-page="library"]');
+    const libNav = document.querySelector(`.nav-item[data-page="${parentPage}"]`);
     if (libNav) libNav.classList.add('active');
     if (typeof moveNavIndicator === 'function') moveNavIndicator();
 
@@ -535,14 +560,14 @@ async function openArticle(id) {
         const loaded = await Articles.load(id);
         content.innerHTML = Articles.articleHtml(loaded);
         document.body.classList.toggle('article-has-toc', !!content.querySelector('.article-toc'));
-        showArticleBack(content);
+        showArticleBack(content, parentPage);
         if (window.Motion) Motion.scan(content);
         initArticleToc();
     } catch (e) {
         content.innerHTML = `<div class="page"><div class="article-error">
             <h3>That article wouldn't load.</h3>
             <p>${(e && e.message) ? e.message : 'Unknown error.'}</p>
-            <button class="article-back" onclick="navigate('library')">← Back to the Library</button>
+            <button class="article-back" onclick="navigate('${parentPage}')">← ${parentPage === 'payment-rails' ? 'Payment Rails' : 'Back to the Library'}</button>
         </div></div>`;
     }
 }

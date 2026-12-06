@@ -50,7 +50,7 @@ const Spine = (function () {
     // Published lessons only, grouped by level, each group in reading order.
     function shelves() {
         if (typeof ACADEMY_TOC === 'undefined' || typeof ACADEMY_LEVELS === 'undefined') return [];
-        const published = ACADEMY_TOC.filter(a => a.status === 'published');
+        const published = ACADEMY_TOC.filter(a => a.status === 'published' && !isAchLesson(a.id));
         return Object.keys(ACADEMY_LEVELS)
             .map(Number)
             .sort((a, b) => a - b)

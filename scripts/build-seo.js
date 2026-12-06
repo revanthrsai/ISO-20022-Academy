@@ -196,9 +196,11 @@ function pageHtml(meta, bodyHtml, id, titleById, neighbors) {
     // crawlers (every page links its neighbours, so the whole library is
     // reachable from any entry point).
     const { prev, next } = neighbors || {};
+    const ach = id.startsWith('ach-');
     const pagerHtml = (prev || next) ? `<nav class="pager" aria-label="Lesson order">
       ${prev ? `<a class="pager-prev" href="/library/${prev.id}/" rel="prev"><span>&larr; Previous</span>${esc(titleById[prev.id].split(':')[0])}</a>` : '<span></span>'}
       ${next ? `<a class="pager-next" href="/library/${next.id}/" rel="next"><span>Next &rarr;</span>${esc(titleById[next.id].split(':')[0])}</a>`
+        : ach ? '<a class="pager-next" href="/payment-rails/">Back to Payment Rails &rarr;</a>'
         : `<a class="pager-next" href="/workshop/${ACADEMY_LEARNING.workshop}/">Try Follow Your First Payment &rarr;</a>`}
     </nav>` : '';
     const jsonld = {
@@ -215,7 +217,7 @@ function pageHtml(meta, bodyHtml, id, titleById, neighbors) {
     return shell({
         path: `/library/${id}/`, title, desc, ogType: 'article', ogTitle: meta.title, jsonld,
         prerender: `<article class="prerender-article">
-  <p class="prerender-kicker">${esc(String(meta.level))} · Library</p>
+  <p class="prerender-kicker">${ach ? '<a href="/payment-rails/">U.S. ACH · Payment Rails</a>' : esc(String(meta.level)) + ' · Library'}</p>
   <h1>${esc(meta.title)}</h1>
   ${meta.summary ? `<p class="prerender-standfirst">${esc(meta.summary)}</p>` : ''}
   <p class="prerender-meta">${meta.minutes ? meta.minutes + ' min read · ' : ''}free, no signup</p>
@@ -247,12 +249,17 @@ const chapter = p => Number(p.meta.num) || Number(p.id.split('-')[0]);
 pages.sort((a, b) => Number(a.meta.level) - Number(b.meta.level) || chapter(a) - chapter(b));
 const ACADEMY_LEARNING = loadGlobal('assets/js/toc.js', 'ACADEMY_LEARNING');
 const beginnerPath = ACADEMY_LEARNING.beginner.map(id => pages.find(p => p.id === id)).filter(Boolean);
+const achSections = loadGlobal('assets/js/toc.js', 'getAchSections')(
+    pages.map(p => ({ ...p, level: Number(p.meta.level), num: chapter(p) }))
+);
+const achPath = achSections.flatMap(section => section.items);
 const urls = [`${SITE}/`];
 pages.forEach(p => {
     const dir = path.join(OUT_DIR, p.id);
     fs.mkdirSync(dir, { recursive: true });
-    const i = beginnerPath.indexOf(p);
-    const neighbors = i < 0 ? null : { prev: beginnerPath[i - 1], next: beginnerPath[i + 1] };
+    const readingPath = p.id.startsWith('ach-') ? achPath : beginnerPath;
+    const i = readingPath.findIndex(lesson => lesson.id === p.id);
+    const neighbors = i < 0 ? null : { prev: readingPath[i - 1], next: readingPath[i + 1] };
     fs.writeFileSync(path.join(dir, 'index.html'), pageHtml(p.meta, mdToHtml(p.body), p.id, titleById, neighbors));
     // (each lesson folder now holds the full app, opened on that lesson)
     urls.push(`${SITE}/library/${p.id}/`);
@@ -421,8 +428,10 @@ simple('library', 'Payments Learning Library', 'Learn payments fundamentals, ISO
     `<p><a class="learn-hero-cta learn-hero-cta-primary" href="/library/${beginnerPath[0].id}/">Start with What Is Money? &rarr;</a></p>
     ${librarySections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
         <p>${esc(s.blurb)}</p><ol start="${s.items[0]?.displayNum ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
-simple('payment-rails', 'Payment Rails', 'Explore how payment networks process instructions. U.S. ACH will be the first rail module.',
-    '<p>U.S. ACH is in development.</p><p><a href="/library/201-payment-systems/">Read how payment systems work</a>.</p>');
+simple('payment-rails', 'Payment Rails', 'Explore U.S. ACH, from payroll and payment files to returns, reversals, and zero-dollar entries.',
+    `<h2>U.S. ACH</h2><p><a href="/library/ach-basics/">Start with ACH Basics</a></p>
+    ${achSections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
+        <p>${esc(s.blurb)}</p><ol start="${s.items[0]?.num ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
 simple('history', 'History', 'How money became information: five chapters from the first ledgers to ISO 20022.',
     `<p><a href="/history/evolution-of-payments/">Start with Chapter 1</a></p>
