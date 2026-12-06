@@ -2785,11 +2785,15 @@ body.kinetic-ready .scroll-cue {
 }
 .history-page + .scroll-cue { text-decoration: none; }
 .history-start {
+    padding-block: clamp(20px, 3vw, 44px) clamp(16px, 2.5vw, 36px);
     margin-bottom: clamp(24px, 4vw, 48px);
     scroll-margin-top: 100px;
 }
 .history-start .section-title {
     font-size: min(5.7vw, var(--fs-h1));
+}
+.history-start .learn-hero-ctas {
+    margin-block: clamp(24px, 2.5vw, 36px) 0;
 }
 .history-timeline-link {
     align-self: center;
