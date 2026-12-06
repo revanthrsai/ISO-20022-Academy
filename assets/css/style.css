@@ -5148,7 +5148,7 @@ body.pg2-locked { overflow: hidden; }
     cursor: pointer;
 }
 .course-browse[open] > summary { margin-bottom: 12px; }
-.learn-sections { max-width: 820px; }
+.learn-sections { width: 100%; }
 .learn-section + .learn-section { margin-top: 10px; }
 .learn-section > summary { font-size: clamp(16px, 2.3vw, 20px); }
 .learn-section-count { color: var(--text-muted); font-size: 13px; font-weight: 400; margin-inline-start: 8px; white-space: nowrap; }
@@ -5194,6 +5194,18 @@ a.cs-lesson-row:focus-visible { box-shadow: var(--ring-strong); }
 .cs-state.is-soon { color: var(--warning-text); }
 .cs-lesson.is-draft .cs-lesson-row { opacity: .6; cursor: default; }
 .cs-lesson.is-learned .cs-title-main { color: var(--text-muted); }
+.learn-sections .cs-lesson + .cs-lesson {
+    border-top: 1px solid color-mix(in srgb, var(--primary) 23%, var(--surface));
+}
+.learn-sections .cs-lesson-row { border-radius: 0; }
+.learn-sections a.cs-lesson-row:hover,
+.learn-sections a.cs-lesson-row:focus-visible {
+    background: linear-gradient(105deg, var(--glass-tint-strong), var(--surface), var(--glass-tint-strong));
+}
+.learn-sections a.cs-lesson-row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
 .cs-body .kc-card, .cs-body > :not(.cs-lessons) { margin: 14px clamp(8px, 1.4vw, 12px) 0; }
 
 @media (max-width: 720px) {

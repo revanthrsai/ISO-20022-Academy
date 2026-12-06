@@ -120,6 +120,7 @@ const ACADEMY_LEARNING = {
 // Keep newly published lessons discoverable until they are assigned a section.
 function getLearningSections(entries) {
     const byId = new Map(entries.map(entry => [entry.id, entry]));
+    let chapter = 101;
     return ACADEMY_LEARNING.sections.map((section, index) => {
         const items = section.lessons.map(id => {
             const entry = byId.get(id);
@@ -127,7 +128,7 @@ function getLearningSections(entries) {
             return entry;
         }).filter(Boolean);
         if (index === ACADEMY_LEARNING.sections.length - 1) items.push(...byId.values());
-        return { ...section, items };
+        return { ...section, items: items.map(entry => ({ ...entry, displayNum: chapter++ })) };
     });
 }
 

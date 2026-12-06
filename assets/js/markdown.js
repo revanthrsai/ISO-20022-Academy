@@ -297,7 +297,7 @@ const Articles = (function () {
             : learned ? '<span class="cs-state is-done"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Learned</span>'
             : `<span class="cs-state">${a.minutes} min</span>`;
         const inner = `
-                        <span class="cs-num">${a.num}</span>
+                        <span class="cs-num">${a.displayNum}</span>
                         <span class="cs-title"><span class="cs-title-main">${esc(t.main)}</span>${t.tail ? `<span class="cs-title-tail">${esc(t.tail)}</span>` : ''}${a.deepDive ? '<span class="cs-title-tail">Optional deep dive</span>' : ''}</span>
                         ${state}`;
         return draft
@@ -363,6 +363,8 @@ const Articles = (function () {
         const minutes = meta.minutes || entry.minutes;
         const related = (meta.related || entry.related || [])
             .map(getArticle).filter(a => a && a.id !== entry.id);
+        const chapterNumbers = new Map(getLearningSections(ACADEMY_TOC)
+            .flatMap(section => section.items.map(a => [a.id, a.displayNum])));
 
         const relatedHtml = related.length ? `
             <div class="article-related">
@@ -370,7 +372,7 @@ const Articles = (function () {
                 <div class="article-related-grid">
                     ${related.map(r => `
                         <a class="article-related-card" href="javascript:void(0)" onclick="openArticle('${r.id}')">
-                            <span class="article-related-num">${r.num}</span>
+                            <span class="article-related-num">${chapterNumbers.get(r.id)}</span>
                             <span class="article-related-title">${esc(r.title)}</span>
                         </a>`).join('')}
                 </div>

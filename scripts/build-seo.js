@@ -420,7 +420,7 @@ const librarySections = loadGlobal('assets/js/toc.js', 'getLearningSections')(pa
 simple('library', 'Payments Learning Library', 'Learn payments fundamentals, ISO 20022 in practice, and advanced topics at your own pace.',
     `<p><a class="learn-hero-cta learn-hero-cta-primary" href="/library/${beginnerPath[0].id}/">Start with What Is Money? &rarr;</a></p>
     ${librarySections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
-        <p>${esc(s.blurb)}</p><ol>${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
+        <p>${esc(s.blurb)}</p><ol start="${s.items[0]?.displayNum ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
 simple('payment-rails', 'Payment Rails', 'Explore how payment networks process instructions. U.S. ACH will be the first rail module.',
     '<p>U.S. ACH is in development.</p><p><a href="/library/201-payment-systems/">Read how payment systems work</a>.</p>');
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
