@@ -76,15 +76,13 @@ const PAGES = {
         <div class="page history-page">
             <div class="hero-stage">
                 <div class="hero-bg" aria-hidden="true">
-                    <video class="hero-video" muted loop playsinline preload="none" poster="/assets/images/hero-poster.jpg"
+                    <video class="hero-video" muted playsinline preload="none" poster="/assets/images/hero-poster.jpg"
                            src="/content/videobyte/iso20022_cinematic_intro.mp4"></video>
                     <div class="hero-vignette"></div>
                 </div>
-                <button class="history-animation-control learn-hero-cta" type="button">Play animation</button>
             </div>
             <header class="history-start" id="history-start">
-                <h1 class="section-title">A short history of payments</h1>
-                <p class="section-description">See how recording a payment became as important as moving the money.</p>
+                <h1 class="section-title">A short history of Payments</h1>
                 <div class="learn-hero-ctas">
                     <a class="learn-hero-cta learn-hero-cta-primary" href="/history/evolution-of-payments/">Start with Chapter 1 &rarr;</a>
                     <a class="history-timeline-link" href="#history-timeline">Explore the timeline</a>
@@ -615,16 +613,13 @@ function navigate(page, evt) {
 // and clicking it nudges the page down by one screen. The whole document
 // scrolls (not an inner pane), so this watches window scroll position.
 function initHistoryAnimation() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const video = document.querySelector('.history-page .hero-video');
-    const control = document.querySelector('.history-animation-control');
-    const play = () => video.play().catch(() => {});
-    video.addEventListener('playing', () => { control.textContent = 'Pause animation'; });
-    video.addEventListener('pause', () => { control.textContent = 'Play animation'; });
-    control.addEventListener('click', () => {
-        if (video.paused) play();
-        else video.pause();
+    // Keep the decorative preview brief without playback controls.
+    video.addEventListener('timeupdate', () => {
+        if (video.currentTime >= 4.5) video.pause();
     });
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+    video.play().catch(() => {});
 }
 
 function initScrollCue() {

@@ -2783,19 +2783,13 @@ body.kinetic-ready .scroll-cue {
     min-height: 0;
     height: min(56.25vw, 76svh);
 }
-.history-page .history-animation-control {
-    position: absolute;
-    inset-inline-start: var(--content-pad);
-    inset-block-end: 12px;
-    width: auto;
-    padding: 8px 14px;
-    min-height: 44px;
-}
 .history-page + .scroll-cue { text-decoration: none; }
 .history-start {
-    max-width: 760px;
     margin-bottom: clamp(24px, 4vw, 48px);
     scroll-margin-top: 100px;
+}
+.history-start .section-title {
+    font-size: min(5.7vw, var(--fs-h1));
 }
 .history-timeline-link {
     align-self: center;
