@@ -369,12 +369,12 @@ GLOSS.forEach(t => {
 const WS = loadGlobal('assets/js/workshops.data.js', 'WORKSHOPS') || { LIST: [], DEFS: {} };
 if (WS.LIST.length) {
     const cards = WS.LIST.filter(w => w.ready).map(w =>
-        `<h2>${esc(w.title)}</h2><p><em>${esc(w.kicker)} &middot; ~${w.minutes} min</em></p><p>${esc(w.blurb)}</p>` +
+        `<h2><a href="/workshop/${w.id}/">${esc(w.title)}</a></h2><p><em>${esc(w.difficulty)} &middot; ~${w.minutes} min</em></p><p>${esc(w.blurb)}</p>` +
         `<p>What it exercises: ${(w.skills || []).map(esc).join(', ')}.</p>`).join('');
     writePage('workshop', refPage({
         rel: 'workshop', type: 'WebPage', kicker: 'Hands-on', title: 'ISO 20022 Workshops', titleClass: 'txt',
-        standfirst: 'Practise on real broken messages, not multiple choice.',
-        desc: 'Hands-on ISO 20022 workshops: debug a broken pacs.008, migrate an MT103, and handle R-transactions. Checked automatically against real validation rules.',
+        standfirst: 'Start with short payment exercises, then try XML repair, mapping, and operations cases.',
+        desc: 'Ten hands-on ISO 20022 workshops with feedback, from payment basics to debugging, translation, and reconciliation.',
         body: cards
     }));
     refCount++;

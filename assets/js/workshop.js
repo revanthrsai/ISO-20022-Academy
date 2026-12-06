@@ -68,9 +68,9 @@ const Workshop = (function () {
     function cardHtml(w) {
         const locked = !w.ready;
         return `
-        <article class="ws-card${locked ? ' is-locked' : ''}"
-                 ${locked ? '' : `onclick="openWorkshop('${w.id}', event)"`}
-                 ${locked ? '' : 'tabindex="0" role="link"'}>
+        <${locked ? 'article' : 'a'} class="ws-card${locked ? ' is-locked' : ''}"
+                 ${locked ? '' : `href="/workshop/${w.id}/"
+                 onclick="if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) openWorkshop('${w.id}', event)"`}>
             <div class="ws-card-top">
                 <span class="ws-card-n">${esc(w.n)}</span>
                 <span class="ws-card-kicker">${esc(w.kicker)}</span>
@@ -86,7 +86,7 @@ const Workshop = (function () {
                 ${locked ? '<span class="ws-card-cta is-off">Coming soon</span>'
                          : '<span class="ws-card-cta">Start the workshop &rarr;</span>'}
             </div>
-        </article>`;
+        </${locked ? 'article' : 'a'}>`;
     }
 
     function showLanding() {
@@ -95,21 +95,17 @@ const Workshop = (function () {
         current = null;
         el.innerHTML = `
         <header class="ws-hero">
-            <div class="eyebrow">The Workshop</div>
-            <h2 class="ws-hero-title">Now do it yourself.</h2>
-            <p class="ws-hero-sub">
-                Every lesson in the Library explains something. Here you get a situation instead:
-                a broken message, a migration with a deadline, a payment that has to come back.
-                You work it and you get checked &mdash; and when you get it wrong, you're told
-                why that answer was tempting, not just that it was wrong. Nothing here marks
-                its own homework.
-            </p>
+            <h2 class="ws-hero-title">Practice one payment at a time</h2>
+            <p class="ws-hero-sub">Start with a five-minute exercise. Each decision comes with feedback.</p>
         </header>
-        <div class="ws-grid">${WORKSHOPS.LIST.map(cardHtml).join('')}</div>
-        <p class="ws-foot-note">
-            More workshops are being built. If there's a scenario that keeps biting you at work,
-            that's exactly the kind of thing that should be in here.
-        </p>`;
+        <section aria-labelledby="ws-beginner-title">
+            <h3 id="ws-beginner-title">Start here</h3>
+            <div class="ws-grid">${WORKSHOPS.LIST.filter(w => w.difficulty === 'Beginner').map(cardHtml).join('')}</div>
+        </section>
+        <details class="course-browse">
+            <summary>Browse longer challenges</summary>
+            <div class="ws-grid">${WORKSHOPS.LIST.filter(w => w.difficulty !== 'Beginner').map(cardHtml).join('')}</div>
+        </details>`;
         if (window.Motion) Motion.scan(el);
     }
 
@@ -465,7 +461,7 @@ const Workshop = (function () {
         const chip = document.getElementById('ws-progress');
         if (chip) {
             chip.textContent = finished
-                ? 'all five decisions made'
+                ? 'Workshop complete'
                 : `decision ${stepAt + 1} of ${def.steps.length}`;
         }
         const flow = el.querySelector('#wsd-flow');
@@ -506,8 +502,8 @@ const Workshop = (function () {
     function decidePassHtml(def) {
         const wrongTotal = Object.values(stepTries).reduce((a, b) => a + b, 0);
         const sub = wrongTotal === 0
-            ? 'Five for five, first time. That is the real thing.'
-            : `You took ${wrongTotal} wrong turn${wrongTotal === 1 ? '' : 's'} on the way — which is where the learning was.`;
+            ? `You got all ${def.steps.length} decisions right on the first try.`
+            : `You completed all ${def.steps.length} decisions after ${wrongTotal} ${wrongTotal === 1 ? 'retry' : 'retries'}.`;
         const next = (def.next || []).map(x => `
             <li><a href="/library/${x.id}/" onclick="openArticle('${x.id}'); return false;">
                 ${esc(lessonTitle(x.id))}</a> <span>${esc(x.why)}</span></li>`).join('');
@@ -517,7 +513,7 @@ const Workshop = (function () {
             <div class="ws-v-head">
                 <span class="ws-v-badge">&#10003;</span>
                 <div>
-                    <div class="ws-v-title">The money is on its way back.</div>
+                    <div class="ws-v-title">Workshop complete</div>
                     <div class="ws-v-sub">${esc(sub)}</div>
                 </div>
             </div>
@@ -1138,12 +1134,16 @@ const Workshop = (function () {
         .ws-hero-sub { font-size: 16px; line-height: 1.7; color: var(--text-muted); margin: 0; }
 
         .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        #ws-beginner-title { margin: 0 0 16px; }
+        #ws-beginner-title + .ws-grid { margin-bottom: 20px; }
 
         .ws-card { display: flex; flex-direction: column; gap: 12px; padding: 24px;
             background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+            color: inherit; text-decoration: none;
             cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out),
             transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
         .ws-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow-md, 0 12px 32px rgba(0,0,0,0.07)); }
+        .ws-card:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 3px; }
         .ws-card.is-locked { cursor: default; opacity: 0.62; }
         .ws-card.is-locked:hover { border-color: var(--border); transform: none; box-shadow: none; }
         .ws-card-top { display: flex; align-items: center; gap: 10px; }

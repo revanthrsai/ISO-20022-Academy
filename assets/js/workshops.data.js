@@ -49,7 +49,7 @@ const WORKSHOPS = (function () {
       </InstgAgt>
       <InstdAgt>
         <FinInstnId>
-          <BICFI>HDFCINBB</BICFI>
+          <BICFI>WESTGB2L</BICFI>
         </FinInstnId>
       </InstdAgt>
     </GrpHdr>
@@ -72,7 +72,7 @@ const WORKSHOPS = (function () {
       </DbtrAgt>
       <CdtrAgt>
         <FinInstnId>
-          <BICFI>HDFC0INB</BICFI>
+          <BICFI>WEST0B2L</BICFI>
         </FinInstnId>
       </CdtrAgt>
       <Cdtr>
@@ -80,7 +80,7 @@ const WORKSHOPS = (function () {
       </Cdtr>
       <CdtrAcct>
         <Id>
-          <IBAN>IN46HDFC0000123456789021</IBAN>
+          <IBAN>GB82WEST12345698765423</IBAN>
         </Id>
       </CdtrAcct>
       <RmtInf>
@@ -90,10 +90,129 @@ const WORKSHOPS = (function () {
   </FIToFICstmrCdtTrf>
 </Document>`;
 
+    const BEGINNER = [
+        {
+            id: 'follow-a-payment', title: 'Follow Your First Payment', kicker: 'Payment basics', minutes: 5,
+            blurb: 'Follow Invoice 0042 from Bob’s request to the transfer between banks and Sweety’s account credit.',
+            skills: ['Payment roles', 'Clearing and settlement'],
+            brief: 'Bob asks his bank to pay Sweety ₹33,000 for Invoice 0042. His app says “Accepted.” Later, the shared payment system confirms settlement between the two banks.',
+            given: ['Bob is the payer. Sweety is the payee.', 'The two customers use different banks.'],
+            task: 'Identify who acts and what each event tells you.',
+            steps: [
+                pick('role', 'Who is the debtor in this payment?', 0, [
+                    ['Bob', 'He owes the money and initiates the payment.'],
+                    ['Bob’s bank', 'The bank acts for Bob. Bob is the debtor in this example.'],
+                    ['Sweety', 'Sweety is owed the money, so she is the creditor.']
+                ]),
+                pick('accepted', 'What can you infer from “Accepted” in this example?', 1, [
+                    ['Sweety’s account was credited', 'You need evidence of a credit to Sweety’s account.'],
+                    ['Bob’s bank accepted the request', 'The acceptance describes the instruction at this stage.'],
+                    ['The banks reconciled their books', 'Reconciliation is a later check that records agree.']
+                ]),
+                pick('settled', 'What does the shared system’s settlement confirmation establish?', 2, [
+                    ['Bob just entered the payment', 'Bob entered it earlier, at initiation.'],
+                    ['Sweety matched the invoice', 'Matching the invoice is a reconciliation task for Sweety.'],
+                    ['Value transferred between the banks', 'Interbank settlement moved value between the banks. Sweety’s account credit is a separate event.']
+                ])
+            ],
+            debrief: 'Track the instruction, settlement, and customer credit separately. Each has its own evidence.',
+            next: [{ id: '103-payment-lifecycle', why: 'See the full lifecycle in order.' }]
+        },
+        {
+            id: 'read-your-first-message', title: 'Read Your First Payment Message', kicker: 'XML reading', minutes: 6,
+            blurb: 'Read three short XML fragments and find who pays, who receives, and which reference identifies the invoice payment.',
+            skills: ['XML blocks', 'End-to-end reference'],
+            brief: 'Bob’s message includes these fragments: <Dbtr><Nm>Bob</Nm></Dbtr>, <Cdtr><Nm>Sweety</Nm></Cdtr>, and <EndToEndId>BOB-INV0042</EndToEndId>.',
+            given: ['Dbtr means debtor. Cdtr means creditor.', 'Nm is the name of the party in its surrounding block.'],
+            task: 'Read the surrounding tag before interpreting the field.',
+            steps: [
+                pick('debtor', 'Which fragment names the payer?', 1, [
+                    ['<Cdtr><Nm>Sweety</Nm></Cdtr>', 'Cdtr identifies the creditor, the party receiving the payment.'],
+                    ['<Dbtr><Nm>Bob</Nm></Dbtr>', 'Nm sits inside Dbtr, so Bob is the debtor.'],
+                    ['<EndToEndId>BOB-INV0042</EndToEndId>', 'This is a reference, even though it contains Bob’s name.']
+                ]),
+                pick('recipient', 'Where should you look for who is being paid?', 2, [
+                    ['Dbtr', 'That is the payer’s block.'],
+                    ['EndToEndId', 'That is a reference field.'],
+                    ['Cdtr', 'Cdtr contains the creditor’s information.']
+                ]),
+                pick('ref', 'What value should you copy when asked for EndToEndId?', 0, [
+                    ['BOB-INV0042', 'That is the complete value between the opening and closing tags.'],
+                    ['0042', 'That is only part of the reference.'],
+                    ['EndToEndId', 'That is the field name. Copy the value inside it.']
+                ])
+            ],
+            debrief: 'Read the parent block, then the field name, then the exact value. The same tag can mean different things under different parents.',
+            next: [{ id: '306-anatomy-of-a-message', why: 'Read the header and transaction blocks together.' }]
+        },
+        {
+            id: 'read-a-payment-status', title: 'What Does the Payment Status Mean?', kicker: 'Status reading', minutes: 6,
+            blurb: 'Compare an acceptance, a rejection, and an account credit before answering a customer.',
+            skills: ['Status reports', 'Evidence of credit'],
+            brief: 'You are supporting Bob’s company. In this exercise the bank sends a customer status report, pain.002. One payment is accepted for processing. A separate payment is rejected before settlement because the account details failed validation.',
+            given: ['The bank uses ACTC for technical validation accepted and RJCT for rejected.', 'Sweety’s bank account report can show the booked credit.'],
+            task: 'Use the evidence to answer the customer without promising an outcome you cannot verify.',
+            steps: [
+                pick('acceptance', 'Bob sees ACTC. What should you tell him?', 0, [
+                    ['The instruction passed technical validation', 'ACTC describes technical acceptance. It gives no proof that Sweety was credited.'],
+                    ['Sweety has the money', 'Technical acceptance alone does not establish account credit.'],
+                    ['The original payment was rejected', 'RJCT is the rejection code in this scenario.']
+                ]),
+                pick('rejection', 'What should you do first for the separate RJCT payment?', 2, [
+                    ['Send it again unchanged', 'The same bad details can cause another rejection. Read the reason first.'],
+                    ['Ask Sweety to return the money', 'This payment was rejected before settlement in the exercise.'],
+                    ['Read the rejection reason and verify the account details', 'Verify and correct the source data before considering a new submission.']
+                ]),
+                pick('credit', 'Which evidence directly shows a booked credit on Sweety’s account?', 1, [
+                    ['Bob’s submission receipt', 'A receipt shows that a request was captured.'],
+                    ['Sweety’s account report showing the matching booked credit', 'The report shows the account entry. Match the reference and amount to the payment.'],
+                    ['The name of the message family', 'The family name tells you the purpose of a message, not what happened to this payment.']
+                ])
+            ],
+            debrief: 'Read the precise status and identify which instruction or account entry it describes before telling the customer what happened.',
+            next: [{ id: '310-status-reports', why: 'Compare customer and interbank status reports.' }]
+        },
+        {
+            id: 'match-an-invoice', title: 'Match a Payment to an Invoice', kicker: 'Reconciliation basics', minutes: 6,
+            blurb: 'Two invoices have the same amount. Use the payment reference to tell which one was paid.',
+            skills: ['Remittance information', 'Invoice matching'],
+            brief: 'Sweety has two open invoices, 0042 and 0043, each for ₹33,000. A ₹33,000 credit arrives. Its structured remittance reference matches the unique reference for invoice 0042.',
+            given: ['Both invoices have the same payer and currency.', 'Sweety’s records have a different creditor reference for each invoice.'],
+            task: 'Decide what can be matched and when to ask for more evidence.',
+            steps: [
+                pick('match', 'Which invoice does the credited payment identify?', 2, [
+                    ['Both invoices', 'The amount covers one invoice and the reference identifies one.'],
+                    ['Invoice 0043', 'Its amount matches, but its reference does not.'],
+                    ['Invoice 0042', 'The unique invoice reference matches 0042, and the booked amount agrees.']
+                ]),
+                pick('missing', 'What if the credit only said “June payment”?', 0, [
+                    ['Confirm the invoice reference before applying the credit', 'The payer and amount match both invoices. Ask for evidence that distinguishes them.'],
+                    ['Apply it to the oldest invoice automatically', 'This would be a guess without a policy or evidence that supports it.'],
+                    ['Ask Bob to pay again', 'A credit already arrived. Find out what it was intended to cover first.']
+                ]),
+                pick('field', 'Which information helps prevent this ambiguity next time?', 1, [
+                    ['The sender’s bank identifier', 'That identifies the bank, not an invoice.'],
+                    ['The invoice’s creditor reference in structured remittance information', 'A dedicated reference field gives Sweety’s system a value it can match.'],
+                    ['A longer free-text note saying “June payment”', 'More characters do not make the note identify either invoice.']
+                ])
+            ],
+            debrief: 'Settlement and invoice matching answer different questions. A credit can already be booked while its invoice remains unknown.',
+            next: [{ id: '601-remittance-information', why: 'See where invoice references travel in a payment.' }]
+        }
+    ];
+
+    function pick(id, q, correct, choices) {
+        const options = choices.map(([label], index) => ({ id: String(index), label }));
+        const wrong = Object.fromEntries(choices.flatMap(([, feedback], index) =>
+            index === correct ? [] : [[String(index), feedback]]));
+        return { id, q, type: 'pick', options, answer: String(correct), wrong, why: choices[correct][1] };
+    }
+
     const LIST = [
+        ...BEGINNER.map(({ id, title, kicker, minutes, blurb, skills }) =>
+            ({ id, title, kicker, minutes, blurb, skills, difficulty: 'Beginner', ready: true })),
         {
             id: 'broken-payment',
-            n: '01',
             title: 'The Broken Payment',
             kicker: 'Debugging challenge',
             blurb: 'A pacs.008 came back rejected and nobody can say why. You get the message and twenty minutes. Find every defect and repair it without changing what the payment means.',
@@ -104,7 +223,6 @@ const WORKSHOPS = (function () {
         },
         {
             id: 'mt-migration',
-            n: '02',
             title: 'The Migration Desk',
             kicker: 'Translation challenge',
             blurb: 'An MT103 has to become a pacs.008 before the cut-off. Draw the mapping field by field — and work out which ones split in two, and which one has no home at all.',
@@ -115,7 +233,6 @@ const WORKSHOPS = (function () {
         },
         {
             id: 'r-transaction',
-            n: '03',
             title: 'The Money Comes Back',
             kicker: 'Exception flow',
             blurb: 'The money arrived and the account was closed. Work out which R-transaction this is, which message carries it, which reason code it quotes, and what Bob actually gets back.',
@@ -126,10 +243,9 @@ const WORKSHOPS = (function () {
         },
         {
             id: 'address-deadline',
-            n: '04',
             title: 'The Address Deadline',
             kicker: 'Compliance deadline',
-            blurb: 'Run the tape forward to the first Monday after CBPR+ stops accepting free-text addresses. A payment bounced. Work out why, what the minimum legal repair is, and where the real fix has to live.',
+            blurb: 'An in-scope CBPR+ payment was rejected after the postal address rule took effect. Identify the issue and repair the source data.',
             minutes: 20,
             difficulty: 'Core',
             skills: ['PstlAdr anatomy', 'Hybrid vs fully structured', 'ISO country codes', 'Root-causing data quality'],
@@ -137,7 +253,6 @@ const WORKSHOPS = (function () {
         },
         {
             id: 'reconciliation-desk',
-            n: '05',
             title: 'The Reconciliation Desk',
             kicker: 'Reconciliation challenge',
             blurb: 'Sweety’s statement will not tie out and three entries are stuck in the exception queue. Prove the statement first, then work out why each entry failed to match — and which failure is not the bank’s fault.',
@@ -148,18 +263,19 @@ const WORKSHOPS = (function () {
         },
         {
             id: 'cover-payment',
-            n: '06',
             title: 'The Cover Payment',
             kicker: 'Routing challenge',
-            blurb: 'HDFC has a customer payment it was told about and cover funds it cannot tie to anything. Work out which routing was used, which leg went missing, and what the message was legally required to carry.',
+            blurb: 'HDFC has a customer payment it was told about and cover funds it cannot tie to anything. Work out which routing was used, why the two legs cannot be matched, and what the cover message should carry.',
             minutes: 25,
             difficulty: 'Advanced',
             skills: ['Serial vs cover routing', 'pacs.009 CORE vs COV', 'UndrlygCstmrCdtTrf', 'Reconciling on UETR'],
             ready: true
         }
-    ];
+    ].map((workshop, index) => ({ ...workshop, n: String(index + 1).padStart(2, '0') }));
 
     const DEFS = {
+        ...Object.fromEntries(BEGINNER.map(({ id, title, kicker, brief, given, task, steps, debrief, next }) =>
+            [id, { kind: 'decide', title, kicker, brief, given, task, steps, debrief, next }])),
         'broken-payment': {
             kind: 'debug',
             title: 'The Broken Payment',
@@ -173,8 +289,8 @@ const WORKSHOPS = (function () {
 
             given: [
                 'Bob Marsh is paying Sweety Rao USD 400.00',
-                'Emirates NBD (EBILAEAD) → HDFC Bank India (HDFCINBB)',
-                'One transaction. Reference BOB-INV0042',
+                'Emirates NBD (EBILAEAD) → UK beneficiary bank (WESTGB2L)',
+                'One transaction. Reference BOB-INV0042. Verified training account: GB82WEST12345698765432.',
                 'The payment itself is legitimate — the instruction is fine, the message is not'
             ],
 
@@ -195,7 +311,7 @@ const WORKSHOPS = (function () {
                     label: 'Creditor agent BIC is malformed',
                     where: '<CdtrAgt> → <BICFI>',
                     hint: 'Compare the two BICs in the group header with the two on the transaction. One of the four does not look like the others.',
-                    reveal: "The creditor agent carries HDFC0INB. A BIC's first four characters are the bank code and must be letters — there is a zero sitting where the letter C belongs. The correct BIC is HDFCINBB, exactly as it appears in <InstdAgt>.",
+                    reveal: "The creditor agent carries WEST0B2L. Positions five and six of the BIC are the country code and must be letters. Restore GB by copying WESTGB2L from <InstdAgt>.",
                     lesson: '309-the-four-identifiers'
                 },
                 {
@@ -211,7 +327,7 @@ const WORKSHOPS = (function () {
                     label: 'Creditor IBAN fails its checksum',
                     where: '<CdtrAcct> → <IBAN>',
                     hint: 'One field in this message can be proven wrong with arithmetic alone, without knowing anything about the account.',
-                    reveal: 'The IBAN ends ...789021 where it should end ...789012 — two digits transposed. Every IBAN carries check digits (positions 3 and 4) that must reconcile under ISO 7064 mod-97. That is exactly why the standard has them: a typo is caught before the money moves, not after.',
+                    reveal: 'The IBAN ends ...65423 where it should end ...65432 — two digits transposed. Every IBAN carries check digits (positions 3 and 4) that must reconcile under ISO 7064 mod-97. That is exactly why the standard has them: a typo is caught before the money moves, not after.',
                     lesson: '309-the-four-identifiers'
                 }
             ],
@@ -228,25 +344,26 @@ const WORKSHOPS = (function () {
                 },
                 {
                     msg: 'The end-to-end reference BOB-INV0042 must survive — it is how Bob and Sweety reconcile.',
-                    test: function (doc, txt) { return /BOB-INV0042/.test(txt); }
+                    test: function (doc) { return doc.querySelector('PmtId EndToEndId')?.textContent.trim() === 'BOB-INV0042'; }
                 },
                 {
                     msg: 'The UETR must survive unchanged — it is the one ID that tracks this payment across every hop.',
-                    test: function (doc, txt) { return /eb6305c9-1f7c-4a9b-9b1e-2c2f4e7a91d4/.test(txt); }
+                    test: function (doc) { return doc.querySelector('PmtId UETR')?.textContent.trim() === 'eb6305c9-1f7c-4a9b-9b1e-2c2f4e7a91d4'; }
                 },
                 {
-                    msg: 'Sweety Rao must still be the creditor.',
-                    test: function (doc, txt) { return /Sweety Rao/.test(txt); }
+                    msg: 'Bob Marsh must still pay Sweety Rao.',
+                    test: function (doc) { return doc.querySelector('Dbtr Nm')?.textContent.trim() === 'Bob Marsh' &&
+                            doc.querySelector('Cdtr Nm')?.textContent.trim() === 'Sweety Rao'; }
                 },
                 {
-                    msg: 'The creditor account IBAN must still be present — you were asked to correct it, not remove it.',
-                    test: function (doc, txt) { return !!doc.querySelector('IBAN'); }
+                    msg: 'Use the verified creditor IBAN from the brief.',
+                    test: function (doc) { return doc.querySelector('CdtrAcct IBAN')?.textContent.trim() === 'GB82WEST12345698765432'; }
                 },
                 {
-                    msg: 'The creditor agent must still be identified by a BIC.',
+                    msg: 'Use the creditor bank’s BIC from the brief.',
                     test: function (doc, txt) {
-                        const agents = doc.querySelectorAll('CdtrAgt BICFI');
-                        return agents.length > 0;
+                        const agent = doc.querySelector('CdtrAgt BICFI');
+                        return agent?.textContent.trim() === 'WESTGB2L';
                     }
                 },
                 {
@@ -371,8 +488,8 @@ const WORKSHOPS = (function () {
                     ':57A: is the Account With Institution — the bank that holds the beneficiary’s ' +
                     'account, so it becomes <CdtrAgt>, not <DbtrAgt>.',
                 'mt20>none':
-                    ':20: does have a home. Every pacs.008 needs a reference from the instructing ' +
-                    'party — that is <InstrId>.',
+                    ':20: does have a home. In this training mapping, carry the reference from the instructing ' +
+                    'party into <InstrId>. Confirm the profile’s mapping in production.',
                 'mt59>dbtr':
                     ':59: is the Beneficiary Customer — the party being paid. That is <Cdtr>. ' +
                     '<Dbtr> is the payer, which comes from :50K:.'
@@ -514,7 +631,7 @@ const WORKSHOPS = (function () {
                     type: 'pick',
                     options: [
                         { id: 'full',    label: 'Yes — the full 400.00',      sub: 'a return always restores the original amount' },
-                        { id: 'net',     label: 'Probably not the full 400',  sub: 'return charges can be deducted along the way' },
+                        { id: 'net',     label: 'Check the returned amount and any charges', sub: 'the amount may differ under the applicable rules' },
                         { id: 'nothing', label: 'Nothing — the funds are stuck', sub: 'the money stays in suspense' },
                         { id: 'plus',    label: 'The full 400 plus compensation', sub: 'the receiving bank owes interest' }
                     ],
@@ -562,19 +679,19 @@ const WORKSHOPS = (function () {
             kicker: 'Compliance deadline',
 
             brief:
-                "Run the tape forward to Monday 16 November 2026 — the first business day after " +
-                "CBPR+ stops accepting free-text-only addresses on cross-border payments.\n\n" +
+                "It is Monday 16 November 2026. This in-scope CBPR+ payment was submitted after " +
+                "the postal address rule took effect.\n\n" +
                 "Bob's monthly payment to Sweety went out the way it has all year. This time it " +
-                "bounced at the first screening hop. The creditor's PstlAdr block carries exactly " +
+                "failed the service’s postal address validation. The creditor's PstlAdr block carries exactly " +
                 "two AdrLine elements — “FLAT 3B LOTUS HEIGHTS” and “KORAMANGALA " +
                 "BENGALURU INDIA” — and nothing else. No structured elements at all.\n\n" +
                 "Operations want it repaired and re-sent this morning — and want to know why " +
                 "December's run won't do the same thing.",
 
             given: [
-                'The mandate took effect 14 November 2026 (CBPR+ · key market infrastructures)',
-                'In scope: pacs.008/009/004/003 and the pain.001 flows that feed them',
-                'There is no Swift contingency for non-compliant addresses',
+                'The CBPR+ postal address rule took effect on 14 November 2026',
+                'This pacs.008 and the supplied creditor postal address are in scope',
+                'The receiving bank has confirmed it will accept a correctly formed hybrid address for this payment',
                 'Sweety lives at Flat 3B, Lotus Heights, Koramangala, Bengaluru, India'
             ],
 
@@ -739,18 +856,18 @@ const WORKSHOPS = (function () {
                     q: 'The banner fired before a single entry was matched. What did the system check, and what does the result mean?',
                     type: 'pick',
                     options: [
-                        { id: 'chain',  label: 'The balance chain — and an entry is missing', sub: 'OPBD + entries ≠ CLBD, so the statement is incomplete' },
+                        { id: 'chain',  label: 'The balance chain — there is an unexplained difference', sub: 'OPBD + entries ≠ CLBD, so investigate before matching' },
                         { id: 'dupe',   label: 'Duplicate detection — an entry is counted twice', sub: 'the file over-reports' },
                         { id: 'queue',  label: 'The exception queue — three unmatched entries', sub: 'matching failed first' },
                         { id: 'nothing',label: 'Nothing is wrong — 5,000 is simply pending',  sub: 'the gap resolves itself tomorrow' }
                     ],
                     answer: 'chain',
                     wrong: {
-                        dupe: 'A duplicate would push the entry sum *past* the closing balance, not leave it short. Here 120,000 + 28,000 = 148,000 against a stated close of 153,000 — the file reports 5,000 less movement than it claims to have ended with. Something is absent, not doubled.',
+                        dupe: 'The equation identifies a discrepancy, not its cause. A duplicate debit could lower the total, and a missing credit could do the same. Check the booked entries and balances first.',
                         queue: 'The queue is a *matching* problem, and matching happens after the statement is trusted. The banner fired first because the arithmetic failed first — and reconciling entries inside a statement that cannot prove it is whole is how you build confidently wrong books.',
                         nothing: 'Pending items are exactly why the check exists. A booked closing balance must be reconcilable from booked entries; if 5,000 is missing from the movements but present in CLBD, that gap has to be explained before anything downstream is trusted — not waved through.'
                     },
-                    why: 'Opening + entries must equal closing: 120,000 + 28,000 = 148,000, but CLBD says 153,000. The statement is short by exactly 5,000 — the same figure as the disputed credit. The equation is the first thing a reconciliation engine checks, because it is the statement proving it is whole.'
+                    why: 'Opening + entries must equal closing: 120,000 + 28,000 = 148,000, but CLBD says 153,000. The movements are short by 5,000. That matches the disputed credit in size, but verify the entries before concluding it is missing. The equation is the first thing a reconciliation engine checks, because it is the statement proving it is whole.'
                 },
                 {
                     id: 'batch',
