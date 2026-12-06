@@ -594,6 +594,7 @@ const Workshop = (function () {
 
         if (def.kind === 'map') { openMap(def); return; }
         if (def.kind === 'decide') { openDecide(def); return; }
+        if (def.kind === 'ach-repair') { AchTools.mountRepair(el); return; }
 
         // Three-pane workspace: brief on the left, editor top-right, results
         // bottom-right. The brief stays visible while you work — a workshop where

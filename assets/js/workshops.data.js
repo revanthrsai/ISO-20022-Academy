@@ -212,6 +212,16 @@ const WORKSHOPS = (function () {
         ...BEGINNER.map(({ id, title, kicker, minutes, blurb, skills }) =>
             ({ id, title, kicker, minutes, blurb, skills, difficulty: 'Beginner', ready: true })),
         {
+            id: 'ach-fix-payroll', title: 'Fix the Payroll File', kicker: 'ACH file repair',
+            blurb: 'Recalculate the batch totals from two payroll entries.',
+            minutes: 5, difficulty: 'Beginner', skills: ['ACH batch controls', 'Entry counts', 'Amounts in cents'], ready: true
+        },
+        {
+            id: 'ach-return-reversal-noc', title: 'Return, Reversal, or NOC?', kicker: 'ACH operations',
+            blurb: 'Decide how banks handle a closed account, a duplicate credit, and corrected account details.',
+            minutes: 7, difficulty: 'Beginner', skills: ['ACH returns', 'Reversals', 'Notifications of Change'], ready: true
+        },
+        {
             id: 'broken-payment',
             title: 'The Broken Payment',
             kicker: 'Debugging challenge',
@@ -276,6 +286,34 @@ const WORKSHOPS = (function () {
     const DEFS = {
         ...Object.fromEntries(BEGINNER.map(({ id, title, kicker, brief, given, task, steps, debrief, next }) =>
             [id, { kind: 'decide', title, kicker, brief, given, task, steps, debrief, next }])),
+        'ach-fix-payroll': { kind: 'ach-repair', task: 'Correct the entry count and credit total in the batch control record.' },
+        'ach-return-reversal-noc': {
+            kind: 'decide', title: 'Return, Reversal, or NOC?', kicker: 'ACH operations',
+            brief: 'Three cases reach the ACH desk. For each case, decide what the bank should do and why.',
+            given: ['The receiving bank handles the closed account and the account update.', 'The originating side discovered the eligible duplicate.'],
+            task: 'Choose the appropriate ACH action in each case.',
+            steps: [
+                pick('closed-account', 'An ACH credit reaches the receiving bank, but the account is closed and the bank cannot post it. What should the receiving bank send?', 0, [
+                    ['Return', 'The receiving bank returns the entry because it cannot post to the closed account.'],
+                    ['Reversal', 'A reversal is originated to correct a qualifying error, such as an eligible duplicate.'],
+                    ['Notification of Change (NOC)', 'A NOC supplies corrected information for future entries. This credit cannot be posted.']
+                ]),
+                pick('duplicate-credit', 'An employer sent the same payroll credit twice. Its originating bank confirms the duplicate qualifies for reversal and the reversal window is open. Which action addresses the duplicate?', 1, [
+                    ['Return', 'The originating side has identified an eligible error and can initiate a reversal.'],
+                    ['Reversal', 'The originating side sends a reversing entry for the qualifying duplicate.'],
+                    ['Notification of Change (NOC)', 'Updating future account information would leave the duplicate credit unresolved.']
+                ]),
+                pick('account-update', 'A receiving bank identifies the intended receiver, posts the credit, and has corrected account information for future payments. What should it send?', 2, [
+                    ['Return', 'The receiving bank already posted this credit. The correction applies to future entries.'],
+                    ['Reversal', 'The case describes corrected information for future payments.'],
+                    ['Notification of Change (NOC)', 'The NOC tells the originating side to use the corrected information on future entries.']
+                ])
+            ],
+            debrief: 'Start with what happened to the original payment and which side is acting. Those two facts point to the right action.',
+            next: [{ id: 'ach-returns', why: 'Learn why an entry comes back.' },
+                { id: 'ach-reversals', why: 'See what makes an entry eligible for reversal.' },
+                { id: 'ach-notification-of-change', why: 'See how banks communicate corrections for future payments.' }]
+        },
         'broken-payment': {
             kind: 'debug',
             title: 'The Broken Payment',

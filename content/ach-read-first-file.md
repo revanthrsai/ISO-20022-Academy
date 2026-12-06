@@ -37,4 +37,6 @@ Real ACH records are fixed-width, **94 characters each**. Dollar amounts are rep
 {{check:Two entries have one addenda between them. What is the entry/addenda count?|3|2|1}}
 {{check:What is the payroll credit total in cents?|270000|2700|27000}}
 
+{{embed:ach:explorer}}
+
 [Source: Nacha’s ACH File Details](https://achdevguide.nacha.org/ach-file-details)

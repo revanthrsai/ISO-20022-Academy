@@ -3759,6 +3759,67 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
     justify-content: space-between;
     margin-bottom: 14px;
 }
+.ach-activities {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    margin: 14px 0 26px;
+}
+.ach-card { gap: 6px; }
+.ach-card span { color: var(--text-muted); }
+.ach-tool, .ach-comparison > div { min-width: 0; }
+.ach-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0;
+}
+.ach-select, .ach-actions select, .ach-tool input {
+    padding: 9px 12px;
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    max-width: 100%;
+}
+.ach-select { cursor: pointer; }
+.ach-select:is(:hover, [aria-pressed="true"]) {
+    border-color: var(--primary);
+    background: var(--glow-soft);
+    color: var(--primary-text);
+}
+.ach-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(12px, 2vw, 24px);
+    margin: 16px 0;
+}
+.ach-panel h2 { font-size: var(--fs-h4); }
+.ach-panel ul { padding-inline-start: 1.4em; }
+.ach-panel pre {
+    overflow: auto;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+}
+.ach-fields, .ach-repair-inputs, .ach-comparison {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ach-fields div, .ach-repair-inputs label {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+.ach-fields dd { margin: 0; }
+.ach-fields small { color: var(--text-muted); }
+.ach-repair-inputs { margin: 12px 0; }
+.ach-repair-inputs input { display: block; width: 100%; margin-top: 4px; }
+@media (max-width: 640px) {
+    .ach-fields, .ach-repair-inputs, .ach-comparison { grid-template-columns: minmax(0, 1fr); }
+}
 .learn-card-num {
     font-family: var(--font-mono);
     font-size: 13px;

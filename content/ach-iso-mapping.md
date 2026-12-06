@@ -33,4 +33,6 @@ A bank can provide customers with an ISO 20022 view of ACH outcomes. Nacha’s m
 
 {{check:Who gives the generated ACH entry its ACH trace number?|The originating side as part of ACH file preparation|The original invoice itself|The supplier’s XML parser}}
 
+{{embed:ach:iso-bridge}}
+
 [Source: Nacha’s ISO 20022-to-ACH mapping guides](https://www.nacha.org/content/iso-20022-ach-mapping-guide-tools)

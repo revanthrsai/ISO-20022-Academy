@@ -62,6 +62,7 @@ function mapHref(spec) {
     const kind = parts[0], arg = parts[1];
     if (kind === 'article' && arg) return `/library/${arg}/`;
     if (kind === 'page' && arg) return `/${arg}/`;
+    if (kind === 'ach' && (arg === 'explorer' || arg === 'iso-bridge')) return `/payment-rails/ach/${arg}/`;
     if (kind === 'explorer') return `/playground/`;
     if (kind === 'playground') return `/playground/`;
     return `/library/`;
@@ -391,8 +392,8 @@ if (WS.LIST.length) {
         `<p>What it exercises: ${(w.skills || []).map(esc).join(', ')}.</p>`).join('');
     writePage('workshop', refPage({
         rel: 'workshop', type: 'WebPage', kicker: 'Hands-on', title: 'ISO 20022 Workshops', titleClass: 'txt',
-        standfirst: 'Start with short payment exercises, then try XML repair, mapping, and operations cases.',
-        desc: 'Ten hands-on ISO 20022 workshops with feedback, from payment basics to debugging, translation, and reconciliation.',
+        standfirst: 'Start with short payment exercises, then try XML repair, mapping, and ACH operations.',
+        desc: 'Hands-on ISO 20022 and U.S. ACH workshops with feedback, from payment basics to file repair and operations.',
         body: cards
     }));
     refCount++;
@@ -404,7 +405,7 @@ if (WS.LIST.length) {
             rel: `workshop/${w.id}`, type: 'LearningResource', kicker: `Workshop &middot; ${esc(w.kicker)}`,
             title: w.title, titleClass: 'txt',
             standfirst: esc(w.blurb),
-            desc: `${w.blurb} A hands-on ISO 20022 workshop, checked automatically.`,
+            desc: `${w.blurb} A hands-on payment workshop with automatic feedback.`,
             body: `<p>${esc(w.blurb)}</p><h2>What you practise</h2><ul>${skills}</ul>` +
                   (d.task ? `<h2>The task</h2><p>${esc(d.task)}</p>` : '')
         }));
@@ -434,10 +435,16 @@ const rails = loadGlobal('assets/js/toc.js', 'ACADEMY_RAILS');
 simple('payment-rails', 'Payment Rails', 'Explore the networks that process payments.',
     rails.map(rail => `<section><h2>${rail.href ? `<a href="${esc(rail.href)}">${esc(rail.name)}</a>` : esc(rail.name)}</h2>
         <p>${esc(rail.description)}${rail.href ? '' : ' Coming later.'}</p></section>`).join(''));
+const achActivities = loadGlobal('assets/js/ach-tools.js', 'AchTools').activitiesHtml();
 simple('payment-rails/ach', 'U.S. ACH', 'Follow payroll, read an ACH file, and work through returns and reversals.',
     `<p><a href="/payment-rails/">&larr; All payment rails</a></p><p><a href="/library/ach-basics/">Start with ACH Basics</a></p>
+    <section><h2>Try it yourself</h2><div class="learn-grid ach-activities">${achActivities}</div></section>
     ${achSections.map(s => `<section><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
         <ol start="${s.items[0]?.num ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></section>`).join('')}`);
+simple('payment-rails/ach/explorer', 'ACH File Explorer', 'Inspect a two-credit payroll file and compare balanced and broken batch controls.',
+    '<p><a href="/payment-rails/ach/">U.S. ACH</a> · <a href="/workshop/ach-fix-payroll/">Fix the Payroll File</a></p>');
+simple('payment-rails/ach/iso-bridge', 'From ISO 20022 to ACH', 'Compare a pain.001 instruction for Invoice 0042 with the corresponding U.S. ACH entry and addenda.',
+    '<p><a href="/payment-rails/ach/">U.S. ACH</a> · <a href="/library/ach-iso-mapping/">ACH mapping lesson</a></p>');
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
 simple('history', 'History', 'How money became information: five chapters from the first ledgers to ISO 20022.',
     `<p><a href="/history/evolution-of-payments/">Start with Chapter 1</a></p>

@@ -43,8 +43,15 @@ function goRoute(route) {
     setUrl(route, false);
     handleRoute(route);
 }
+const ACH_ROUTES = {
+    ach: '/payment-rails/ach',
+    'ach-explorer': '/payment-rails/ach/explorer',
+    'ach-bridge': '/payment-rails/ach/iso-bridge'
+};
+
 // Tab titles follow the view, so bookmarks and history read properly.
 const PAGE_TITLES = {
+    'ach-explorer': 'ACH File Explorer', 'ach-bridge': 'From ISO 20022 to ACH',
     library: 'Library', history: 'History', playground: 'Live Translator', workshop: 'Workshop', 'payment-rails': 'Payment Rails',
     glossary: 'Glossary', dictionary: 'Dictionary', 'whats-new': "What's new", journey: 'The life of a payment', ach: 'U.S. ACH'
 };
@@ -63,6 +70,8 @@ const PAGES = {
             <div id="payment-rails-grid" class="learn-grid"></div>
         </div>`,
     ach: '<div class="page" id="ach-root"></div>',
+    'ach-explorer': '<div class="page ach-tool" id="ach-tool"></div>',
+    'ach-bridge': '<div class="page ach-tool" id="ach-tool"></div>',
     history: `
         <div class="page">
             <header class="history-start">
@@ -311,6 +320,8 @@ const NAV_ORDER = ['history', 'library', 'payment-rails', 'playground', 'worksho
 // Since 2026-10 the Glossary and Dictionary live under the Reference tab.
 const NAV_PARENT = {
     ach: 'payment-rails',
+    'ach-explorer': 'payment-rails',
+    'ach-bridge': 'payment-rails',
     glossary: 'reference',
     dictionary: 'reference',
     journey: 'library',
@@ -565,6 +576,8 @@ function navigate(page, evt) {
         document.getElementById('payment-rails-grid').innerHTML = Articles.railsIndexHtml();
     } else if (page === 'ach') {
         document.getElementById('ach-root').innerHTML = Articles.achIndexHtml();
+    } else if (page === 'ach-explorer' || page === 'ach-bridge') {
+        AchTools.mount(document.getElementById('ach-tool'), page);
     } else if (page === 'whats-new') {
         renderUpdates();
     } else if (page === 'history') {
@@ -582,7 +595,7 @@ function navigate(page, evt) {
     if (page === 'glossary') {
         if (typeof syncGlossaryHash === 'function') syncGlossaryHash();
     } else {
-        setUrl(page === 'home' ? '#/' : page === 'ach' ? '#/payment-rails/ach' : '#/' + page, false);
+        setUrl('#' + (page === 'home' ? '/' : ACH_ROUTES[page] || '/' + page), false);
     }
     setTitle(PAGE_TITLES[page] || '');
 
@@ -1204,7 +1217,8 @@ function handleRoute(h){
     h = h || '';
     if (!h || h === '#/') { navigate('home'); return; }
     if (h === '#/payment-rails') { navigate('payment-rails'); return; }
-    if (h === '#/payment-rails/ach') { navigate('ach'); return; }
+    const achPage = Object.keys(ACH_ROUTES).find(page => '#' + ACH_ROUTES[page] === h);
+    if (achPage) { navigate(achPage); return; }
     const mh = h.match(/^#\/history\/([a-z0-9-]+)$/);
     if (mh) { renderHistoryChapter(mh[1]); return; }
     if (/^#\/history$/.test(h)) {
@@ -1266,7 +1280,8 @@ function routeOnLoad(){
     const h = currentRoute();
     if (!h) { navigate('home'); return; }
     if (h === '#/payment-rails') { navigate('payment-rails'); return; }
-    if (h === '#/payment-rails/ach') { navigate('ach'); return; }
+    const achPage = Object.keys(ACH_ROUTES).find(page => '#' + ACH_ROUTES[page] === h);
+    if (achPage) { navigate(achPage); return; }
     const mh = h.match(/^#\/history\/([a-z0-9-]+)$/);
     const ch = mh && getHistoryChapter(mh[1]);
     if (ch && ch.status === 'ready') { renderHistoryChapter(mh[1]); return; }

@@ -122,6 +122,11 @@ const Articles = (function () {
                      title: labels[arg] || ('Open ' + esc(arg)),
                      sub: 'Jump to the interactive ' + esc(arg) + ' view.' };
         }
+        if (kind === 'ach' && (arg === 'explorer' || arg === 'iso-bridge')) {
+            const title = arg === 'explorer' ? 'ACH File Explorer' : 'From ISO 20022 to ACH';
+            const page = arg === 'explorer' ? 'ach-explorer' : 'ach-bridge';
+            return { onclick: `navigate('${page}')`, kicker: 'U.S. ACH', title, sub: 'Open the interactive example.' };
+        }
         return null;
     }
 
@@ -369,6 +374,10 @@ const Articles = (function () {
                 <h1 class="section-title">U.S. ACH</h1>
                 <p class="section-description">Follow a payroll credit from the employer’s instruction to the employee’s account. Then read the file and see how banks handle exceptions.</p>
                 ${first ? `<a class="learn-hero-cta learn-hero-cta-primary" href="/library/${first.id}/">Start with ACH Basics &rarr;</a>` : ''}
+            </section>
+            <section class="learn-level" aria-labelledby="ach-practice">
+                <h2 class="learn-level-name" id="ach-practice">Try it yourself</h2>
+                <div class="learn-grid ach-activities">${AchTools.activitiesHtml()}</div>
             </section>
             <div class="course">
                 ${sections.map(s => `<section class="learn-level" aria-labelledby="ach-level-${s.level}">
