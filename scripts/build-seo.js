@@ -377,9 +377,12 @@ if (CHG.MILESTONES.length) {
 // Glossary terms
 GLOSS.forEach(t => {
     if (!t.slug || !t.term) return;
-    writePage(`glossary/${t.slug}`, refPage({ rel: `glossary/${t.slug}`, type: 'DefinedTerm', kicker: 'ISO 20022 glossary', title: t.term, titleClass: 'txt', term: t.term,
+    const ach = t.category === 'us-ach';
+    const lessons = ach ? (t.links || []).filter(link => link.article)
+        .map(link => `<p><a href="/library/${esc(link.article)}/">${esc(link.label)}</a></p>`).join('') : '';
+    writePage(`glossary/${t.slug}`, refPage({ rel: `glossary/${t.slug}`, type: 'DefinedTerm', kicker: ach ? 'U.S. ACH glossary' : 'ISO 20022 glossary', title: t.term, titleClass: 'txt', term: t.term,
         standfirst: '', desc: t.definition || t.term,
-        body: `<p>${esc(t.definition || '')}</p>` }));
+        body: `<p>${esc(t.definition || '')}</p>${lessons}` }));
     refCount++;
 });
 
@@ -437,7 +440,7 @@ simple('payment-rails', 'Payment Rails', 'Explore the networks that process paym
         <p>${esc(rail.description)}${rail.href ? '' : ' Coming later.'}</p></section>`).join(''));
 const achActivities = loadGlobal('assets/js/ach-tools.js', 'AchTools').activitiesHtml();
 simple('payment-rails/ach', 'U.S. ACH', 'Follow payroll, read an ACH file, and work through returns and reversals.',
-    `<p><a href="/payment-rails/">&larr; All payment rails</a></p><p><a href="/library/ach-basics/">Start with ACH Basics</a></p>
+    `<p><a href="/payment-rails/">&larr; All payment rails</a></p><p><a href="/library/ach-basics/">Start with ACH Basics</a> · <a href="/glossary/?category=us-ach">Browse U.S. ACH terms</a></p>
     <section><h2>Try it yourself</h2><div class="learn-grid ach-activities">${achActivities}</div></section>
     ${achSections.map(s => `<section><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
         <ol start="${s.items[0]?.num ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></section>`).join('')}`);
