@@ -103,6 +103,12 @@ function mdToHtml(md) {
         }
         if (/^```/.test(line)) { flushAll(); code = true; i++; continue; }
 
+        // Static readers get the prompt and explanation as ordinary prose.
+        if (/^\s*\{\{(?:think|reveal|\/think|aside:[^}]+|\/aside)\}\}\s*$/.test(line)) {
+            flushAll();
+            i++; continue;
+        }
+
         // block {{embed:spec|Label}} → a "keep reading" internal link
         const emb = line.trim().match(/^\{\{embed:([^|}]+)(?:\|([^}]+))?\}\}$/);
         if (emb) { flushAll(); const label = (emb[2] || 'Open').trim(); out.push(`<p class="more"><a href="${mapHref(emb[1].trim())}">${inline(label)} &rarr;</a></p>`); i++; continue; }
@@ -154,7 +160,10 @@ function shell(o) {
     // o: { path:'/library/x/', title, desc, canonical?, ogType?, jsonld?, prerender, noindex? }
     const url = SITE + (o.canonical || o.path);
     let h = TEMPLATE;
-    const swap = (re, val) => { if (!re.test(h)) throw new Error('build-seo: template is missing ' + re); h = h.replace(re, val); };
+    const swap = (re, val) => {
+        if (!re.test(h)) throw new Error('build-seo: template is missing ' + re);
+        h = h.replace(re, typeof val === 'function' ? val : () => val);
+    };
     swap(/<title>[\s\S]*?<\/title>/, `<title>${esc(o.title)}</title>`);
     swap(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${attr(o.desc).slice(0, 300)}">`);
     swap(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">` + (o.noindex ? '\n    <meta name="robots" content="noindex">' : ''));
@@ -164,7 +173,7 @@ function shell(o) {
     swap(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
     if (o.jsonld) swap(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>`);
     swap(/(<main class="content-area" id="content" tabindex="-1">)[\s\S]*?(<\/main>)/,
-        `$1\n            <div class="prerender">${o.prerender || ''}</div>\n        $2`);
+        (_, opening, closing) => `${opening}\n            <div class="prerender">${o.prerender || ''}</div>\n        ${closing}`);
     return h;
 }
 function writeShell(rel, o, inSitemap) {
