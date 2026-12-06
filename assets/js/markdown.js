@@ -288,18 +288,7 @@ const Articles = (function () {
         return cache[id];
     }
 
-    // ---- The Learn index (grouped by level) ------------------------------
-    // ---- The Library index: a course outline --------------------------------
-    // Sections (100 Fundamentals, 200 Architecture, …) are collapsed rows; a
-    // click opens one to its numbered chapters. Open sections are remembered on
-    // this device. Each chapter is a real <a href> to its static /library/ page
-    // so crawlers can follow it; a normal click opens it in the app instead.
-    const OUTLINE_KEY = 'academy.library.open';
-    function openSections() {
-        try { return JSON.parse(localStorage.getItem(OUTLINE_KEY) || '[]').map(Number); }
-        catch (e) { return []; }
-    }
-
+    // ---- The Library overview --------------------------------------------
     function lessonRowHtml(a) {
         const draft = a.status === 'draft';
         const learned = !draft && (typeof Progress !== 'undefined') && Progress.isLearned(a.id);
@@ -318,42 +307,17 @@ const Articles = (function () {
     }
 
     function indexHtml() {
-        const levels = Object.keys(ACADEMY_LEVELS).map(Number).sort((a, b) => a - b);
-        const opened = openSections();
-        const sections = levels.map(lvl => {
-            const meta = ACADEMY_LEVELS[lvl];
-            const items = getArticlesByLevel(lvl);
-            if (!items.length) return '';
-            const published = items.filter(a => a.status !== 'draft');
-            const minutes = published.reduce((s, a) => s + (Number(a.minutes) || 0), 0);
-            const done = (typeof Progress !== 'undefined')
-                ? published.filter(a => Progress.isLearned(a.id)).length : 0;
-            const pct = published.length ? Math.round(done / published.length * 100) : 0;
-            const complete = published.length > 0 && done === published.length;
-            const progress = done
-                ? `<span class="cs-progress${complete ? ' is-complete' : ''}" aria-label="${done} of ${published.length} learned"><span class="cs-progress-track"><span class="cs-progress-fill" style="width:${pct}%"></span></span>${complete ? 'Complete' : done + '/' + published.length}</span>`
-                : '';
-            return `
-                <li class="cs-item">
-                    <details class="course-sec" data-level="${lvl}"${opened.includes(lvl) ? ' open' : ''} ontoggle="Articles.rememberSection(this)">
-                        <summary class="cs-head">
-                            <span class="cs-code">${lvl}</span>
-                            <span class="cs-head-text">
-                                <span class="cs-name">${esc(meta.name)}</span>
-                                <span class="cs-blurb">${esc(meta.blurb)}</span>
-                            </span>
-                            <span class="cs-meta">${items.length} chapters &middot; ${minutes} min</span>
-                            ${progress}
-                            <span class="cs-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-                        </summary>
-                        <div class="cs-body">
-                            <ol class="cs-lessons">${items.map(lessonRowHtml).join('')}</ol>
-                            ${(typeof Quiz !== 'undefined' && Quiz.ctaHtml) ? Quiz.ctaHtml(lvl).replace(' data-reveal="up"', '') : ''}
-                        </div>
-                    </details>
-                </li>`;
+        const sections = getLearningSections(ACADEMY_TOC).map(section => {
+            const count = section.items.filter(a => a.status !== 'draft').length;
+            const quizzes = typeof Quiz !== 'undefined' && Quiz.ctaHtml
+                ? section.quizzes.map(level => Quiz.ctaHtml(level).replace(' data-reveal="up"', '')).join('') : '';
+            return `<details class="course-browse learn-section" id="learn-${section.id}">
+                <summary>${esc(section.name)} <span class="learn-section-count">${count} lessons</span></summary>
+                <p class="learn-section-description">${esc(section.blurb)}</p>
+                <ol class="cs-lessons course-outline">${section.items.map(lessonRowHtml).join('')}</ol>
+                ${quizzes ? `<details class="course-browse learn-section-quizzes"><summary>Section quizzes</summary>${quizzes}</details>` : ''}
+            </details>`;
         }).join('');
-
         const path = beginnerLessons();
         const hasProgress = typeof Progress !== 'undefined' && path.some(a => Progress.isLearned(a.id));
         const next = path.find(a => typeof Progress === 'undefined' || !Progress.isLearned(a.id));
@@ -361,29 +325,17 @@ const Articles = (function () {
             <div class="course">
                 <div class="learn-head course-head">
                     <div class="learn-head-copy">
-                        <h1 class="section-title">Learn ISO&nbsp;20022 step by step</h1>
-                        <p class="section-description">Follow one payment from the basics through reading messages and applying usage guidelines.</p>
+                        <h1 class="section-title">Payments Learning Library</h1>
+                        <p class="section-description">Start with six lessons on how payments work and where ISO 20022 fits.</p>
                         ${next ? `<div class="learn-hero-ctas">
                             <a class="learn-hero-cta learn-hero-cta-primary" href="/library/${next.id}/">
                                 ${hasProgress ? 'Continue with' : 'Start with'} ${esc(splitTitle(next.title).main)} &rarr;
                             </a>
-                        </div>` : '<p>You’ve completed the beginner path.</p>'}
+                        </div>` : `<p>You’ve completed the beginner path.</p>${beginnerWorkshopLink('learn-hero-cta learn-hero-cta-primary')}`}
                     </div>
                 </div>
-                <details class="course-browse"${next ? '' : ' open'}>
-                    <summary>Browse all lessons</summary>
-                    <ol class="course-outline">${sections}</ol>
-                </details>
+                <div class="learn-sections">${sections}</div>
             </div>`;
-    }
-
-    function rememberSection(el) {
-        try {
-            const set = new Set(openSections());
-            const lvl = Number(el.dataset.level);
-            if (el.open) set.add(lvl); else set.delete(lvl);
-            localStorage.setItem(OUTLINE_KEY, JSON.stringify([...set]));
-        } catch (e) { /* storage blocked — the outline still works, it just forgets */ }
     }
 
     // ---- On-this-page TOC: give every h2 an id, collect the outline -------
@@ -473,7 +425,11 @@ const Articles = (function () {
     }
 
     function beginnerLessons() {
-        return ACADEMY_TOC.filter(a => a.status !== 'draft' && !a.deepDive);
+        return ACADEMY_LEARNING.beginner.map(getArticle).filter(a => a && a.status !== 'draft');
+    }
+
+    function beginnerWorkshopLink(className) {
+        return `<a class="${className}" href="/workshop/${ACADEMY_LEARNING.workshop}/">Try Follow Your First Payment &rarr;</a>`;
     }
 
     function lessonPager(entry) {
@@ -484,7 +440,7 @@ const Articles = (function () {
             <span class="pager-dir">${label}</span><span class="pager-label">${esc(splitTitle(lesson.title).main)}</span></a>`;
         return `<nav class="pager" aria-label="Beginner lesson order">
             ${path[index - 1] ? link(path[index - 1], 'prev', '&larr; Previous lesson') : '<span></span>'}
-            ${path[index + 1] ? link(path[index + 1], 'next', 'Next lesson &rarr;') : '<a class="pager-link pager-next" href="/library/">Back to the Library</a>'}
+            ${path[index + 1] ? link(path[index + 1], 'next', 'Next lesson &rarr;') : beginnerWorkshopLink('pager-link pager-next')}
         </nav>`;
     }
 
@@ -504,7 +460,6 @@ const Articles = (function () {
     return {
         load,
         indexHtml,
-        rememberSection,
         articleHtml,
         // expose for debugging
         _splitFrontmatter: splitFrontmatter

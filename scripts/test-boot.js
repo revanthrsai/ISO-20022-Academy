@@ -94,7 +94,8 @@ setTimeout(()=>{
 
   console.log('\n── spine + navigation ───────────────────────────────────');
   t(`outline lists all ${lessons} lessons`, d.querySelectorAll('.cs-lesson').length === lessons);
-  t('outline sections start collapsed', [...d.querySelectorAll('.course-sec')].every(s => !s.open));
+  const learningSections = [...d.querySelectorAll('.learn-sections > details')];
+  t('three learning sections start collapsed', learningSections.length === 3 && learningSections.every(s => !s.open));
   t('chapters link to crawlable /library/ pages', d.querySelectorAll('a.cs-lesson-row[href^="/library/"]').length === lessons);
   t('no spine beside the outline', !d.body.classList.contains('has-spine'));
   w.navigate('workshop');
@@ -102,7 +103,7 @@ setTimeout(()=>{
   t('no spine on the Workshop', !d.body.classList.contains('has-spine'));
   w.navigate('library');
   t('nav back to Library works', !!d.getElementById('learn-root'));
-  t('outline re-renders', d.querySelectorAll('.course-sec').length > 0);
+  t('outline re-renders', d.querySelectorAll('.learn-sections > details').length === 3);
 
   console.log('\n── content wiring ───────────────────────────────────────');
   t('every workshop in LIST has a definition',

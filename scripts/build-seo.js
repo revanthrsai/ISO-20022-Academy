@@ -18,6 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
@@ -197,7 +198,8 @@ function pageHtml(meta, bodyHtml, id, titleById, neighbors) {
     const { prev, next } = neighbors || {};
     const pagerHtml = (prev || next) ? `<nav class="pager" aria-label="Lesson order">
       ${prev ? `<a class="pager-prev" href="/library/${prev.id}/" rel="prev"><span>&larr; Previous</span>${esc(titleById[prev.id].split(':')[0])}</a>` : '<span></span>'}
-      ${next ? `<a class="pager-next" href="/library/${next.id}/" rel="next"><span>Next &rarr;</span>${esc(titleById[next.id].split(':')[0])}</a>` : ''}
+      ${next ? `<a class="pager-next" href="/library/${next.id}/" rel="next"><span>Next &rarr;</span>${esc(titleById[next.id].split(':')[0])}</a>`
+        : `<a class="pager-next" href="/workshop/${ACADEMY_LEARNING.workshop}/">Try Follow Your First Payment &rarr;</a>`}
     </nav>` : '';
     const jsonld = {
         '@context': 'https://schema.org',
@@ -243,7 +245,8 @@ for (const file of fs.readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md') && 
 // Keep display order and beginner navigation aligned with the in-app Library.
 const chapter = p => Number(p.meta.num) || Number(p.id.split('-')[0]);
 pages.sort((a, b) => Number(a.meta.level) - Number(b.meta.level) || chapter(a) - chapter(b));
-const beginnerPath = pages.filter(p => p.meta.track !== 'deep-dive');
+const ACADEMY_LEARNING = loadGlobal('assets/js/toc.js', 'ACADEMY_LEARNING');
+const beginnerPath = ACADEMY_LEARNING.beginner.map(id => pages.find(p => p.id === id)).filter(Boolean);
 const urls = [`${SITE}/`];
 pages.forEach(p => {
     const dir = path.join(OUT_DIR, p.id);
@@ -261,7 +264,6 @@ pages.forEach(p => {
 // via a vm shim so there is one source of truth. Each gets a real crawlable
 // URL with meta/OG/JSON-LD, and joins the sitemap.
 // ---------------------------------------------------------------------------
-const vm = require('vm');
 function loadGlobal(relFile, name) {
     try {
         const src = fs.readFileSync(path.join(ROOT, relFile), 'utf8');
@@ -414,10 +416,11 @@ const simple = (rel, title, desc, body, extra) => writeShell(rel, {
     title: `${title} · ISO 20022 Academy`, ogTitle: title, desc,
     prerender: `<section class="prerender-ref"><h1>${esc(title)}</h1><p class="prerender-standfirst">${esc(desc)}</p>${body || ''}</section>`, ...(extra || {})
 }, !(extra && extra.canonical));
-const lessonList = pages.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('');
-simple('library', 'The Library', 'A free ISO 20022 course in six sections, from what money is to reading a real pacs.008.',
-    `<p><a href="/library/101-what-is-money/">Start with What Is Money?</a></p>
-    <details><summary>Browse all lessons</summary><ol>${lessonList}</ol></details>`);
+const librarySections = loadGlobal('assets/js/toc.js', 'getLearningSections')(pages);
+simple('library', 'Payments Learning Library', 'Learn payments fundamentals, ISO 20022 in practice, and advanced topics at your own pace.',
+    `<p><a class="learn-hero-cta learn-hero-cta-primary" href="/library/${beginnerPath[0].id}/">Start with What Is Money? &rarr;</a></p>
+    ${librarySections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
+        <p>${esc(s.blurb)}</p><ol>${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
 simple('payment-rails', 'Payment Rails', 'Explore how payment networks process instructions. U.S. ACH will be the first rail module.',
     '<p>U.S. ACH is in development.</p><p><a href="/library/201-payment-systems/">Read how payment systems work</a>.</p>');
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
