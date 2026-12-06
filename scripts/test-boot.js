@@ -68,8 +68,6 @@ setTimeout(()=>{
   // with w.eval rather than w.<name>.
   const g = expr => w.eval(expr);
   const lessons   = g('ACADEMY_TOC').filter(a => a.status === 'published').length;
-  const workshops = g('WORKSHOPS').LIST.length;
-  const terms     = g('DATA').glossary.length;
 
   console.log('\n── shell ────────────────────────────────────────────────');
   t(`every <script src> carries defer (${order.length} tags)`, deferred);
@@ -82,15 +80,17 @@ setTimeout(()=>{
   console.log('\n── boot ─────────────────────────────────────────────────');
   t('app boots with readyState=interactive', typeof w.navigate === 'function');
   t('shareable routes enabled (CLEAN_URLS off)', w.CLEAN_URLS === false);
-  t('lands on the Library, not History', !!d.getElementById('learn-root'));
+  t('lands on the Academy homepage', !!d.getElementById('academy-home'));
 
   console.log('\n── hero ─────────────────────────────────────────────────');
-  t('H1 rendered', !!d.querySelector('.learn-head-copy h1'));
-  t('two CTAs rendered', d.querySelectorAll('.learn-hero-cta').length === 2);
-  const proof = (d.querySelector('.learn-hero-proof') || {}).textContent || '';
-  t(`proof strip matches data (${lessons} lessons)`,   proof.includes(lessons + ' lessons'));
-  t(`proof strip matches data (${workshops} workshops)`, proof.includes(workshops + ' workshops'));
-  t(`proof strip matches data (${terms} terms)`,       proof.includes(terms + ' glossary terms'));
+  t('homepage offers one main action', d.querySelectorAll('.academy-home-intro .learn-hero-cta-primary').length === 1);
+  t('homepage links to all six sections', d.querySelectorAll('.academy-home-grid a').length === 6);
+  w.navigate('payment-rails');
+  t('Payment Rails opens at its own URL', !!d.getElementById('payment-rails-intro') && w.location.pathname === '/payment-rails/');
+  w.navigate('home');
+  t('homepage can be restored without a reload', !!d.getElementById('academy-home') && w.location.pathname === '/');
+  w.navigate('library');
+  t('Library opens at its own URL', !!d.getElementById('learn-root') && w.location.pathname === '/library/');
 
   console.log('\n── spine + navigation ───────────────────────────────────');
   t(`outline lists all ${lessons} lessons`, d.querySelectorAll('.cs-lesson').length === lessons);

@@ -33,7 +33,6 @@ function setUrl(route, replace) {
     const want = routeToPath(route);
     const now = location.pathname + location.search;
     if (now === want) return;
-    if (location.pathname === '/' && want === '/library/') return;   // the home page is the Library
     const t = Date.now();
     const useReplace = replace || (t - __lastPush < 60);
     history[useReplace ? 'replaceState' : 'pushState'](null, '', want);
@@ -46,7 +45,7 @@ function goRoute(route) {
 }
 // Tab titles follow the view, so bookmarks and history read properly.
 const PAGE_TITLES = {
-    library: 'Library', history: 'History', playground: 'Live Translator', workshop: 'Workshop',
+    library: 'Library', history: 'History', playground: 'Live Translator', workshop: 'Workshop', 'payment-rails': 'Payment Rails',
     glossary: 'Glossary', dictionary: 'Dictionary', 'whats-new': "What's new", journey: 'The life of a payment'
 };
 function setTitle(t) {
@@ -54,6 +53,19 @@ function setTitle(t) {
 }
 
 const PAGES = {
+    home: document.getElementById('academy-home')?.outerHTML,
+    'payment-rails': `
+        <div class="page">
+            <header class="academy-home-intro" id="payment-rails-intro">
+                <h1 class="section-title">Payment Rails</h1>
+                <p class="section-description">A payment rail is a network and its rules for processing payments. A messaging standard describes the information a payment instruction carries.</p>
+            </header>
+            <section class="academy-home-intro">
+                <h2>U.S. ACH</h2>
+                <p class="section-description">Our first rail module is in development. It will follow real-world scenarios such as payroll, supplier payments, and returns.</p>
+                <a class="learn-hero-cta" href="/library/201-payment-systems/">Read how payment systems work &rarr;</a>
+            </section>
+        </div>`,
     history: `
         <div class="page">
             <header class="history-start">
@@ -294,7 +306,7 @@ function refHead(active, copyHtml) {
 // Four tabs since 1.6: learn the story → read the lessons → handle real messages
 // → prove you can. Glossary and Dictionary kept every route they ever had; they
 // simply stopped owning a tab and now render beneath a parent one.
-const NAV_ORDER = ['history', 'library', 'playground', 'workshop', 'reference'];
+const NAV_ORDER = ['history', 'library', 'payment-rails', 'playground', 'workshop', 'reference'];
 
 // Sections that render without a tab of their own. They light up their parent's
 // tab instead, so the header never looks "nowhere" on a child route. Every old
@@ -494,14 +506,15 @@ function workshopHome(evt) {
     window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
-// Which section is currently active (falls back to the first).
+// The homepage has no active section tab.
 function currentNavPage() {
     const active = document.querySelector('.nav-item.active');
     const page = active && active.getAttribute('data-page');
-    return NAV_ORDER.includes(page) ? page : NAV_ORDER[0];
+    return NAV_ORDER.includes(page) ? page : 'home';
 }
 
 function navigate(page, evt) {
+    if (page === 'home' && !PAGES.home) { location.assign('/'); return; }
     if (page === 'reference') page = 'glossary'; // the Reference tab opens on the Glossary
     const content = document.getElementById('content');
     const navItems = document.querySelectorAll('.nav-item');
@@ -567,7 +580,7 @@ function navigate(page, evt) {
     if (page === 'glossary') {
         if (typeof syncGlossaryHash === 'function') syncGlossaryHash();
     } else {
-        setUrl('#/' + page, false);
+        setUrl(page === 'home' ? '#/' : '#/' + page, false);
     }
     setTitle(PAGE_TITLES[page] || '');
 
@@ -745,7 +758,7 @@ function moveNavIndicator(target) {
     const indicator = document.getElementById('nav-indicator');
     if (!nav || !indicator) return;
     const el = target || nav.querySelector('.nav-item.active');
-    if (!el) return;
+    if (!el) { indicator.classList.remove('is-ready'); return; }
     indicator.style.transform = `translate(${el.offsetLeft}px, -50%)`;
     indicator.style.width = `${el.offsetWidth}px`;
     indicator.classList.add('is-ready');
@@ -1187,6 +1200,8 @@ function goToHistoryLanding(evt){
 // no render loop.
 function handleRoute(h){
     h = h || '';
+    if (!h || h === '#/') { navigate('home'); return; }
+    if (h === '#/payment-rails') { navigate('payment-rails'); return; }
     const mh = h.match(/^#\/history\/([a-z0-9-]+)$/);
     if (mh) { renderHistoryChapter(mh[1]); return; }
     if (/^#\/history$/.test(h)) {
@@ -1227,7 +1242,7 @@ function handleRoute(h){
     if (ml && typeof getArticle === 'function' && getArticle(ml[1])) { openArticle(ml[1]); return; }
     if (/^#\/library(\/|\?|$)/.test(h)) { if (!document.getElementById('learn-root')) navigate('library'); return; }
     if (/^#\/(playground|reference)(\/|\?|$)/.test(h)) { if (/reference/.test(h)) navigate('glossary'); else translatorHome(); return; }
-    // The home page, or anything unknown: the Library.
+    // Keep the Library fallback for unknown routes.
     if (!document.getElementById('learn-root')) navigate('library');
 }
 
@@ -1241,11 +1256,13 @@ window.addEventListener('hashchange', function () {
     handleRoute(h);
 });
 
-// First paint: honor a deep-linked chapter, otherwise open the History landing.
+// First paint: honor deep links and show the Academy homepage at the root.
 function routeOnLoad(){
     // An old #/ link (shared before 2026-10): move it to its clean address first.
     if ((location.hash || '').indexOf('#/') === 0) history.replaceState(null, '', routeToPath(location.hash));
     const h = currentRoute();
+    if (!h) { navigate('home'); return; }
+    if (h === '#/payment-rails') { navigate('payment-rails'); return; }
     const mh = h.match(/^#\/history\/([a-z0-9-]+)$/);
     const ch = mh && getHistoryChapter(mh[1]);
     if (ch && ch.status === 'ready') { renderHistoryChapter(mh[1]); return; }
@@ -1277,9 +1294,7 @@ function routeOnLoad(){
     const ml = h.match(/^#\/library\/([a-z0-9-]+)$/);
     if (ml && typeof getArticle === 'function' && getArticle(ml[1])) { openArticle(ml[1]); return; }
     if (/^#\/library(\/|\?|$)/.test(h)) { navigate('library'); return; }
-    // Default landing (2026-08): the Library, not the History film. Visitors
-    // arrive wanting to learn the standard; the cinematic history keeps its
-    // own tab instead of gatekeeping the front door.
+    // Keep the Library fallback for unknown routes.
     navigate('library');
 }
 
