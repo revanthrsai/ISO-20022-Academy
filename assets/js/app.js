@@ -46,7 +46,7 @@ function goRoute(route) {
 // Tab titles follow the view, so bookmarks and history read properly.
 const PAGE_TITLES = {
     library: 'Library', history: 'History', playground: 'Live Translator', workshop: 'Workshop', 'payment-rails': 'Payment Rails',
-    glossary: 'Glossary', dictionary: 'Dictionary', 'whats-new': "What's new", journey: 'The life of a payment'
+    glossary: 'Glossary', dictionary: 'Dictionary', 'whats-new': "What's new", journey: 'The life of a payment', ach: 'U.S. ACH'
 };
 function setTitle(t) {
     document.title = t ? t + ' · ISO 20022 Academy' : 'ISO 20022 Academy | Interactive ISO 20022 Learning Platform';
@@ -60,8 +60,9 @@ const PAGES = {
                 <h1 class="section-title">Payment Rails</h1>
                 <p class="section-description">A payment rail is a network and its rules for processing payments. A messaging standard describes the information a payment instruction carries.</p>
             </header>
-            <div id="ach-root"></div>
+            <div id="payment-rails-grid" class="learn-grid"></div>
         </div>`,
+    ach: '<div class="page" id="ach-root"></div>',
     history: `
         <div class="page">
             <header class="history-start">
@@ -309,6 +310,7 @@ const NAV_ORDER = ['history', 'library', 'payment-rails', 'playground', 'worksho
 // URL (#/glossary, #/dictionary/...) still resolves — nav changed, routes did not.
 // Since 2026-10 the Glossary and Dictionary live under the Reference tab.
 const NAV_PARENT = {
+    ach: 'payment-rails',
     glossary: 'reference',
     dictionary: 'reference',
     journey: 'library',
@@ -560,6 +562,8 @@ function navigate(page, evt) {
     } else if (page === 'library') {
         renderArticleIndex();
     } else if (page === 'payment-rails') {
+        document.getElementById('payment-rails-grid').innerHTML = Articles.railsIndexHtml();
+    } else if (page === 'ach') {
         document.getElementById('ach-root').innerHTML = Articles.achIndexHtml();
     } else if (page === 'whats-new') {
         renderUpdates();
@@ -578,7 +582,7 @@ function navigate(page, evt) {
     if (page === 'glossary') {
         if (typeof syncGlossaryHash === 'function') syncGlossaryHash();
     } else {
-        setUrl(page === 'home' ? '#/' : '#/' + page, false);
+        setUrl(page === 'home' ? '#/' : page === 'ach' ? '#/payment-rails/ach' : '#/' + page, false);
     }
     setTitle(PAGE_TITLES[page] || '');
 
@@ -1200,6 +1204,7 @@ function handleRoute(h){
     h = h || '';
     if (!h || h === '#/') { navigate('home'); return; }
     if (h === '#/payment-rails') { navigate('payment-rails'); return; }
+    if (h === '#/payment-rails/ach') { navigate('ach'); return; }
     const mh = h.match(/^#\/history\/([a-z0-9-]+)$/);
     if (mh) { renderHistoryChapter(mh[1]); return; }
     if (/^#\/history$/.test(h)) {
@@ -1261,6 +1266,7 @@ function routeOnLoad(){
     const h = currentRoute();
     if (!h) { navigate('home'); return; }
     if (h === '#/payment-rails') { navigate('payment-rails'); return; }
+    if (h === '#/payment-rails/ach') { navigate('ach'); return; }
     const mh = h.match(/^#\/history\/([a-z0-9-]+)$/);
     const ch = mh && getHistoryChapter(mh[1]);
     if (ch && ch.status === 'ready') { renderHistoryChapter(mh[1]); return; }

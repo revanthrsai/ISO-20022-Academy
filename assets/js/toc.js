@@ -81,6 +81,11 @@ const ACADEMY_LEARNING = {
 
 function isAchLesson(id) { return id.startsWith('ach-'); }
 
+const ACADEMY_RAILS = [
+    { name: 'U.S. ACH', description: 'Follow payroll, read an ACH file, and work through returns and reversals.', href: '/payment-rails/ach/' },
+    { name: 'Fedwire', description: 'Explore U.S. wire payments and how banks settle them.' }
+];
+
 function getAchSections(entries) {
     const sections = [
         { level: 100, name: 'Fundamentals', blurb: 'Follow the people, banks, and events behind an ACH payment.' },

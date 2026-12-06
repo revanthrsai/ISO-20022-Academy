@@ -289,23 +289,6 @@ const Articles = (function () {
     }
 
     // ---- The Library overview --------------------------------------------
-    function lessonRowHtml(a) {
-        const draft = a.status === 'draft';
-        const learned = !draft && (typeof Progress !== 'undefined') && Progress.isLearned(a.id);
-        const t = splitTitle(a.title);
-        const state = draft ? '<span class="cs-state is-soon">Coming soon</span>'
-            : learned ? '<span class="cs-state is-done"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Learned</span>'
-            : `<span class="cs-state">${a.minutes} min</span>`;
-        const inner = `
-                        <span class="cs-num">${a.displayNum}</span>
-                        <span class="cs-title"><span class="cs-title-main">${esc(t.main)}</span>${t.tail ? `<span class="cs-title-tail">${esc(t.tail)}</span>` : ''}${a.deepDive ? '<span class="cs-title-tail">Optional deep dive</span>' : ''}</span>
-                        ${state}`;
-        return draft
-            ? `<li class="cs-lesson is-draft"><span class="cs-lesson-row">${inner}</span></li>`
-            : `<li class="cs-lesson${learned ? ' is-learned' : ''}"><a class="cs-lesson-row" href="/library/${a.id}/"
-                    onclick="if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey){event.preventDefault();openArticle('${a.id}')}">${inner}</a></li>`;
-    }
-
     function lessonCardHtml(lesson) {
         const draft = lesson.status === 'draft';
         const learned = !draft && typeof Progress !== 'undefined' && Progress.isLearned(lesson.id);
@@ -367,21 +350,34 @@ const Articles = (function () {
             </div>`;
     }
 
+    function railsIndexHtml() {
+        return ACADEMY_RAILS.map(rail => {
+            const content = `<h2 class="learn-card-title">${esc(rail.name)}</h2>
+                <p class="learn-card-summary">${esc(rail.description)}</p>
+                <div class="learn-card-foot">${rail.href ? '<span>Explore lessons →</span>' : '<span class="learn-card-status">Coming later</span>'}</div>`;
+            return rail.href ? `<a class="learn-card" href="${esc(rail.href)}">${content}</a>`
+                : `<article class="learn-card is-draft">${content}</article>`;
+        }).join('');
+    }
+
     function achIndexHtml() {
         const sections = getAchSections(ACADEMY_TOC);
         const first = sections[0].items[0];
         return `
+            <a class="article-back" href="/payment-rails/">&larr; All payment rails</a>
             <section class="academy-home-intro">
-                <h2>U.S. ACH</h2>
+                <h1 class="section-title">U.S. ACH</h1>
                 <p class="section-description">Follow a payroll credit from the employer’s instruction to the employee’s account. Then read the file and see how banks handle exceptions.</p>
                 ${first ? `<a class="learn-hero-cta learn-hero-cta-primary" href="/library/${first.id}/">Start with ACH Basics &rarr;</a>` : ''}
             </section>
-            <div class="learn-sections">
-                ${sections.map(s => `<details class="course-browse learn-section">
-                    <summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
-                    <p class="learn-section-description">${esc(s.blurb)}</p>
-                    <ol class="cs-lessons course-outline">${s.items.map(a => lessonRowHtml({ ...a, displayNum: a.num })).join('')}</ol>
-                </details>`).join('')}
+            <div class="course">
+                ${sections.map(s => `<section class="learn-level" aria-labelledby="ach-level-${s.level}">
+                    <header class="learn-level-head"><div>
+                        <h2 class="learn-level-name" id="ach-level-${s.level}">${esc(s.name)}</h2>
+                        <p class="learn-level-blurb">${esc(s.blurb)}</p>
+                    </div></header>
+                    <div class="learn-grid">${s.items.map(lessonCardHtml).join('')}</div>
+                </section>`).join('')}
             </div>`;
     }
 
@@ -437,9 +433,9 @@ const Articles = (function () {
                 <nav class="article-toc-list">
                     ${toc.items.map(i => `<a class="article-toc-link" href="javascript:void(0)" data-target="${i.id}" onclick="articleTocGo('${i.id}')">${esc(i.text)}</a>`).join('')}
                 </nav>
-                <button type="button" class="article-toc-back" onclick="navigate('${ach ? 'payment-rails' : 'library'}')">
+                <button type="button" class="article-toc-back" onclick="navigate('${ach ? 'ach' : 'library'}')">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                    ${ach ? 'Payment Rails' : 'The Library'}
+                    ${ach ? 'U.S. ACH' : 'The Library'}
                 </button>
             </aside>` : '';
 
@@ -490,7 +486,7 @@ const Articles = (function () {
         return `<nav class="pager" aria-label="Lesson order">
             ${path[index - 1] ? link(path[index - 1], 'prev', '&larr; Previous lesson') : '<span></span>'}
             ${path[index + 1] ? link(path[index + 1], 'next', 'Next lesson &rarr;') : ach
-                ? '<a class="pager-link pager-next" href="/payment-rails/">Back to Payment Rails &rarr;</a>'
+                ? '<a class="pager-link pager-next" href="/payment-rails/ach/">Back to U.S. ACH &rarr;</a>'
                 : beginnerWorkshopLink('pager-link pager-next')}
         </nav>`;
     }
@@ -511,6 +507,7 @@ const Articles = (function () {
     return {
         load,
         indexHtml,
+        railsIndexHtml,
         achIndexHtml,
         articleHtml,
         // expose for debugging
@@ -544,7 +541,7 @@ function showArticleBack(content, page = 'library') {
         btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>The Library</span>';
         document.body.appendChild(btn);
     }
-    btn.querySelector('span').textContent = page === 'payment-rails' ? 'Payment Rails' : 'The Library';
+    btn.querySelector('span').textContent = page === 'ach' ? 'U.S. ACH' : 'The Library';
     btn.onclick = () => navigate(page);
     if (__backFabObserver) __backFabObserver.disconnect();
     if (typeof MutationObserver !== 'undefined' && content) {
@@ -570,7 +567,7 @@ async function openArticle(id) {
     // Give the lesson its own address (/library/<id>/) so it can be shared and reloaded.
     if (typeof setUrl === 'function') setUrl('#/library/' + id, false);
     const tocEntry = typeof getArticle === 'function' ? getArticle(id) : null;
-    const parentPage = isAchLesson(id) ? 'payment-rails' : 'library';
+    const parentPage = isAchLesson(id) ? 'ach' : 'library';
     if (typeof setTitle === 'function' && tocEntry) setTitle(tocEntry.title);
 
     // Record reading context so the header arrows step between articles.
@@ -579,7 +576,7 @@ async function openArticle(id) {
 
     // Keep the Library lit in the global nav while reading an article.
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-    const libNav = document.querySelector(`.nav-item[data-page="${parentPage}"]`);
+    const libNav = document.querySelector(`.nav-item[data-page="${navTabFor(parentPage)}"]`);
     if (libNav) libNav.classList.add('active');
     if (typeof moveNavIndicator === 'function') moveNavIndicator();
 
@@ -595,7 +592,7 @@ async function openArticle(id) {
         content.innerHTML = `<div class="page"><div class="article-error">
             <h3>That article wouldn't load.</h3>
             <p>${(e && e.message) ? e.message : 'Unknown error.'}</p>
-            <button class="article-back" onclick="navigate('${parentPage}')">← ${parentPage === 'payment-rails' ? 'Payment Rails' : 'Back to the Library'}</button>
+            <button class="article-back" onclick="navigate('${parentPage}')">← ${parentPage === 'ach' ? 'U.S. ACH' : 'Back to the Library'}</button>
         </div></div>`;
     }
 }

@@ -200,7 +200,7 @@ function pageHtml(meta, bodyHtml, id, titleById, neighbors) {
     const pagerHtml = (prev || next) ? `<nav class="pager" aria-label="Lesson order">
       ${prev ? `<a class="pager-prev" href="/library/${prev.id}/" rel="prev"><span>&larr; Previous</span>${esc(titleById[prev.id].split(':')[0])}</a>` : '<span></span>'}
       ${next ? `<a class="pager-next" href="/library/${next.id}/" rel="next"><span>Next &rarr;</span>${esc(titleById[next.id].split(':')[0])}</a>`
-        : ach ? '<a class="pager-next" href="/payment-rails/">Back to Payment Rails &rarr;</a>'
+        : ach ? '<a class="pager-next" href="/payment-rails/ach/">Back to U.S. ACH &rarr;</a>'
         : `<a class="pager-next" href="/workshop/${ACADEMY_LEARNING.workshop}/">Try Follow Your First Payment &rarr;</a>`}
     </nav>` : '';
     const jsonld = {
@@ -217,7 +217,7 @@ function pageHtml(meta, bodyHtml, id, titleById, neighbors) {
     return shell({
         path: `/library/${id}/`, title, desc, ogType: 'article', ogTitle: meta.title, jsonld,
         prerender: `<article class="prerender-article">
-  <p class="prerender-kicker">${ach ? '<a href="/payment-rails/">U.S. ACH · Payment Rails</a>' : esc(String(meta.level)) + ' · Library'}</p>
+  <p class="prerender-kicker">${ach ? '<a href="/payment-rails/ach/">U.S. ACH · Payment Rails</a>' : esc(String(meta.level)) + ' · Library'}</p>
   <h1>${esc(meta.title)}</h1>
   ${meta.summary ? `<p class="prerender-standfirst">${esc(meta.summary)}</p>` : ''}
   <p class="prerender-meta">${meta.minutes ? meta.minutes + ' min read · ' : ''}free, no signup</p>
@@ -430,10 +430,14 @@ simple('library', 'Payments Learning Library', 'Learn ISO 20022 across six level
     `<p><a class="learn-hero-cta learn-hero-cta-primary" href="/library/${beginnerPath[0].id}/">Start with What Is Money? &rarr;</a></p>
     ${librarySections.map(s => `<section><h2>${s.level} · ${esc(s.name)}</h2>
         <p>${esc(s.blurb)}</p><ol>${s.items.map(p => `<li value="${p.num}"><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></section>`).join('')}`);
-simple('payment-rails', 'Payment Rails', 'Explore U.S. ACH, from payroll and payment files to returns, reversals, and zero-dollar entries.',
-    `<h2>U.S. ACH</h2><p><a href="/library/ach-basics/">Start with ACH Basics</a></p>
-    ${achSections.map(s => `<details class="course-browse learn-section"><summary>${esc(s.name)} <span class="learn-section-count">${s.items.length} lessons</span></summary>
-        <p>${esc(s.blurb)}</p><ol start="${s.items[0]?.num ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></details>`).join('')}`);
+const rails = loadGlobal('assets/js/toc.js', 'ACADEMY_RAILS');
+simple('payment-rails', 'Payment Rails', 'Explore the networks that process payments.',
+    rails.map(rail => `<section><h2>${rail.href ? `<a href="${esc(rail.href)}">${esc(rail.name)}</a>` : esc(rail.name)}</h2>
+        <p>${esc(rail.description)}${rail.href ? '' : ' Coming later.'}</p></section>`).join(''));
+simple('payment-rails/ach', 'U.S. ACH', 'Follow payroll, read an ACH file, and work through returns and reversals.',
+    `<p><a href="/payment-rails/">&larr; All payment rails</a></p><p><a href="/library/ach-basics/">Start with ACH Basics</a></p>
+    ${achSections.map(s => `<section><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
+        <ol start="${s.items[0]?.num ?? 1}">${s.items.map(p => `<li><a href="/library/${p.id}/">${esc(p.meta.title)}</a></li>`).join('')}</ol></section>`).join('')}`);
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
 simple('history', 'History', 'How money became information: five chapters from the first ledgers to ISO 20022.',
     `<p><a href="/history/evolution-of-payments/">Start with Chapter 1</a></p>
