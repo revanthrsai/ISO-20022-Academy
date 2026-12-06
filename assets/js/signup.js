@@ -88,7 +88,7 @@ const Signup = (function () {
         .su-btn:active{transform:scale(var(--press-scale,.98))}
         .is-busy .su-btn{opacity:.6;pointer-events:none}
         .su-note{margin:10px 0 0;font-size:var(--fs-small,13px);min-height:1em}
-        .su-note.su-err{color:var(--danger,#C13543)}
+        .su-note.su-err{color: var(--danger-text,#C13543)}
         .su-note.su-busy{color:var(--text-muted)}
         .su-done{font-size:var(--fs-body,15px);color:var(--text);line-height:var(--lh-relaxed,1.6)}
         .su-check{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--success,#0B8A60);color:#fff;font-weight:700;font-size:13px;margin-right:6px;vertical-align:-4px}

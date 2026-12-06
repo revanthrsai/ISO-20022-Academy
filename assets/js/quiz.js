@@ -379,8 +379,8 @@ const Quiz = (function () {
 
         .quiz-feedback{background:var(--surface-alt,rgba(0,0,0,.03));border:1px solid var(--border);border-left-width:3px;border-radius:var(--radius-md,14px);padding:16px 18px;margin-bottom:var(--space-lg,24px)}
         .quiz-verdict{font-weight:var(--fw-bold,700);font-size:var(--fs-small,14px);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-        .quiz-verdict.is-right{color:var(--success,#0B8A60)}
-        .quiz-verdict.is-wrong{color:var(--danger,#C13543)}
+        .quiz-verdict.is-right{color: var(--success-text,#0B8A60)}
+        .quiz-verdict.is-wrong{color: var(--danger-text,#C13543)}
         .quiz-feedback:has(.is-right){border-left-color:var(--success,#0B8A60)}
         .quiz-feedback:has(.is-wrong){border-left-color:var(--danger,#C13543)}
         .quiz-explain{margin:0;font-size:var(--fs-body,16px);line-height:var(--lh-relaxed,1.6);color:var(--text-secondary,var(--text))}

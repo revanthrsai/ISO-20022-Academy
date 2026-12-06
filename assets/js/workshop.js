@@ -1273,7 +1273,7 @@ const Workshop = (function () {
             padding: 7px 18px; border-radius: var(--radius-pill); border: 0; cursor: pointer;
             background: var(--primary); color: #fff; font-weight: 700; font-size: 12.5px;
         }
-        .ws-run-btn:hover { background: var(--primary-bright); }
+        .ws-run-btn:hover { background: var(--primary-hover); }
         .ws-hint-btn {
             padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer;
             background: transparent; border: 1px solid var(--border);
@@ -1365,7 +1365,7 @@ const Workshop = (function () {
             border: 1px solid var(--border); background: transparent;
             color: var(--text-muted); font-size: 16px; line-height: 1; cursor: pointer;
         }
-        .ws-out-x:hover { border-color: var(--danger, #C13543); color: var(--danger, #C13543); }
+        .ws-out-x:hover { border-color: var(--danger, #C13543); color: var(--danger-text, #C13543); }
         /* Given room to breathe, the board should use it. */
         .ws-ide-map .wsm-scroll { flex: 1; }
         .ws-ide-map .ws-out { flex: 0 0 auto; max-height: 46%; }
@@ -1445,7 +1445,7 @@ const Workshop = (function () {
             padding: 0; display: none;
         }
         .wsm-row.is-linked .wsm-clear { display: block; }
-        .wsm-clear:hover { border-color: var(--danger, #C13543); color: var(--danger, #C13543); }
+        .wsm-clear:hover { border-color: var(--danger, #C13543); color: var(--danger-text, #C13543); }
 
         .wsm-port {
             position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%;
@@ -1510,7 +1510,7 @@ const Workshop = (function () {
         }
         .wsd-wrong-tag {
             font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.07em;
-            text-transform: uppercase; color: var(--danger, #C13543); font-weight: 700;
+            text-transform: uppercase; color: var(--danger-text, #C13543); font-weight: 700;
         }
         .wsd-wrong p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--text); }
         .wsd-done { margin-top: 6px; }

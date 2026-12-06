@@ -209,7 +209,7 @@ const FlowDiagram = (function () {
 .flow-diagram .fd-stop.flow-active .fd-dot {
     background: var(--primary);
     border-color: var(--primary);
-    color: var(--bg);
+    color: var(--on-primary);
 }
 /* Narrow screens — stack vertically, arrows point down. */
 @media (max-width: 560px) {
