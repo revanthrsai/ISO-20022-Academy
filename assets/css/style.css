@@ -260,20 +260,10 @@
     flex-direction: column;
     justify-content: center;
     padding: clamp(24px, 4vw, 40px) 0;
-    opacity: 0.25;
-    filter: blur(2px);
-    transform: translateY(16px);
-    transition: opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease;
 }
 
 .scrub-entry:last-child {
     min-height: 50vh;
-}
-
-.scrub-entry.active {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
 }
 
 .scrub-entry-year {
@@ -1838,20 +1828,15 @@ body.kinetic-ready .kinetic-headline .kinetic-word:nth-of-type(2) {
     -webkit-backdrop-filter: blur(16px) saturate(160%);
     backdrop-filter: blur(16px) saturate(160%);
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-    opacity: 0;
-    transform: translateY(16px);
 }
 
 body.kinetic-ready .stats-strip {
-    animation: stats-fade-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation-delay: 0.45s;
+    animation: stats-slide-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
 }
 
-@keyframes stats-fade-in {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+@keyframes stats-slide-in {
+    from { transform: translateY(16px); }
+    to { transform: translateY(0); }
 }
 
 .stat {
@@ -2792,9 +2777,25 @@ body.kinetic-ready .scroll-cue {
 }
 
 /* ---- 13. SCRUB intro ----------------------------------------------------- */
+.content-area:has(.history-page) { padding-top: 0; }
+.history-page .hero-stage {
+    padding: 0;
+    min-height: 0;
+    height: min(56.25vw, 76svh);
+}
+.history-page .history-animation-control {
+    position: absolute;
+    inset-inline-start: var(--content-pad);
+    inset-block-end: 12px;
+    width: auto;
+    padding: 8px 14px;
+    min-height: 44px;
+}
+.history-page + .scroll-cue { text-decoration: none; }
 .history-start {
     max-width: 760px;
     margin-bottom: clamp(24px, 4vw, 48px);
+    scroll-margin-top: 100px;
 }
 .history-timeline-link {
     align-self: center;
@@ -3476,8 +3477,7 @@ a.link:hover {
 .hero-stage {
     position: relative;
     isolation: isolate;
-    /* Bleed horizontally beyond the content padding. The History intro and
-       its links sit above the video in normal flow. */
+    /* Bleed horizontally beyond the content padding. */
     width: calc(100% + var(--content-pad) * 2);
     margin-left: calc(var(--content-pad) * -1);
     margin-right: calc(var(--content-pad) * -1);

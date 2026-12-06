@@ -48,11 +48,11 @@ const ACADEMY_DEADLINES = {
         },
         {
             id: "structured-address-mandate",
-            date: "2026-11-14",
-            precision: "day",
-            title: "Unstructured addresses removed",
-            scope: "CBPR+ · key market infrastructures",
-            summary: "From this date, cross-border payments carrying a party address must use a fully structured or hybrid format — town and country structured, at minimum. Purely free-text (AdrLine-only) addresses are no longer accepted, and there is no Swift contingency: non-compliant messages may be rejected or delayed.",
+            date: "2026-08-27",
+            precision: "month",
+            title: "Swift announces structured-address postponement",
+            scope: "FI-to-FI CBPR+ payments",
+            summary: "Swift postponed the originally planned November 2026 removal of fully unstructured postal addresses and is reviewing the rollout timetable.",
             ref: "603-structured-addresses",
             tags: ["structured address", "pstladr", "cbpr+", "screening"]
         },

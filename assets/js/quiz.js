@@ -447,7 +447,7 @@ const Quiz = (function () {
             const best = getBest(sectionId);
             const bestHtml = best ? `<span class="quiz-cta-best">Best ${best.pct}%</span>` : '';
             return `
-                <button class="quiz-cta learn-section-quiz" type="button" onclick="openQuiz(${section.level})" aria-label="Take the Level ${section.level} quiz">
+                <button class="quiz-cta learn-section-quiz" type="button" onclick="openQuiz(${section.level})">
                     <span class="quiz-cta-ico" aria-hidden="true">?</span>
                     <span class="quiz-cta-body">
                         <span class="quiz-cta-title">Test yourself on Level ${section.level}</span>

@@ -118,7 +118,7 @@ const DICTIONARY = (function () {
         Ownr: { def: 'Account owner.', c: '0..1' },
 
         // address
-        PstlAdr: { def: 'Postal address. From Nov 2026, town and country must be structured for in-scope CBPR+ messages.', c: '0..1' },
+        PstlAdr: { def: 'Postal address. Structured and hybrid CBPR+ formats identify town and country in named fields. Check the applicable release for accepted formats.', c: '0..1' },
         AdrLine: { def: 'Address line — free-text. Being retired in favour of structured elements.', c: '0..n' },
         StrtNm: { def: 'Street name — structured.', c: '0..1' },
         BldgNb: { def: 'Building number — structured.', c: '0..1' },

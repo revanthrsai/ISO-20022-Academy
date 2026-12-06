@@ -424,11 +424,11 @@ const ACADEMY_QUIZ = {
                 {
                     id: "q-600-1",
                     type: "boolean",
-                    prompt: "From November 2026, a cross-border CBPR+ payment whose party addresses are made only of free-text AdrLine elements stops being acceptable for in-scope parties.",
+                    prompt: "Swift postponed the originally planned November 2026 removal of fully unstructured addresses from FI-to-FI CBPR+ payment messages.",
                     ref: "603-structured-addresses",
-                    tags: ["structured address", "2026 deadline"],
+                    tags: ["structured address", "postal address migration"],
                     answer: true,
-                    explanation: "True. From Nov 2026 an address must be fully structured, or hybrid with town and country structured at minimum. Purely free-text AdrLine addresses are no longer accepted for in-scope parties and agents."
+                    explanation: "True. The structured and hybrid formats are still relevant to migration. Check the applicable CBPR+ release for which address formats are accepted."
                 },
                 {
                     id: "q-600-2",
@@ -470,9 +470,9 @@ const ACADEMY_QUIZ = {
                 {
                     id: "q-600-5",
                     type: "multi",
-                    prompt: "Which formats are permitted for a supplied postal address covered by the CBPR+ rule effective 14 November 2026? (Select all that apply.)",
+                    prompt: "Which formats meet the structured-address criteria taught in the CBPR+ example? (Select all that apply.)",
                     ref: "603-structured-addresses",
-                    tags: ["structured address", "cbpr+", "2026 deadline"],
+                    tags: ["structured address", "cbpr+", "postal address migration"],
                     options: [
                         { text: "Fully structured — every component in its named element, no AdrLine", correct: true },
                         { text: "Hybrid — town and country structured, plus up to two AdrLine lines", correct: true },

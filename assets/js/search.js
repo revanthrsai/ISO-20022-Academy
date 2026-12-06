@@ -258,7 +258,11 @@ const Search = (function () {
         .nav-search{display:inline-flex;align-items:center;gap:8px;background:var(--surface-alt,rgba(0,0,0,.04));border:1px solid var(--border);border-radius:var(--radius-pill,999px);padding:7px 12px;color:var(--text-muted);cursor:pointer;font:inherit;font-size:var(--fs-small,13px);transition:border-color var(--dur-fast,.15s),color var(--dur-fast,.15s)}
         .nav-search:hover{border-color:var(--primary);color:var(--primary-text,#0A7450)}
         .nav-search-kbd{font-family:var(--font-mono,monospace);font-size:var(--fs-micro,11px);color:var(--text-muted)}
-        @media (max-width:640px){.nav-search-label,.nav-search-kbd{display:none}.sp-overlay{padding-top:8vh}}
+        @media (max-width:640px){
+            .nav-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+            .nav-search-kbd{display:none}
+            .sp-overlay{padding-top:8vh}
+        }
         @media (max-width:480px){
             .sp-input{min-width:0;font-size:16px}
             .sp-inputrow{gap:8px;padding:12px}

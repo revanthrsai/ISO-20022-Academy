@@ -73,8 +73,16 @@ const PAGES = {
     'ach-explorer': '<div class="page ach-tool" id="ach-tool"></div>',
     'ach-bridge': '<div class="page ach-tool" id="ach-tool"></div>',
     history: `
-        <div class="page">
-            <header class="history-start">
+        <div class="page history-page">
+            <div class="hero-stage">
+                <div class="hero-bg" aria-hidden="true">
+                    <video class="hero-video" muted loop playsinline preload="none" poster="/assets/images/hero-poster.jpg"
+                           src="/content/videobyte/iso20022_cinematic_intro.mp4"></video>
+                    <div class="hero-vignette"></div>
+                </div>
+                <button class="history-animation-control learn-hero-cta" type="button">Play animation</button>
+            </div>
+            <header class="history-start" id="history-start">
                 <h1 class="section-title">A short history of payments</h1>
                 <p class="section-description">See how recording a payment became as important as moving the money.</p>
                 <div class="learn-hero-ctas">
@@ -82,13 +90,6 @@ const PAGES = {
                     <a class="history-timeline-link" href="#history-timeline">Explore the timeline</a>
                 </div>
             </header>
-            <section class="hero-stage" data-hero aria-label="ISO Academy introduction">
-                <div class="hero-bg" aria-hidden="true">
-                    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="/assets/images/hero-poster.jpg"
-                           src="/content/videobyte/iso20022_cinematic_intro.mp4"></video>
-                    <div class="hero-vignette"></div>
-                </div>
-            </section>
 
             <section class="story-section reveal-section">
                 <div class="story-year" data-reveal="fade">The Origin</div>
@@ -199,10 +200,10 @@ const PAGES = {
             </div>
         </div>
 
-        <div class="scroll-cue" id="scroll-cue">
+        <a class="scroll-cue" id="scroll-cue" href="#history-start">
             <span class="scroll-cue-label">Scroll</span>
-            <span class="scroll-cue-chevron">&#8595;</span>
-        </div>
+            <span class="scroll-cue-chevron" aria-hidden="true">&#8595;</span>
+        </a>
     `,
     library: `
         <div class="page"><div id="learn-root"><!-- renderArticleIndex() fills this --></div></div>
@@ -581,6 +582,7 @@ function navigate(page, evt) {
     } else if (page === 'whats-new') {
         renderUpdates();
     } else if (page === 'history') {
+        initHistoryAnimation();
         initScrubTimeline();
         initRevealAnimations();
         initStatCounters();
@@ -612,6 +614,19 @@ function navigate(page, evt) {
 // viewport on first load. Fades out once the user starts scrolling,
 // and clicking it nudges the page down by one screen. The whole document
 // scrolls (not an inner pane), so this watches window scroll position.
+function initHistoryAnimation() {
+    const video = document.querySelector('.history-page .hero-video');
+    const control = document.querySelector('.history-animation-control');
+    const play = () => video.play().catch(() => {});
+    video.addEventListener('playing', () => { control.textContent = 'Pause animation'; });
+    video.addEventListener('pause', () => { control.textContent = 'Play animation'; });
+    control.addEventListener('click', () => {
+        if (video.paused) play();
+        else video.pause();
+    });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+}
+
 function initScrollCue() {
     const cue = document.getElementById('scroll-cue');
     if (!cue) return;
@@ -633,9 +648,6 @@ function initScrollCue() {
 
     updateVisibility();
 
-    cue.addEventListener('click', function () {
-        window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' });
-    });
 }
 
 // Pinned-scrub timeline: as each entry crosses the vertical center of the

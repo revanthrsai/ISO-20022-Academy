@@ -83,8 +83,8 @@ const Signup = (function () {
         .su-row{display:flex;gap:8px}
         .su-input{flex:1;min-width:0;background:var(--surface,#fff);border:1.5px solid var(--border);border-radius:var(--radius-md,12px);padding:11px 14px;font:inherit;font-size:var(--fs-body,15px);color:var(--text)}
         .su-input:focus{outline:none;border-color:var(--primary)}
-        .su-btn{flex:none;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-md,12px);padding:11px 18px;font:inherit;font-weight:var(--fw-semibold,600);font-size:var(--fs-body,15px);cursor:pointer;transition:background var(--dur-fast,.15s),transform var(--dur-fast,.15s)}
-        .su-btn:hover{background:var(--primary-hover,var(--primary-deep,var(--primary)))}
+        .su-btn{flex:none;background:var(--primary-hover);color:#fff;border:none;border-radius:var(--radius-md,12px);padding:11px 18px;font:inherit;font-weight:var(--fw-semibold,600);font-size:var(--fs-body,15px);cursor:pointer;transition:background var(--dur-fast,.15s),transform var(--dur-fast,.15s)}
+        .su-btn:hover{background:var(--primary-text)}
         .su-btn:active{transform:scale(var(--press-scale,.98))}
         .is-busy .su-btn{opacity:.6;pointer-events:none}
         .su-note{margin:10px 0 0;font-size:var(--fs-small,13px);min-height:1em}

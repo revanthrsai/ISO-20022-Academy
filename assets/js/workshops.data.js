@@ -255,7 +255,7 @@ const WORKSHOPS = (function () {
             id: 'address-deadline',
             title: 'The Address Deadline',
             kicker: 'Compliance deadline',
-            blurb: 'An in-scope CBPR+ payment was rejected after the postal address rule took effect. Identify the issue and repair the source data.',
+            blurb: 'A training scenario applies CBPR+ structured-address criteria to a rejected payment. Identify the issue and repair the source data.',
             minutes: 20,
             difficulty: 'Core',
             skills: ['PstlAdr anatomy', 'Hybrid vs fully structured', 'ISO country codes', 'Root-causing data quality'],
@@ -703,13 +703,13 @@ const WORKSHOPS = (function () {
 
         // ---------------------------------------------------------------------
         // WORKSHOP 4 · THE ADDRESS DEADLINE
-        // The November 2026 structured-address mandate, worked as five decisions.
+        // The structured-address criteria, worked as five decisions.
         // The trap sequence mirrors how this goes wrong in real remediation
         // projects: people misdiagnose *what* the rule requires (step 1), then
         // over- or under-repair (step 2), then get the town/country pair subtly
         // wrong (step 3), then patch the message instead of the database
         // (step 4) — and never learn why the rule exists at all (step 5).
-        // Facts align with lesson 603 and the deadlines calendar (2026-11-14).
+        // The scenario assumes a profile that requires structured or hybrid addresses.
         // ---------------------------------------------------------------------
         'address-deadline': {
             kind: 'decide',
@@ -717,8 +717,8 @@ const WORKSHOPS = (function () {
             kicker: 'Compliance deadline',
 
             brief:
-                "It is Monday 16 November 2026. This in-scope CBPR+ payment was submitted after " +
-                "the postal address rule took effect.\n\n" +
+                "In this training scenario, the receiving service applies the CBPR+ structured-address criteria. " +
+                "Swift postponed the original November 2026 rollout.\n\n" +
                 "Bob's monthly payment to Sweety went out the way it has all year. This time it " +
                 "failed the service’s postal address validation. The creditor's PstlAdr block carries exactly " +
                 "two AdrLine elements — “FLAT 3B LOTUS HEIGHTS” and “KORAMANGALA " +
@@ -727,7 +727,7 @@ const WORKSHOPS = (function () {
                 "December's run won't do the same thing.",
 
             given: [
-                'The CBPR+ postal address rule took effect on 14 November 2026',
+                'The training profile requires a fully structured or hybrid address',
                 'This pacs.008 and the supplied creditor postal address are in scope',
                 'The receiving bank has confirmed it will accept a correctly formed hybrid address for this payment',
                 'Sweety lives at Flat 3B, Lotus Heights, Koramangala, Bengaluru, India'
@@ -750,7 +750,7 @@ const WORKSHOPS = (function () {
                     ],
                     answer: 'no-floor',
                     wrong: {
-                        'adrline-dead': 'Tempting — but AdrLine survives the deadline. The hybrid shape explicitly permits up to two 70-character AdrLine elements, as long as town and country are structured beside them. The element is not dead; travelling *alone* is what stopped being legal.',
+                        'adrline-dead': 'Tempting — but AdrLine survives the deadline. The hybrid shape explicitly permits up to two 70-character AdrLine elements, as long as town and country are structured beside them. The training profile rejects a free-text-only address.',
                         'too-long': 'Both lines are comfortably inside 70 characters — and length was never the November rule. A short blob is still a blob: the screening machine cannot tell KORAMANGALA is a neighbourhood, BENGALURU a town, or INDIA a country.',
                         'no-pstcd': 'PstCd is a nice-to-have, not the floor. The mandate’s minimum is the pair screening actually needs: town and country in their own named elements. An address can pass with no postcode at all.'
                     },
@@ -841,10 +841,10 @@ const WORKSHOPS = (function () {
                 "data; it launders it.\n\n" +
                 "And the deadline itself? A data-cleansing project with an XML costume. If your " +
                 "customer master holds addresses as three untyped lines from 1998, that is where " +
-                "November 2026 actually lives.",
+                "address remediation starts.",
 
             next: [
-                { id: '603-structured-addresses', why: 'The field, both legal shapes, and the deadline in full' },
+                { id: '603-structured-addresses', why: 'The two address formats and the revised rollout' },
                 { id: '301-pacs-008', why: 'Where PstlAdr rides in the message that moves the money' },
                 { id: '208-the-end-of-mt', why: 'The previous deadline this one follows' }
             ]

@@ -40,7 +40,7 @@ Precision matters, because "MT is dead" is a headline, not a fact. What ended wa
 
 What did *not* end: MT messages outside the payments scope, some reporting flows whose coexistence was deliberately extended, and everything happening *inside* banks — which is where the second half of this story lives.
 
-{{flow:Two decades in one line|2004 ~ ISO 20022 published, the successor exists|-> 19 years|March 2023 ~ coexistence begins, both languages legal|-> 32 months|November 2025 ~ MT retired for cross-border payments|-> next|November 2026 ~ structured addresses become mandatory}}
+{{flow:Two decades in one line|2004 ~ ISO 20022 published, the successor exists|-> 19 years|March 2023 ~ coexistence begins, both languages legal|-> 32 months|November 2025 ~ MT retired for cross-border payments|-> next|Postal address migration ~ Swift postponed the original November 2026 cutover}}
 
 ## Done on the wire, not done in the basement
 
@@ -68,7 +68,7 @@ Edge translation is exactly the MX↔MT mapping you can run in the Playground �
 - **The edge translator drops the riches.** Structured remittance and full-length names survive the network hop, then get clipped by an internal MT-era column. Compliant message, dead data.
 - **A stray MT after the deadline.** Legacy schedulers and contingency playbooks still emitting retired MT types now produce rejections instead of payments.
 - **Half-mapped fields.** MT→MX mappings done field-by-field with no business review, so a field that had three meanings in MT lands in the wrong one of three ISO elements.
-- **Assuming the story is over.** The next mandate is already dated: from **November 2026**, unstructured addresses stop being acceptable in CBPR+. Treating 2025 as the finish line means meeting 2026 unprepared.
+- **Assuming the story is over.** Swift postponed the planned November 2026 removal of fully unstructured addresses in FI-to-FI CBPR+ payment messages. Use [Swift’s revised roadmap](https://www.swift.com/sites/default/files/files/cbpr-phase2_roadmap_detailed.pdf#page=3) to track timing and continue preparing structured data.
 {{/aside}}
 
 {{aside:map|The map}}
@@ -84,7 +84,7 @@ The retirement is one milestone on a longer road:
 - **Coexistence** (Mar 2023 → Nov 2025) = both languages legal, so everyone could receive MX before being forced to send it.
 - **Mappings:** MT103 → pacs.008 · MT202/205 → pacs.009 · MT940/950 → camt.053 · MT900/910 → camt.054.
 - **ISO-native ≠ compliant.** Translating at the edge keeps you legal but truncates the rich data internally.
-- **Next deadline:** Nov 2026, structured addresses become mandatory.
+- **Address migration.** The original November 2026 cutover was postponed.
 {{/aside}}
 
 {{embed:article:207-cbpr-and-hvps|The rulebook that governed the retirement: CBPR+}}
