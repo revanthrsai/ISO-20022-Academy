@@ -56,6 +56,14 @@ function setTitle(t) {
 const PAGES = {
     history: `
         <div class="page">
+            <header class="history-start">
+                <h1 class="section-title">A short history of payments</h1>
+                <p class="section-description">See how recording a payment became as important as moving the money.</p>
+                <div class="learn-hero-ctas">
+                    <a class="learn-hero-cta learn-hero-cta-primary" href="/history/evolution-of-payments/">Start with Chapter 1 &rarr;</a>
+                    <a class="history-timeline-link" href="#history-timeline">Explore the timeline</a>
+                </div>
+            </header>
             <section class="hero-stage" data-hero aria-label="ISO Academy introduction">
                 <div class="hero-bg" aria-hidden="true">
                     <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="/assets/images/hero-poster.jpg"
@@ -108,7 +116,7 @@ const PAGES = {
                 </p>
             </section>
 
-            <div class="scrub-intro" data-reveal="up">
+            <div class="scrub-intro" id="history-timeline" data-reveal="up">
                 <div class="eyebrow eyebrow-center">The longer story</div>
                 <h2 class="scrub-intro-title">Five thousand years, one problem.</h2>
             </div>
@@ -118,50 +126,56 @@ const PAGES = {
                     <div class="scrub-pin-eyebrow">The Story</div>
                     <div class="scrub-pin-year" id="scrub-pin-year">Trust</div>
                     <div class="scrub-pin-track"><div class="scrub-pin-progress" id="scrub-pin-progress"></div></div>
-                    <div class="scrub-pin-count"><strong id="scrub-pin-index">01</strong> / 07</div>
+                    <div class="scrub-pin-count"><strong id="scrub-pin-index">01</strong> / 08</div>
                 </div>
 
                 <div class="scrub-entries" id="scrub-entries">
                     <div class="scrub-entry" data-history data-year="Trust">
                         <div class="scrub-entry-year">c. 3200 BCE</div>
-                        <h3 class="scrub-entry-title">The History of Trust</h3>
+                        <h3 class="scrub-entry-title">Clay tokens record goods</h3>
                         <p class="scrub-entry-desc">How do you trust that a shipment of grain left a distant farm and arrived untouched, when you never saw it travel? Mesopotamian temples sealed clay tokens inside hollow clay balls — break the ball, count the tokens, verify the delivery. The moment they pressed each token's shape onto the outside, value became <strong>information you could read without opening anything</strong>. The first record was born.</p>
                     </div>
 
                     <div class="scrub-entry" data-history data-year="Trade">
                         <div class="scrub-entry-year">449 BCE</div>
-                        <h3 class="scrub-entry-title">The History of Trade</h3>
+                        <h3 class="scrub-entry-title">Ledgers record debts</h3>
                         <p class="scrub-entry-desc">How do you settle a debt across an empire without hauling heavy coin through bandit country? Roman merchants simply wrote it down: if A owed B and B owed C, a few <strong>ledger entries cleared the debt</strong> — no coin moved at all. The ledger itself had quietly become a binding promise of payment.</p>
                     </div>
 
                     <div class="scrub-entry" data-history data-year="Money">
                         <div class="scrub-entry-year">1494</div>
-                        <h3 class="scrub-entry-title">The History of Money</h3>
+                        <h3 class="scrub-entry-title">Double-entry bookkeeping is published</h3>
                         <p class="scrub-entry-desc">How does a merchant catch one error hidden among thousands of transactions? A Venetian friar codified <strong>double-entry bookkeeping</strong> — every amount written twice, debits forced to equal credits, so the books simply could not hide a mistake. Centuries later, goldsmiths' paper notes turned that same trust into money you could carry in your pocket.</p>
                     </div>
 
                     <div class="scrub-entry" data-history data-year="Wires">
                         <div class="scrub-entry-year">1871</div>
-                        <h3 class="scrub-entry-title">The History of Communication</h3>
+                        <h3 class="scrub-entry-title">Payments travel by telegraph</h3>
                         <p class="scrub-entry-desc">How do you move money faster than a horse can carry it? The telegraph split information from the object — and a bank could finally wire funds as an <strong>authenticated message instead of a shipment of cash</strong>. Telex inherited the job for a century, but every transfer was still typed out, checked, and trusted by hand.</p>
+                    </div>
+
+                    <div class="scrub-entry" data-history data-year="Swift">
+                        <div class="scrub-entry-year">1973</div>
+                        <h3 class="scrub-entry-title">Banks found Swift</h3>
+                        <p class="scrub-entry-desc">239 banks from 15 countries form a cooperative to build a shared financial messaging service. Banks can agree on how to write and send payment instructions across borders.</p>
                     </div>
 
                     <div class="scrub-entry" data-history data-year="Banking">
                         <div class="scrub-entry-year">1974</div>
-                        <h3 class="scrub-entry-title">The History of Banking</h3>
-                        <p class="scrub-entry-desc">What happens when one bank pays its side of a deal and the other collapses before paying back? When Herstatt Bank failed mid-settlement, counterparties lost everything they'd already sent — a disaster that forced the world to build <strong>real-time settlement and payment-versus-payment</strong>, where neither side of a trade moves unless both do.</p>
+                        <h3 class="scrub-entry-title">Herstatt fails during settlement</h3>
+                        <p class="scrub-entry-desc">Herstatt’s failure exposed the risk of paying one currency and then failing to receive the other. That risk is why <strong>payment-versus-payment</strong> links the settlement of the two currency payments so that one settles only if the other settles too.</p>
                     </div>
 
-                    <div class="scrub-entry" data-history data-year="SWIFT">
-                        <div class="scrub-entry-year">1973–1977</div>
-                        <h3 class="scrub-entry-title">The History of SWIFT</h3>
-                        <p class="scrub-entry-desc">How do hundreds of banks stop trusting insecure telex messages typed out by hand? 239 banks built <strong>SWIFT</strong> — a shared, secure network with one standard message format. It ran global banking for decades, but its tiny fixed-width fields truncated names and addresses, quietly breaking compliance checks every time a payment crossed a border.</p>
+                    <div class="scrub-entry" data-history data-year="Network">
+                        <div class="scrub-entry-year">1977</div>
+                        <h3 class="scrub-entry-title">Swift goes live</h3>
+                        <p class="scrub-entry-desc">Banks begin exchanging standardised messages over Swift. The network carries the instructions. Banks and settlement systems still arrange the movement of funds.</p>
                     </div>
 
                     <div class="scrub-entry" data-history data-year="ISO">
                         <div class="scrub-entry-year">2004 →</div>
-                        <h3 class="scrub-entry-title">The History of ISO 20022</h3>
-                        <p class="scrub-entry-desc">What if the language banks speak could carry a payment's whole story — and never lose a word crossing a border? <strong>ISO 20022</strong> separated what a payment <em>means</em> from how it's written down, so rich, structured detail now survives end to end. By 2025 the old format was retired for cross-border payments. This is the language the world speaks now.</p>
+                        <h3 class="scrub-entry-title">ISO 20022 is published</h3>
+                        <p class="scrub-entry-desc"><strong>ISO 20022</strong> separates the meaning of financial data from how it is written down. On 22 November 2025, Swift ended MT and ISO 20022 coexistence for in-scope cross-border payment instructions between financial institutions. Eligible MT instructions can still be converted through <a href="https://www.swift.com/standards/iso-20022/iso-20022-faqs/mt-iso-20022-conversion">Swift’s contingency process</a>.</p>
                     </div>
                 </div>
             </div>
@@ -912,7 +926,7 @@ const HISTORY_CHAPTERS = [
 
 <h2>The agreement that became a network</h2>
 <p>In 1973, two hundred and thirty-nine banks from fifteen countries did something rival institutions almost never do: they agreed on a shared standard, together, and built a cooperative to run it. They named it the Society for Worldwide Interbank Financial Telecommunication — <strong>SWIFT</strong>. By 1977 the first live messages were moving across it.</p>
-<p>SWIFT was two things at once. It was a <strong>secure network</strong>, so banks no longer leaned on a hand-worked test key — the network itself vouched for the message. And it was a single <strong>message format</strong>, so &ldquo;pay this&rdquo; finally looked the same whether it left Frankfurt, São Paulo, or Singapore. For the first time, a machine could read a payment instruction without a clerk in the loop.</p>
+<p>SWIFT was two things at once. It was a <strong>secure network</strong>, so banks no longer leaned on a hand-worked test key — the network itself vouched for the message. And it carried a <strong>family of standardised messages</strong>, so &ldquo;pay this&rdquo; finally looked the same whether it left Frankfurt, São Paulo, or Singapore. For the first time, a machine could read a payment instruction without a clerk in the loop.</p>
 
 <h2>The message with a number for a name</h2>
 <p>SWIFT’s messages were built from numbered fields, each with one fixed job, grouped into types. Bankers stopped describing a payment in prose and started filling in the same labelled boxes every time. Each message type got a number — and the one that carried a customer’s money from one bank to another, across borders, was the <strong>MT103</strong>.</p>
@@ -1015,7 +1029,7 @@ const HISTORY_CHAPTERS = [
 <p>Coexistence sounds gentle, and it is the only safe way to migrate something this critical — you cannot switch the entire planet overnight. But it is also a deliberate trap with a closing date. Running both languages at once is the most expensive state of all: every institution has to maintain two systems, and a payment in the new format still loses its richness the moment it has to be translated down for someone who hasn’t moved. Coexistence is tolerable only because everyone knows it ends.</p>
 
 <h2>The deadline did the work</h2>
-<p>That is why this story is really a story about <em>deadlines</em>. A standard cannot rely on goodwill to cross the finish line, because the laggards have every reason to keep waiting. So the industry did the one thing that breaks the stalemate: it set hard dates and made them stick. The cross-border coexistence window was given a firm end — late 2025 — after which the old format would no longer be accepted for those payments. National infrastructures set their own cutover dates and held them; the United States moved its main high-value system onto the standard in 2025.</p>
+<p>That is why this story is really a story about <em>deadlines</em>. A standard cannot rely on goodwill to cross the finish line, because the laggards have every reason to keep waiting. So the industry did the one thing that breaks the stalemate: it set hard dates and made them stick. On 22 November 2025, Swift ended coexistence for in-scope cross-border payment instructions between financial institutions. Receivers get the instructions in ISO 20022. Some eligible MT instructions can still be submitted for <a href="https://www.swift.com/standards/iso-20022/iso-20022-faqs/mt-iso-20022-conversion">contingency conversion</a>. National infrastructures set their own cutover dates and held them; the United States moved its main high-value system onto the standard in 2025.</p>
 <p>A deadline changes the arithmetic for everyone. The day the end date became real, waiting stopped being the cheap option and became the expensive one — the bank that hadn’t moved was now the bank about to be unable to send a payment. Two decades of rational hesitation collapsed into a few coordinated years, because a date on a calendar finally made going last more costly than going early.</p>
 
 <h2>Why now, and not in 2004</h2>
@@ -1024,7 +1038,7 @@ const HISTORY_CHAPTERS = [
 
 <p class="pullquote" style="margin:36px 0;">&ldquo;A standard doesn’t win by being better. It wins the day staying on the old one costs more than moving to the new one — and a deadline is how the industry made that day arrive.&rdquo;</p>
 
-<p>And that is where the history closes, and the rest of this academy begins. Five chapters, one continuous problem: value learned to travel as information, the world agreed on one way to write that information down, the first agreement aged into a cage, a richer language was invented to replace it, and — finally, on a deadline — the world actually started speaking it. That language is no longer the future. It is the system running underneath the payment you’ll make today. From here, the Library takes it apart piece by piece, and the Playground lets you work with it directly — because now that you know <em>why</em> it exists, you’re ready to see <em>how</em> it works.</p>`
+<p>And that is where the history closes, and the rest of this academy begins. Five chapters, one continuous problem: value learned to travel as information, the world agreed on one way to write that information down, the first agreement aged into a cage, a richer language was invented to replace it, and — finally, on a deadline — major payment systems adopted the new standard on their own schedules. Which message a payment uses still depends on the system and route. From here, the Library takes it apart piece by piece, and the Playground lets you work with it directly — because now that you know <em>why</em> it exists, you’re ready to see <em>how</em> it works.</p>`
   }
 ];
 
@@ -1066,7 +1080,7 @@ function renderHistoryChapterIndex(){
         '<div class="learn-head" data-reveal-group>'
         + '<div class="eyebrow" data-reveal="fade">The History, in chapters</div>'
         + '<h2 class="section-title" data-reveal="up">Read it as a story, in order.</h2>'
-        + '<p class="section-description" data-reveal="up">Five chapters, each one the consequence of the last — from the first time value had to travel without the thing itself, to the language the world speaks now. Two are ready to read; the rest are landing soon.</p>'
+        + '<p class="section-description" data-reveal="up">All five chapters are ready to read, from the first ledgers to the adoption of ISO 20022.</p>'
         + '</div>'
         + '<div class="learn-grid" style="margin-top:32px;" id="history-chapter-grid">' + historyChapterCardsHtml() + '</div>';
     pageEl.appendChild(section);

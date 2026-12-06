@@ -2792,10 +2792,20 @@ body.kinetic-ready .scroll-cue {
 }
 
 /* ---- 13. SCRUB intro ----------------------------------------------------- */
+.history-start {
+    max-width: 760px;
+    margin-bottom: clamp(24px, 4vw, 48px);
+}
+.history-timeline-link {
+    align-self: center;
+    color: var(--primary-text);
+    text-underline-offset: 0.2em;
+}
 .scrub-intro {
     text-align: center;
     max-width: 720px;
     margin: clamp(40px, 8vw, 96px) auto clamp(8px, 2vw, 24px);
+    scroll-margin-top: 100px;
 }
 .scrub-intro-title {
     font-family: var(--font-display);

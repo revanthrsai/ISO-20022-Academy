@@ -411,7 +411,8 @@ simple('library', 'The Library', 'A free ISO 20022 course in six sections, from 
     <details><summary>Browse all lessons</summary><ol>${lessonList}</ol></details>`, { canonical: '/' });
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
 simple('history', 'History', 'How money became information: five chapters from the first ledgers to ISO 20022.',
-    `<ol>${chapters.map(c => `<li><a href="/history/${c.slug}/">${esc(c.title)}</a></li>`).join('')}</ol>`);
+    `<p><a href="/history/evolution-of-payments/">Start with Chapter 1</a></p>
+    <ol>${chapters.map(c => `<li><a href="/history/${c.slug}/">${esc(c.title)}</a></li>`).join('')}</ol>`);
 chapters.forEach(c => simple(`history/${c.slug}`, c.title, c.summary));
 simple('whats-new', "What's new", 'Every new lesson, workshop and tool on ISO 20022 Academy, newest first.');
 simple('journey', 'The life of a payment', 'Follow one payment end to end, from the customer instruction to the final credit.');
