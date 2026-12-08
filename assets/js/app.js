@@ -85,7 +85,7 @@ const PAGES = {
                 <h1 class="section-title">A short history of Payments</h1>
                 <div class="learn-hero-ctas">
                     <a class="learn-hero-cta learn-hero-cta-primary" href="/history/evolution-of-payments/">Start with Chapter 1 &rarr;</a>
-                    <a class="history-timeline-link" href="#history-timeline">Explore the timeline</a>
+                    <a class="learn-hero-cta learn-hero-cta-primary" href="#history-timeline">Explore the timeline</a>
                 </div>
             </header>
 

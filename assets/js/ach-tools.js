@@ -72,7 +72,7 @@ const AchTools = (() => {
     }
 
     function header(title, description) {
-        return '<a class="article-back" href="/payment-rails/ach/">&larr; U.S. ACH</a><header class="academy-home-intro"><h1 class="section-title">' + title + '</h1><p class="section-description">' + description + '</p></header>';
+        return '<a class="emerald-link ach-back" href="/payment-rails/ach/">&larr; Back to U.S. ACH</a><header class="academy-home-intro"><h1 class="section-title">' + title + '</h1><p class="section-description">' + description + '</p></header>';
     }
 
     function checks(lines) {
@@ -98,12 +98,12 @@ const AchTools = (() => {
 
     function mountExplorer(root) {
         root.innerHTML = header('ACH File Explorer', 'A company sends two payroll credits in one batch. Read the fixed-width records, then switch files to see what happens when two control fields disagree with the entries.') +
-            '<div class="ach-actions"><label for="ach-file">Sample file</label><select id="ach-file"><option value="valid">Balanced payroll</option><option value="broken">Payroll with control errors</option></select><a id="ach-download" download>Download sample</a></div>' +
+            '<div class="ach-actions"><label for="ach-file">Sample file</label><select id="ach-file"><option value="valid">Balanced payroll</option><option value="broken">Payroll with control errors</option></select><a class="emerald-link" id="ach-download" download>Download sample</a></div>' +
             '<p>Synthetic training records. The checks below cover this single-batch example.</p>' +
             '<div id="ach-record-buttons" class="ach-actions" role="group" aria-label="File records"></div>' +
             '<section class="ach-panel" id="ach-record-detail" aria-labelledby="ach-record-title"></section>' +
             '<section class="ach-panel" aria-labelledby="ach-check-title"><h2 id="ach-check-title">File checks</h2><ul id="ach-checks"></ul></section>' +
-            '<p><a href="/workshop/ach-fix-payroll/">Try fixing the payroll file &rarr;</a> · <a href="https://achdevguide.nacha.org/ach-file-details">Nacha ACH file details</a></p>';
+            '<div class="ach-actions"><a class="emerald-link" href="/workshop/ach-fix-payroll/">Try fixing the payroll file &rarr;</a><a class="emerald-link" href="https://achdevguide.nacha.org/ach-file-details">Nacha ACH file details</a></div>';
 
         const picker = root.querySelector('#ach-file');
         const buttons = root.querySelector('#ach-record-buttons');
@@ -147,7 +147,7 @@ const AchTools = (() => {
             '<form class="ach-panel"><h2>Batch control</h2><div class="ach-repair-inputs"><label>Entry and addenda count<input name="count" type="number" min="0" step="1" required value="' + incorrect.count +
             '"></label><label>Credit total in cents<input name="credit" type="number" min="0" step="1" required value="' + incorrect.credit +
             '"></label></div><button class="learn-hero-cta learn-hero-cta-primary" type="submit">Check my repair</button><p role="status"></p></form>' +
-            '<p><a href="/payment-rails/ach/explorer/">Inspect the file in the Explorer</a> · <a href="/workshop/ach-return-reversal-noc/">Try the ACH exceptions workshop</a> · <a href="/workshop/">All workshops</a></p></div>';
+            '<div class="ach-actions"><a class="emerald-link" href="/payment-rails/ach/explorer/">Inspect the file in the Explorer</a><a class="emerald-link" href="/workshop/ach-return-reversal-noc/">Try the ACH exceptions workshop</a><a class="emerald-link" href="/workshop/">All workshops</a></div></div>';
         const form = root.querySelector('form');
         form.addEventListener('submit', event => {
             event.preventDefault();
@@ -173,7 +173,7 @@ const AchTools = (() => {
             '<div class="ach-actions" role="group" aria-label="Fields to compare">' + mappings.map(([label]) => '<button class="ach-select" type="button">' + label + '</button>').join('') + '</div>' +
             '<section id="ach-comparison" class="ach-panel" aria-live="polite"></section>' +
             '<p>Training excerpts use one illustrative bank profile. Actual input and mapping rules depend on the originating bank.</p>' +
-            '<p><a href="/library/ach-iso-mapping/">Read the ACH mapping lesson</a> · <a href="https://www.nacha.org/content/iso-20022-ach-mapping-guide-tools">Nacha ISO 20022 mapping guides</a></p>';
+            '<div class="ach-actions"><a class="emerald-link" href="/library/ach-iso-mapping/">Read the ACH mapping lesson</a><a class="emerald-link" href="https://www.nacha.org/content/iso-20022-ach-mapping-guide-tools">Nacha ISO 20022 mapping guides</a></div>';
         const controls = [...root.querySelectorAll('.ach-select')];
         function show(index) {
             const [label, status, xml, ach, note] = mappings[index];

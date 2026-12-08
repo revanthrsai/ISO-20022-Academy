@@ -279,6 +279,7 @@ const Articles = (function () {
                 .replace(/`([^`]+)`/g, '<code>$1</code>')
                 .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
                 .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>')
+                .replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|\/(?!\/))[^\s)]+)\)/g, '<a href="$2">$1</a>')
                 .replace(/&lt;(\/?(div|span|a|svg|path)[^&]*?)&gt;/g, '<$1>'); // keep embed html
         }
     }
@@ -376,13 +377,13 @@ const Articles = (function () {
         const sections = getAchSections(ACADEMY_TOC);
         const first = sections[0].items[0];
         return `
-            <a class="article-back" href="/payment-rails/">&larr; All payment rails</a>
+            <a class="emerald-link ach-back" href="/payment-rails/">&larr; All payment rails</a>
             <section class="academy-home-intro">
                 <h1 class="section-title">U.S. ACH</h1>
                 <p class="section-description">Follow a payroll credit from the employer’s instruction to the employee’s account. Then read the file and see how banks handle exceptions.</p>
                 <div class="learn-hero-ctas">
                     ${first ? `<a class="learn-hero-cta learn-hero-cta-primary" href="/library/${first.id}/">Start with ACH Basics &rarr;</a>` : ''}
-                    <a class="learn-hero-cta" href="/glossary/?category=us-ach">Browse U.S. ACH terms &rarr;</a>
+                    <a class="learn-hero-cta learn-hero-cta-primary" href="/glossary/?category=us-ach">Browse U.S. ACH terms &rarr;</a>
                 </div>
             </section>
             <section class="learn-level" aria-labelledby="ach-practice">

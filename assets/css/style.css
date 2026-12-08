@@ -2795,11 +2795,6 @@ body.kinetic-ready .scroll-cue {
 .history-start .learn-hero-ctas {
     margin-block: clamp(24px, 2.5vw, 36px) 0;
 }
-.history-timeline-link {
-    align-self: center;
-    color: var(--primary-text);
-    text-underline-offset: 0.2em;
-}
 .scrub-intro {
     text-align: center;
     max-width: 720px;
@@ -4049,8 +4044,42 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
 }
 .md-body strong { color: var(--text); font-weight: 700; }
 .md-body em { color: var(--reader-em); }
-.md-body a { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--primary-deep); }
-.md-body a:hover { color: var(--primary-text); }
+/* Lesson sources and standalone tool actions use filled emerald links. */
+:is(.md-body, .prerender-article) a,
+.emerald-link {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: .875em;
+    font-weight: 600;
+    line-height: 1.45;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+:is(.md-body, .prerender-article) a:hover,
+.emerald-link:hover { background: var(--primary-hover); color: #fff; text-decoration: none; }
+:is(.md-body, .prerender-article) a:focus-visible,
+.emerald-link:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
+.ach-tool .emerald-link {
+    padding: 10px 16px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+.emerald-link.ach-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 15px;
+    margin-bottom: 24px;
+}
+.md-body a :is(strong, em) { color: inherit; }
 
 /* Lists */
 .md-body ul, .md-body ol { margin: 0 0 22px; padding-left: 26px; }
@@ -4134,13 +4163,8 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
 
 /* Inline interactive link (from {{link:...}}) */
 .md-inline-link {
-    color: var(--primary-text);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    text-decoration-style: dotted;
     cursor: pointer;
 }
-.md-inline-link:hover { color: var(--primary-text); }
 
 /* ---- Article top bar: back link + share (Track 2) ----------------------- */
 .article-topbar {
@@ -5501,7 +5525,7 @@ a.cs-lesson-row:focus-visible { box-shadow: var(--ring-strong); }
 .prerender { max-width: 760px; margin: 0 auto; padding: 120px 20px 64px; font-family: var(--font-serif); font-size: 18px; line-height: 1.7; color: var(--text); }
 .prerender h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 42px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 12px; }
 .prerender h2, .prerender h3 { font-family: var(--font-display); margin-top: 1.6em; }
-.prerender a { color: var(--primary-text); }
+.prerender a:where(:not(.emerald-link, .prerender-article a)) { color: var(--primary-text); }
 .prerender .learn-hero-cta-primary { color: #fff; }
 .prerender-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--primary-text); margin: 0 0 8px; }
 .prerender-standfirst { color: var(--text-muted); font-size: 20px; font-style: italic; }
