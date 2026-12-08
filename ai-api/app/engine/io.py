@@ -17,7 +17,7 @@ from .. import checks
 
 
 class Decline(Exception):
-    """The engine can't translate this message faithfully; the AI may try."""
+    """The engine cannot translate this message faithfully."""
 
 
 # ── small formatting helpers ────────────────────────────────────────────────

@@ -54,6 +54,13 @@
   .refresh:hover{border-color:var(--primary);color:var(--primary-text,#0A7450)}
   .foot{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);font-size:13px;color:var(--faint)}
   .foot a{color:var(--primary-text,#0A7450);text-decoration:none}
+  .usage{margin-top:24px}
+  .usage summary{cursor:pointer;font-weight:600}
+  .owner-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+  .owner-form input{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:inherit;max-width:100%}
+  .usage-note{font-size:13px;color:var(--muted)}
+  .usage dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px}
+  .usage dt,.usage dd{margin:0}
 </style>
 </head>
 <body>
@@ -66,11 +73,11 @@
     <span class="brand-tag">System Status</span>
   </div>
 
-  <div class="banner wait" id="banner">
+  <div class="banner wait" id="banner" role="status">
     <span class="dot"></span>
     <div class="banner-txt">
       <div class="banner-title" id="banner-title">Checking systems…</div>
-      <div class="banner-sub" id="banner-sub">Pinging the services.</div>
+      <div class="banner-sub" id="banner-sub">Contacting the Translator.</div>
     </div>
   </div>
 
@@ -84,16 +91,30 @@
       <span class="ms" id="api-ms"></span>
       <span class="pill wait" id="api-pill">Checking…</span>
     </div>
-    <div class="row">
-      <div class="row-name"><b>AI fallback</b><span>Google Gemini, for messages the rules don’t cover</span></div>
-      <span class="pill wait" id="ai-pill">Checking…</span>
-    </div>
   </div>
 
   <div class="meta">
     <span id="checked">Last checked: —</span>
     <button class="refresh" onclick="runCheck()">Refresh</button>
   </div>
+
+  <details class="usage">
+    <summary>Owner insights</summary>
+    <p class="usage-note">Translation, validation and repair activity since the Translator service last started.</p>
+    <form class="owner-form" id="owner-form">
+      <label for="owner-key">Admin key</label>
+      <input id="owner-key" type="password" autocomplete="off" required>
+      <button class="refresh" type="submit" id="usage-load">Load insights</button>
+      <button class="refresh" type="button" id="usage-lock" hidden>Lock</button>
+    </form>
+    <p class="usage-note" id="usage-status" role="status"></p>
+    <div id="usage-results" hidden>
+      <dl id="usage-totals"></dl>
+      <h3>Translation pairs</h3>
+      <p id="usage-empty" hidden>No translations recorded yet.</p>
+      <dl id="usage-pairs"></dl>
+    </div>
+  </details>
 
   <div class="foot">
     A live health check of <a href="https://iso20022academy.in">iso20022academy.in</a> and its Translator service.
@@ -103,12 +124,7 @@
 
 <script>
   var API = 'https://iso20022academy-ai-api.onrender.com';
-  var AI_TEXT = {
-    'available':      ['up',   'Available'],
-    'limited':        ['wait', 'Paused (usage limit)'],
-    'failing':        ['down', 'Failing'],
-    'not-configured': ['wait', 'Off']
-  };
+  var checking = false;
 
   function pill(id, cls, text){ var p = document.getElementById(id); p.className = 'pill ' + cls; p.textContent = text; }
   function banner(cls, title, sub){
@@ -118,7 +134,9 @@
   }
 
   function runCheck(){
-    pill('api-pill', 'wait', 'Checking…'); pill('ai-pill', 'wait', 'Checking…');
+    if (checking) return;
+    checking = true;
+    pill('api-pill', 'wait', 'Checking…');
     banner('wait', 'Checking systems…', 'Pinging the Translator.');
     document.getElementById('api-ms').textContent = '';
     var start = performance.now();
@@ -128,25 +146,104 @@
       .then(function(r){ return r.json().then(function(j){ return { r: r, j: j }; }); })
       .then(function(x){
         clearTimeout(timer);
-        if (!x.r.ok) throw new Error('HTTP ' + x.r.status);
+        if (!x.r.ok || !x.j.ok) throw new Error('Health check failed');
         document.getElementById('api-ms').textContent = Math.round(performance.now() - start) + ' ms';
         pill('api-pill', 'up', 'Operational');
-        var ai = AI_TEXT[x.j.ai] || ['wait', 'Unknown'];
-        pill('ai-pill', ai[0], ai[1]);
-        if (x.j.ai === 'available') banner('ok', 'All systems operational', 'The website, the Translator and its AI fallback are up.');
-        else banner('warn', 'Translator operational', 'Every message the rules engine covers translates normally. The AI fallback is ' + ai[1].toLowerCase() + ', so unusual messages may not translate for now.');
+        banner('ok', 'Website and Translator operational', x.j.pairs + ' supported translation directions.');
       })
       .catch(function(e){
         clearTimeout(timer);
-        pill('api-pill', 'down', 'Unavailable'); pill('ai-pill', 'wait', 'Unknown');
+        pill('api-pill', 'down', 'Unavailable');
         banner('bad', 'Translator unavailable', e && e.name === 'AbortError'
           ? 'Timed out. The service may be waking up; refresh in a moment.'
           : 'The website is up; the Translator service is not responding.');
       })
       .finally(function(){
+        checking = false;
         document.getElementById('checked').textContent = 'Last checked: ' + new Date().toLocaleTimeString();
       });
   }
+
+  var ownerKey = '';
+  var usageRequest;
+  var keyInput = document.getElementById('owner-key');
+  var load = document.getElementById('usage-load');
+  var lock = document.getElementById('usage-lock');
+  var usageStatus = document.getElementById('usage-status');
+  var results = document.getElementById('usage-results');
+  var totals = document.getElementById('usage-totals');
+  var pairs = document.getElementById('usage-pairs');
+
+  function addMetric(list, label, count) {
+    var term = document.createElement('dt');
+    var value = document.createElement('dd');
+    term.textContent = label;
+    value.textContent = count;
+    list.append(term, value);
+  }
+
+  document.getElementById('owner-form').addEventListener('submit', async function(event) {
+    event.preventDefault();
+    if (usageRequest) return;
+    var key = keyInput.value || ownerKey;
+    var request = new AbortController();
+    usageRequest = request;
+    var timer = setTimeout(function() { request.abort(); }, 40000);
+    lock.hidden = false;
+    load.disabled = true;
+    results.hidden = true;
+    usageStatus.textContent = 'Loading insights…';
+    try {
+      var response = await fetch(API + '/api/admin/service', {
+        headers: { 'X-Admin-Key': key }, cache: 'no-store', signal: request.signal
+      });
+      var data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Insights are unavailable.');
+      if (!Number.isInteger(data.translations)) throw new Error('The Translator is running an older version. Insights will appear after its update.');
+      if (usageRequest !== request) return;
+      ownerKey = key;
+      keyInput.value = '';
+      keyInput.required = false;
+      load.textContent = 'Refresh insights';
+      totals.replaceChildren();
+      pairs.replaceChildren();
+      addMetric(totals, 'Translations returned', data.translations);
+      addMetric(totals, 'Translations flagged by output checks', data.flagged);
+      addMetric(totals, 'Translations declined by the rules engine', data.declined);
+      addMetric(totals, 'Message checks', data.checks);
+      addMetric(totals, 'Repair requests processed', data.repairs);
+      data.pairs.forEach(function(pair) { addMetric(pairs, pair.label, pair.count); });
+      document.getElementById('usage-empty').hidden = data.pairs.length > 0;
+      usageStatus.textContent = 'Counting since ' + new Date(data.since).toLocaleString();
+      results.hidden = false;
+    } catch (error) {
+      if (usageRequest === request) {
+        usageStatus.textContent = error.name === 'AbortError' ? 'The Translator took too long to respond.' : error.message;
+      }
+    } finally {
+      clearTimeout(timer);
+      if (usageRequest === request) {
+        usageRequest = null;
+        load.disabled = false;
+      }
+    }
+  });
+
+  lock.addEventListener('click', function() {
+    if (usageRequest) usageRequest.abort();
+    usageRequest = null;
+    ownerKey = '';
+    keyInput.value = '';
+    keyInput.required = true;
+    load.disabled = false;
+    load.textContent = 'Load insights';
+    lock.hidden = true;
+    results.hidden = true;
+    totals.replaceChildren();
+    pairs.replaceChildren();
+    usageStatus.textContent = '';
+    keyInput.focus();
+  });
 
   runCheck();
   setInterval(runCheck, 60000);

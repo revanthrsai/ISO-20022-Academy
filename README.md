@@ -6,7 +6,7 @@
 
 ---
 
-ISO 20022 Academy is a self-taught, ground-up learning platform for the global payments-messaging standard — built the way I wished someone had built it for me on day one. It began as one person's study notes and grew into a **full-stack product**: long-form lessons, hands-on workshops, a reference of every element and code, and a **Live Translator** that converts between ISO 20022 (MX) and SWIFT MT with a rules engine first and AI as the fallback.
+ISO 20022 Academy is a self-taught, ground-up learning platform for the global payments-messaging standard — built the way I wished someone had built it for me on day one. It began as one person's study notes and grew into a **full-stack product**: long-form lessons, hands-on workshops, a reference of every element and code, and a **Live Translator** that converts between ISO 20022 (MX) and SWIFT MT using a rules engine.
 
 It is deliberately not the largest financial knowledge base. It is meant to be the *clearest* one.
 
@@ -14,7 +14,7 @@ It is deliberately not the largest financial knowledge base. It is meant to be t
 
 ## ✨ Highlights
 
-- **A hybrid Live Translator.** Pick a Source format (a valid sample loads) or paste your own message; the Destination is always its direct equivalent. A **rules engine** translates all 16 directions by the published field rules, instantly and the same way every time, and safely fixes what can be proven wrong. **Google ADK agents on Gemini** step in only for messages the rules don't cover. Every result, whoever wrote it, is checked: the format, the pair's field rules, and every amount, BIC, account, date and reference against the original.
+- **A rules-based Live Translator.** Pick a Source format (a valid sample loads) or paste your own message; the Destination is always its direct equivalent. A **rules engine** translates all 16 directions by the published field rules, instantly and the same way every time, and safely fixes what can be proven wrong. Every translation is checked: the format, the pair's field rules, and every amount, BIC, account, date and reference against the original.
 - **44 long-form lessons** that always open with a human problem and only reach XML at the very end — from "what is money" to `camt.110/111`, the new investigations model, and the November 2026 structured-address deadline.
 - **Hands-on workshops** where you repair broken messages and are graded by code.
 - **A live compliance calendar** counting down to the real 2026/2027 migration deadlines, and a **chronometer** timeline that sweeps across 5,000 years of payments history.
@@ -32,10 +32,7 @@ It is deliberately not the largest financial knowledge base. It is meant to be t
                                    ▼
                          TRANSLATOR API · Render (Docker, FastAPI)     /ai-api
                            1. rules engine: translate + safe repairs (instant, free)
-                           2. Google ADK + Gemini: only when the engine declines
-                           3. the same checks on every result
-                                   │
-                                   └──▶ Cloudflare Web Analytics API (owner-only /insights/)
+                           2. checks every translation and reports findings
 ```
 
 The **frontend is static**, so it stays fast, free and resilient. The **Translator service** is the one part that needs a server.
@@ -57,7 +54,7 @@ The **frontend is static**, so it stays fast, free and resilient. The **Translat
 
 - **Rules engine** (`ai-api/app/engine`): readers that remember what they used, so anything without a place in the target is listed as *not carried over* rather than lost; an MX with several transactions becomes one MT per transaction; it declines rather than guesses.
 - **Safe repairs:** counts and control sums, unambiguous dates, decimals, MT amount commas, header addresses. What only the sender can know (a wrong IBAN, a missing name) is reported, never guessed.
-- **AI fallback:** called only when the engine can't do it. If the AI is unavailable, the visitor still gets the engine's result with its flags.
+- **Coverage:** Cases the rules engine cannot handle return the reason. Repairs report fields that need human review.
 - Details, endpoints, limits and environment variables: [`ai-api/README.md`](./ai-api/README.md).
 
 ---
@@ -86,10 +83,8 @@ The web-facing folders **must** stay at the repo root — GitHub Pages serves th
 | `content/` | The 44 lessons as Markdown — **source of truth for reading** | ✅ (fetched) |
 | `samples/` | The 17 sample messages (one per Translator source) as JSON | ✅ (fetched) |
 | `status/` | The public status page (`/status/`) | ✅ |
-| `insights/` | The owner-only traffic dashboard (`/insights/`, key required) | ✅ (no data without the key) |
-| `admin/` | Decap CMS panel at `/admin` for authoring lessons | ✅ |
 | `scripts/` | Zero-dependency Node build scripts (run in CI) | build-time |
-| `ai-api/` | The **Translator service**: rules engine + Google ADK/Gemini fallback (Render) | separate, not published |
+| `ai-api/` | The **Translator service**: rules engine (Render) | separate, not published |
 | `docs/` | Project documentation — start with [`HANDBOOK.md`](./docs/HANDBOOK.md) | — |
 | `.github/workflows/` | The GitHub Pages deploy pipeline | CI |
 
@@ -105,9 +100,9 @@ Everything runs on free tiers.
 |---|---|
 | **Frontend** | Vanilla HTML/CSS/JS — no framework |
 | **Static hosting** | GitHub Pages (custom domain, GitHub Actions deploy) |
-| **Translator service** | Python 3.12 · FastAPI · lxml · Google ADK + Gemini (fallback) |
+| **Translator service** | Python 3.12 · FastAPI · lxml |
 | **Service hosting** | Render (Docker, free plan) |
-| **Analytics** | Cloudflare Web Analytics (cookieless), read by `/insights/` through the service |
+| **Analytics** | Cloudflare Web Analytics beacon (view traffic in Cloudflare) |
 | **Email capture** | Formspree |
 | **Markdown / fonts** | `marked.js` (CDN) · Google Fonts |
 | **Domain** | `.in` via NIXI |
@@ -134,7 +129,7 @@ cd ai-api
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 pytest -q                                  # the engine runs with no key or network
-uvicorn app.main:app --reload --port 8000  # then set AI_API in assets/js/translator.js to http://localhost:8000
+uvicorn app.main:app --reload --port 8000  # then set TRANSLATOR_API in assets/js/translator.js to http://localhost:8000
 ```
 
 ---
@@ -147,8 +142,8 @@ Lessons are Markdown with a tiny frontmatter contract and a few custom tokens (`
 
 ## 📈 Status & monitoring
 
-- **Status page:** [iso20022academy.in/status](https://iso20022academy.in/status/) — the website, the Translator (rules engine) with its response time, and whether the AI fallback is available or paused at its usage limit.
-- **Traffic:** `/insights/` (owner only) shows visits, pages, referrers, countries and devices from Cloudflare Web Analytics.
+- **Status page:** [iso20022academy.in/status](https://iso20022academy.in/status/) — the website, and the Translator with its response time.
+- **Owner insights:** Unlock on `/status/` to view translation, validation and repair usage since the service started. The old `/insights/` address forwards here.
 
 ---
 

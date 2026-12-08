@@ -1,4 +1,4 @@
-# ISO 20022 Academy · AI API (Google ADK + Gemini)
+# ISO 20022 Academy · Translator API
 # Render: New Web Service → this repo → Root Directory "ai-api" → Docker.
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

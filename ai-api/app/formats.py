@@ -1,11 +1,9 @@
 """
-The message formats the Translator offers, with just enough of each format's
-shape for the agent to anchor on: which version to write, the root element,
-the fields that must be there, and the field each money-critical value lives in.
+The message formats the Translator offers, including versions, roots, required
+fields, and the fields holding key payment values.
 
 Versions follow the CBPR+ / HVPS+ usage in force for cross-border payments.
-This is guidance for the model, not a schema: real validation happens in
-checks.validate(), and against the official XSDs when they are in /schemas.
+Validation runs in checks.validate() and uses official XSDs when they are in /schemas.
 """
 
 FORMATS = {
