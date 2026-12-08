@@ -31,6 +31,6 @@ The bank still needs authorization and account-validation handling, suitable bat
 
 A return can travel back through ACH while the utility receives customer reporting in another format. Nacha publishes examples for mapping ACH reject and return data into **pain.002** and **camt.053**. Check the chosen bank profile before assuming which fields will appear in a particular report.
 
-{{check:Does a pain.008 directly select the ACH Network format for every bank?|The agreed bank profile determines how to map the instruction|Yes, every pain.008 is automatically a WEB entry|Yes, all ACH operators receive pain.008 XML as the ACH file}}
+{{check:The bank maps an amount and account from pain.008 into an ACH debit. What evidence is still needed before treating the debit as authorized?|The applicable authorization record and bank-profile checks, separate from the mapped fields.|A trace number, which replaces the authorization record.|A NOC from the receiving bank as proof of the customer’s consent.}}
 
 [Source and further reading](https://www.nacha.org/content/iso-20022-ach-mapping-guide-tools)

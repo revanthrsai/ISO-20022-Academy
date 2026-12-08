@@ -25,10 +25,12 @@ The company sends instructions to its ODFI. In this scenario, the ODFI creates o
 
 The suffixes are shown for readability. A real operations team looks up the full original trace and verifies the context of the entry.
 
+The file and batch controls describe the entries that were submitted. Jordan’s subsequent return is a separate entry with a link back to his original trace. When reconciling, keep the as-sent control total and record his return separately.
+
 ## Follow the return to source
 
 The return identifies the original trace ending **0000002** and reports **R02**, account closed. Jordan is the affected employee. Match that return to the original entry and payroll record, verify the correct account information, and follow the employer’s and bank’s process for correcting the payment. The original batch total remains a valid description of the instructions sent.
 
-{{check:Which evidence identifies the individual returned instruction?|The return’s original trace reference matched to the payroll entry|The total credits in the file|The employer’s file acceptance message}}
+{{check:The file receipt covers all three payroll credits, and a return references the second trace. What should the employer communicate?|Investigate the second credit and confirm the other employees’ outcomes separately.|All three credits were returned because they shared one file.|No credits returned because the file receipt was accepted.}}
 
 [Source and further reading](https://achdevguide.nacha.org/index.php/how-ach-works)

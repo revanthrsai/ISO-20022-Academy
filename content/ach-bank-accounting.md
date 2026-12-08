@@ -24,10 +24,17 @@ The terms **inbound** and **outbound** in the table describe the forward ACH ent
 | Bill collection debit | Originating bank, debit OUT | Utility receives proceeds | Originating side receives |
 | Bill collection debit | Receiving bank, debit IN | Account holder is debited | Receiving side pays |
 
+| Example | Originating bank’s customer and settlement positions | Receiving bank’s customer and settlement positions |
+| --- | --- | --- |
+| Payroll credit of $120 | Employer’s account is debited. Settlement position falls by $120 for this entry. | Employee’s account is credited. Settlement position rises by $120 for this entry. |
+| Utility debit of $50 | Utility’s account is credited. Settlement position rises by $50 for this entry. | Consumer’s account is debited. Settlement position falls by $50 for this entry. |
+
+The table isolates one entry in each example. The actual interbank settlement can combine many obligations, and the bank may post customer and control accounts at different times.
+
 ## Keep processing separate from accounting
 
 A bank might use a customer account, a temporary internal clearing or suspense account, and a settlement account to track transitions. This is an illustrative bookkeeping model. Ledgers, netting arrangements, accounting event names, and posting order depend on the institution and its settlement arrangements. The interbank arrows describe the economic direction after settlement and do not imply a separate settlement transfer for every retail entry.
 
-{{check:The bill collection entry travels outward from the utility’s bank. In which direction does the money move?|Toward the utility’s side|Away from the utility’s side|In the same direction as the original entry in every ACH transaction}}
+{{check:The utility’s bank sends an ACH debit entry to Maya’s bank. When the debit settles, what happens to the funds?|They move from Maya’s bank’s side toward the utility’s bank’s side, opposite the entry direction.|They move outward from the utility’s bank because it originated the entry.|There is no funds movement because a debit only transmits an instruction.}}
 
 [Source and further reading](https://achdevguide.nacha.org/index.php/how-ach-works)

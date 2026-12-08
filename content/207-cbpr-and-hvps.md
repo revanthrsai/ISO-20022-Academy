@@ -50,6 +50,8 @@ Because a clearing system settles on *its own books*. Every participant holds an
 
 That flow implies something worth saying out loud: a single end-to-end payment can legitimately pass through *both* rulebooks. The cross-border leg obeys CBPR+; the final domestic leg obeys the local HVPS+ flavour. The correspondent in the middle isn't translating between languages — it's translating between dialects of the same one.
 
+Consider a `pacs.008` carrying `GrpHdr/SttlmInf/SttlmMtd = CLRG`. The base schema can recognize the code. A clearing-system usage profile can permit it for the qualifying flow, while the CBPR+ profile’s supported values for its correspondent flow are different. Verify the permitted values in the actual service guideline, rather than assuming every implementation based on HVPS+ accepts the same payment.
+
 ## How a message declares its rulebook
 
 You've already met the mechanism. The Business Application Header carries a `BizSvc` (Business Service) element, and that's where a message says which service and rulebook it's travelling under. The receiver reads it off the envelope, before parsing anything, and knows which validation profile to apply. Same letter, different postal regulations, declared on the outside.
@@ -88,6 +90,6 @@ Rulebooks sit on top of the standard and the roads:
 {{embed:article:201-business-application-header|Where BizSvc lives: the envelope that names the rulebook}}
 {{embed:article:301-pacs-008|The message both rulebooks constrain: pacs.008 field by field}}
 
-{{check:What is CBPR+?|The usage guideline for ISO 20022 in correspondent banking over Swift|A replacement message format for pacs.008|The central bank settlement system for Europe}}
+{{check:A message passes the base XSD but a service rejects its settlement method. What do you check?|The addressed service’s usage guideline and the permitted code for that field.|Only whether the XML is well formed.|Only whether another domestic service accepted the same payload.}}
 {{check:Why do market infrastructures use the CLRG settlement method while CBPR+ does not?|A clearing system settles on its own books, an option that doesn't exist bank-to-bank|CLRG is newer and CBPR+ hasn't caught up|CLRG is only valid for direct debits}}
 {{check:A pacs.008 passes ISO schema validation but is rejected by the receiving network. What most likely happened?|It violated the network's usage guideline, which is stricter than the base standard|The XML was malformed|Schema validation and network validation are the same, so this can't happen}}

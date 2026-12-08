@@ -106,6 +106,6 @@ The receiver's after-settlement fix:
 
 You can explain why a return only exists after settlement, name the message that performs it (`pacs.004`) and the field that proves money is moving (the returned settlement amount), read a return reason code, describe the U-turn the funds make back to the debtor, and tell a return from a reject (no money) and a recall (the sender asks, the receiver decides).
 
-{{check:What is a return?|Settled funds sent back because the payment could not be applied|A payment refused before settlement|A duplicate of the original instruction}}
+{{check:The same closed account is caught before settlement in case A and after settlement in case B. What is the difference in this profile?|A can be rejected; B can require a new return entry referencing the settled payment.|Both need a duplicate original payment.|Both can be handled with only a change to the original status.}}
 
 {{check:The destination account is closed. What typically comes back?|A return carrying a reason code such as "account closed"|Nothing — the funds are kept by the bank|A brand-new payment with no reference to the original}}

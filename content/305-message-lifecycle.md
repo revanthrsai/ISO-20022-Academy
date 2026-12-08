@@ -19,7 +19,7 @@ Start with three roles: **pain** carries customer instructions and their status;
 ## Put the families in order
 
 {{think}}
-You've got four families: **pain** (a customer instructs their bank), **pacs** (banks move money between themselves), **camt** (reports what happened), and **head** (the envelope around every message). Bob taps send once.
+You've got four families: **pain** (a customer instructs their bank), **pacs** (banks move money between themselves), **camt** (reports what happened), and **head** (the business header used by some services). Bob taps send once.
 
 Lay out the messages in the order they'd fire, and say who's talking to whom at each step.
 {{reveal}}
@@ -30,7 +30,7 @@ Lay out the messages in the order they'd fire, and say who's talking to whom at 
 5. **camt.054** — her bank fires "₹33,000 just arrived," which her ERP matches to Invoice 0042 on the spot. *(camt)*
 6. **camt.053** — at day's end, the statement closes the books and reconciliation is done. *(camt)*
 
-And wrapping *every one* of those on the wire: a **head.001** envelope, over rails that **admi** messages keep open.
+On a leg that requires a Business Application Header, the business `Document` is accompanied by `AppHdr` (`head.001`). The corporate channel and reporting service may package their messages differently.
 {{/think}}
 
 {{embed:explorer:PACS.008|Inspect the pacs.008 that carries the money}}
@@ -53,12 +53,12 @@ Lose the thread and you have six unrelated messages. Keep it and you have one pa
 - **pain** — the customer's side of the glass: instruct (pain.001), get a receipt (pain.002).
 - **pacs** — the interbank engine room: move the money (pacs.008), confirm or return (pacs.002 / pacs.004).
 - **camt** — closing the loop: notify (camt.054), then state and reconcile (camt.053).
-- **head & admi** — the envelope around every message, and the housekeeping that keeps the network alive.
+- **head & admi** — the business header and separate administrative messages, where the service uses them.
 
 Read those four lines top to bottom and you've read the life of a payment.
 
 {{aside:model|The mental model}}
-**A customer instructs (pain), banks settle (pacs), everyone is told (camt), and every message travels inside an envelope (head).** Four families, one relay, each owning one leg — stitched into a single payment by a reference that survives every hop.
+**One configured flow.** A customer instructs using `pain`, banks exchange payment and status information using `pacs`, and account reporting uses `camt`. Which reports arrive, which identifiers they expose, and how they are packaged depend on the service.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
@@ -83,7 +83,7 @@ Each leg's own deep dive:
 - **Order:** pain.001 → pain.002 → pacs.008 → pacs.002 (or pacs.004) → camt.054 → camt.053.
 - **Who talks:** pain = customer↔bank; pacs = bank↔bank; camt = bank→customer; head wraps all.
 - **The handoff:** pain → pacs when the bank builds the pacs.008.
-- **The thread:** `EndToEndId` (customer) + `UETR` (global) survive every hop — that's what makes it one payment.
+- **The thread:** `EndToEndId` links the customer instruction and `UETR` identifies the tracked interbank transaction where the service uses it. Check which references each report provides.
 - **admi** keeps the rails open underneath.
 {{/aside}}
 
@@ -91,8 +91,8 @@ Each leg's own deep dive:
 
 ## So what can you do now?
 
-You can trace one payment end-to-end through pain, pacs, and camt, name which family owns each step and where one hands off to the next, explain that every message rides inside a head.001 envelope over admi-maintained rails, and point to `EndToEndId` and `UETR` as the threads that let a payment crossing many banks still read as a single journey. That completes Level 300.
+You can trace one payment end-to-end through pain, pacs, and camt, name which family owns each step and where one hands off to the next, identify the legs where the service uses a Business Application Header, and point to `EndToEndId` and `UETR` as the threads that let a payment crossing many banks still read as a single journey. Use this map as the starting point for the rest of Level 300.
 
-{{check:Across one payment's life, the families appear in which order?|Initiation (customer to bank), settlement (bank to bank), then reporting (bank to customer)|Reporting first, then initiation, then settlement|All three fire at the same moment}}
+{{check:Bob sends pain.001 and later sees a camt.053 entry. Where would you look for the interbank instruction in this worked flow?|The pacs.008 leg between financial institutions.|The customer’s pain.002 receipt, which itself executes the interbank transfer.|The statement, which sends a new interbank payment every time it reports a debit.}}
 
 {{check:Why does one payment produce several different messages?|Each leg has a different speaker, listener, and job — no single message fits them all|Networks charge less for many small messages|Legacy rules require everything in triplicate}}

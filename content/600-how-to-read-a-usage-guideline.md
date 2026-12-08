@@ -36,6 +36,8 @@ Bob’s address arrives as a single line. The XML below shows only the address b
 
 ## Repair the field
 
+Before revealing the repair, write the full field path and name the rule layer that rejects the free-text-only example. Reuse that checklist on another field or service.
+
 {{think}}
 The customer record confirms the town is Nairobi, the country is Kenya, and the street address is 24 Karen Road. How would you preserve the street text in a hybrid address?
 {{reveal}}

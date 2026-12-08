@@ -32,6 +32,6 @@ The customer’s bank is the RDFI, because the ACH entry is directed there and a
 
 In a general credit transfer, the payer typically starts the payment. An ACH direct debit reverses who requests it: the party collecting the funds originates the debit based on authorization. Keep the ACH role names anchored to the entry before translating them into generic payer and payee language.
 
-{{check:In an ACH debit, what does receiver describe?|The party whose account the entry is directed to|The party collecting money in every case|The bank that sends the ACH file}}
+{{check:The utility initiates an ACH debit on Maya’s account. Who is the Receiver and which direction do funds move?|Maya is the Receiver; funds move from her account toward the utility.|The utility is the Receiver because it receives the money.|Maya is the Originator because the debit draws on her account.}}
 
 [Source: Nacha’s ACH Developer Guide](https://achdevguide.nacha.org/index.php/how-ach-works)

@@ -26,11 +26,19 @@ What are the five layers you'd walk through, in order?
 {{reveal}}
 - **Level 100 — Fundamentals:** *why it's possible at all.* Money is a promise in a ledger; the payment is an agreed edit to two of them; it splits into clearing and settlement.
 - **Level 200 — Architecture:** *where it travels.* Gateway → hub → rail, inside and between banks.
-- **Level 300 — Messages:** *what it becomes.* pain.001 → pain.002 → pacs.008 → pacs.002 → camt.054 → camt.053, each in a head.001 envelope.
+- **Level 300 — Messages:** *what it becomes.* pain.001 → pain.002 → pacs.008 → pacs.002 → camt.054 → camt.053 in the example service flow.
 - **Level 400 — Exceptions:** *the branch it avoids.* The five exits, all turning on one question — has it settled?
 - **Level 500 — Case Studies:** *what it scales into.* Add volume (payroll), a border (cross-border), or remove the customer (treasury).
 
 If you can walk those five and stop anywhere to say *what* and *why*, you're done. The rest of this page is that walk.
+{{/think}}
+
+## Investigate before reading the walkthrough
+
+{{think}}
+You have Bob’s original payment instruction and accepted status, an interbank settlement record, and Sweety’s booked credit. The accounts-receivable system still shows Invoice 0042 as open because the booked credit lacks a readable invoice reference. What can you establish, what is still missing, and which team should look next?
+{{reveal}}
+The records support acceptance, interbank settlement, and creditor posting in this example. They still do not establish the invoice match. Reconciliation should compare the amount, account, and available original references and request the missing remittance evidence if necessary. A new payment would risk duplication.
 {{/think}}
 
 ## Level 100 — what makes it possible
@@ -52,7 +60,7 @@ Bob's instruction doesn't teleport. Inside each bank it runs an assembly line: i
 | 5 | **camt.054** | camt | Sweety is notified; her system matches `BOB-INV0042` to the invoice. |
 | 6 | **camt.053** | camt | End of day, the statement records it. Reconciliation complete. |
 
-Wrapping every one on the wire: a **head.001** envelope, saying who sent each message, to whom, and what's inside. The bodies change family to family; the envelope is constant. And two references hold the chain together — the **`EndToEndId`** (Bob's own, untouched from first tap to closing statement) and the **`UETR`** (the globally-unique tag on the interbank leg that answers "where is my payment right now?").
+Where a service requires a Business Application Header, `AppHdr` identifies the business message alongside its `Document`. Bob’s end-to-end reference links the customer instruction to later evidence when the reporting service carries it. The UETR identifies the interbank transaction on the tracked leg.
 
 {{embed:explorer:PACS.008|Open the pacs.008 at the centre of the chain}}
 
@@ -94,7 +102,7 @@ The capstone points back at everything:
 
 {{aside:ref|Reference card}}
 - **Five levels, one payment:** why (100) · where (200) · what (300) · the branch avoided (400) · the scale (500).
-- **Message chain:** pain.001 → pain.002 → pacs.008 → pacs.002 → camt.054 → camt.053, each in a head.001.
+- **Message chain:** pain.001 → pain.002 → pacs.008 → pacs.002 → camt.054 → camt.053 in this example.
 - **Architecture spine:** gateway → hub → rail.
 - **The line:** settlement — cheap failures before, funds-moving fixes after.
 - **The thread:** `EndToEndId` (customer) + `UETR` (tracking) — what makes it *one* payment.
@@ -105,8 +113,8 @@ The capstone points back at everything:
 
 ## So what can you do now?
 
-You can take one ordinary payment and narrate it through the entire Library in a single breath: the **fundamentals** that make money movable (a promise in a ledger, clearing vs. settlement), the **architecture** it rides (gateway → hub → rail), the **message chain** it becomes (pain.001 → … → camt.053, each in a head.001, held by `EndToEndId` and `UETR`), and the **exception branch** it avoided — pinning the exact instant, settlement, where cheap failures become expensive ones. You can stop the story anywhere and say both *what* is happening and *why*, using the right name for each. That — not memorising acronyms — is what it means to understand ISO 20022.
+You can take one ordinary payment and narrate it through the entire Library in a single breath: the **fundamentals** that make money movable (a promise in a ledger, clearing vs. settlement), the **architecture** it rides (gateway → hub → rail), the **message chain** it becomes (pain.001 → … → camt.053 with evidence correlated using `EndToEndId` and `UETR`), and the **exception branch** it avoided — pinning the exact instant, settlement, where cheap failures become expensive ones. You can stop the story anywhere and say both *what* is happening and *why*, using the right name for each. That — not memorising acronyms — is what it means to understand ISO 20022.
 
-{{check:Which sequence completes Bob's payment to Sweety end to end?|Instruction to his bank, interbank transfer, credit at her bank, then notification and statement|Statement first, then instruction, then settlement|One single message travels the whole way unchanged}}
+{{check:You have an accepted customer instruction, an interbank settlement record, and a credit on Sweety’s account with an unclear invoice reference. Where would you investigate?|Start with reconciliation of the booked credit against Invoice 0042. The evidence already establishes acceptance, settlement, and posting.|Resend the instruction because the credit description is unclear.|Open a missing settlement case because the invoice is still open.}}
 
-{{check:What ties every step of that journey together?|References preserved at every hop, so all parties recognise the same payment|Each bank re-keys the details by hand|Timing alone — steps within a minute match automatically}}
+{{check:What ties every step of that journey together?|The matching references available on each message or report, plus evidence from the service handling that leg|Each bank re-keys the details by hand|Timing alone — steps within a minute match automatically}}

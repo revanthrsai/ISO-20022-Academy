@@ -46,28 +46,28 @@ The closed account is the same in both cases. Settlement is the fact that change
 - **Refusal — before settlement, the debtor's side declines a pull.** The niche cousin of the reject, in the direct-debit world: the debtor (or their bank) declines a collection before it settles. Same "no money moved," different initiator.
 - **Return — after settlement, receiver sends it back.** Funds arrived but can't be applied. The receiving bank acts on its own with a `pacs.004`. Nobody asked.
 - **Recall — after settlement, sender asks.** The sender erred and the money landed correctly. It can only *request*: `camt.056` asks, `camt.029` answers, and only a yes produces the `pacs.004`.
-- **Reversal — after settlement, originator undoes by right.** The direct-debit mirror-image: the collector reverses its own pull with a `pacs.007`. No permission needed.
+- **Reversal:** the originating side sends a correcting entry when the rail permits it. Some ISO services use `pacs.007`. Nacha permits eligible reversals of ACH credits and debits, using ACH records.
 
-{{flow:Two questions sort everything|A payment fails ~ something is wrong|-> settled yet?|No ~ reject or refusal: information only, no money to move|-> yes, settled|Who acts? ~ receiver returns · sender asks (recall) · originator reverses|-> resolution|pacs.004 or pacs.007 ~ money physically travels back}}
+{{flow:Choose the next action|Identify the payment and rail ~ find the original entry and applicable rules|-> status evidence|Confirm the event ~ accepted, settled, posted, or unknown|-> who acts?|Identify the actor ~ sender, receiver, or originating side|-> check eligibility|Choose an action ~ request, return, reversal, or investigation as the service allows}}
 
 ## The line that splits the map
 
-Question one does most of the work. Settlement is the moment a payment stops being a promise and becomes a fact, and the map splits exactly there. Left of the line, exceptions are cheap: a status message, a resubmission, done. Right of the line, every fix is itself a payment — its own settlement, its own references back to the original (`OrgnlTxId`, `OrgnlUETR`), its own chance to fail. The cost of fixing a payment is decided by which side of settlement you're standing on.
+Settlement matters because a return or reversal can be a new settlement event linked to the original. An in-flight cancellation or investigation can occur without moving any funds. First check the original status and then the action permitted by the rail.
 
 ## Why can a recall be refused but a return can't?
 
 {{think}}
 Return and recall both happen after settlement, and both can put money back. Yet a return just happens, while a recall is a request the other side can refuse. What deeper thing does question two ("who acts?") actually encode, that explains the difference?
 {{reveal}}
-**Entitlement.** The *receiver* returns funds it can't apply — that money was never going to stay with it, so it needs no one's permission. The *sender* recalls money that's now sitting *legitimately* in someone else's account — so it must ask. And the *originator* reverses by right because a pull was theirs to make and theirs to unmake.
+**Authority comes from the applicable rules.** A receiving institution can initiate an eligible return. A sending institution can request cancellation or recovery. A reversal is an originating-side correction whose eligibility, timing, and handling depend on the rail.
 
 "Who acts" is never arbitrary; it tracks *who is entitled to move the money without permission.* That's why recall is the only one where the answer can be "no."
 {{/think}}
 
-On a live call, the map answers in ten seconds: *"beneficiary bank says the account is closed"* → settled, receiver acts → expect a `pacs.004`, no request. *"We paid the same invoice twice"* → settled, sender erred → send a `camt.056` recall, prepare for a no. *"The debit run charged wrong amounts"* → settled, originator's own pull → `pacs.007` reversal, no permission. *"It bounced before value date"* → not settled → read the reason on the `pacs.002` and resubmit.
+In the ISO service used here, a closed account discovered after settlement may lead to a `pacs.004` return. The same error discovered before settlement may lead to a reject. If the originating side made a duplicate, look up the permitted recovery or reversal mechanism before choosing a message.
 
 {{aside:model|The mental model}}
-**Settled or not; asking or acting.** Two questions, five R-words, one map. Before settlement → reject/refusal (information only). After settlement → return (receiver acts), recall (sender asks), reversal (originator undoes by right). Who acts tracks who's entitled to move money without permission.
+**Ask what happened, who is acting, and which rail applies.** Settlement helps distinguish a reject from a funds-moving return in this example. A cancellation request can be made while a payment is in flight. A reversal needs a rule allowing the correcting entry.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
@@ -92,14 +92,14 @@ The whole shelf, on two axes:
 {{aside:ref|Reference card}}
 - **Two questions:** settled yet? · who acts (receiver / sender / originator)?
 - **Before settlement:** reject (receiver refuses) · refusal (debtor declines a pull). Information only.
-- **After settlement:** return (`pacs.004`, receiver) · recall (`camt.056`→`camt.029`, sender asks) · reversal (`pacs.007`, originator by right).
+- **After settlement in these examples:** a receiver may return funds, a sender may request recovery, or the originating side may send an eligible reversal.
 - **The split is settlement;** the "who" is entitlement to move money without permission.
-- **Only reject/refusal move no money;** returns and reversals settle.
+- **Funds movement:** a recall request or its response does not itself move funds. A return or reversal entry can settle separately.
 {{/aside}}
 
 {{embed:article:401-reject|Region one, in full: the reject}}
 {{embed:article:403-recall|The one that can be refused: the recall}}
 
-{{check:What two questions locate any R-transaction on the map?|Has it settled yet, and who acts: receiver, sender, or originator|What currency and which country|Which network carried it and how large it was}}
-{{check:Why is a recall only a request while a return is not?|The recalled money sits legitimately in an account, so the sender must ask; a return moves funds the receiver cannot apply anyway|Recalls are newer than returns|Because camt messages are always optional}}
+{{check:A sender requests recovery of a settled credit. A receiving institution separately has an unpostable entry. How do you distinguish the cases?|Use the actor, original status, and applicable rail rules. The first starts with a request; the second may qualify for a return.|Both are reversals because settlement has happened.|Both are rejects because neither customer can use the funds.}}
+{{check:What does a successfully delivered cancellation request prove?|That the request reached the recipient. Check the decision and any separate funds movement.|That the original payment has already been reversed.|That the recipient’s bank has returned the money even if it has not decided the case.}}
 {{check:Which R-transactions physically move money?|Return (pacs.004) and reversal (pacs.007), because they happen after settlement|Reject and refusal|All five of them}}

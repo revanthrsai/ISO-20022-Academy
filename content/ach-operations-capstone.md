@@ -21,10 +21,18 @@ status: published
 | Jordan | Return with a closed-account reason, matched to the original trace | Resolve the return and obtain verified details before arranging a permitted replacement. |
 | Sam | Matching posting confirmation and a NOC | Handle the corrected detail for future instructions. |
 
+{{think}}
+Write a two-sentence update to payroll. Say what happened to each employee and which action is pending. Avoid promising Jordan a second payment until the team verifies the account correction and follows its reissue process.
+{{reveal}}
+Maya and Sam posted, and the receiving bank’s correction for Sam will be handled for future runs. Jordan’s account-closed return is linked to his original entry, and payroll will verify corrected details before deciding how to reissue it.
+{{/think}}
+
 ## Explain the outcome to payroll
 
 The file receipt is evidence about the submission. These three reports describe distinct outcomes. Use the original instructions, individual references, and subsequent events to explain which salary was received, which came back, and which requires a data correction. If the journal and statement totals disagree, reconcile the events by date and source before issuing another file.
 
-{{check:Which employee’s case calls for correcting data for future runs while the original credit stays recorded?|Sam’s NOC case|Maya’s confirmed credit|Jordan’s returned entry}}
+{{check:Maya posted, Jordan returned, and Sam posted with a NOC. Which payroll records should change right now?|Link Jordan’s return to his original, queue Sam’s approved data correction for future use, and leave Maya’s payment alone.|Resend the full batch with new trace numbers.|Mark all three payments returned because one exception occurred.}}
 
 [Source and further reading](https://achdevguide.nacha.org/index.php/how-ach-works)
+
+{{embed:workshop:ach-return-reversal-noc|Practice three exception decisions}}

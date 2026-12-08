@@ -395,7 +395,7 @@ const Translator = (function () {
         let html = '<div class="tr-checks">'
             + (wrongType ? chip('is-bad', 'Type', 'not ' + esc(r.targetType)) : '')
             + (errs.length ? chip('is-bad', 'Rules', plural(errs.length, 'broken')) : chip('is-good', 'Rules', warns.length ? 'all met, ' + plural(warns.length, 'warning') : 'all met'))
-            + (inv.length ? chip('is-bad', 'Values', inv.length + ' not in your message') : chip('is-good', 'Values', 'all match your message'))
+            + (inv.length ? chip('is-bad', 'Fidelity checks', plural(inv.length, 'unexpected value')) : chip('is-good', 'Fidelity checks', 'no unexpected values flagged'))
             + (drop.length ? chip('is-warn', 'Left out', plural(drop.length, 'value')) : '')
             + '</div>';
         if (inv.length || errs.length || wrongType) {

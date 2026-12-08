@@ -3,7 +3,7 @@ title: "Anatomy of a Payment Message: The Three-Block Skeleton"
 level: 300
 category: Message Deep Dives
 num: 302
-summary: "Open any payment message and the same skeleton looks back: one header, a grouping layer, and the transactions themselves. Learn it once and every message becomes a variation you can already read."
+summary: "Find the message, batch, and transaction levels in a pain.001, then compare that shape with a pacs.008."
 minutes: 6
 updated: 2026-12-06
 tags: [grphdr, pmtinf, txinf, message structure, skeleton]
@@ -12,7 +12,7 @@ earnedSkill: "Sketch the three-block skeleton from memory, say what belongs at e
 status: published
 ---
 
-> **One skeleton, many bodies.** A payroll file with 400 salaries. A single rupee transfer between two friends. A bank moving a billion of its own money. Three payments that couldn't be more different — yet open all three messages side by side and the same three shapes appear, in the same order, every time.
+> **Design the file.** A payroll instruction has hundreds of credits. Each has a different recipient and amount, but they share the employer’s debit account and requested execution date. Where should each fact go?
 
 Every other article in this shelf walks you through *a* message. This one hands you the master key to *all* of them. And the key isn't a fact to memorise — it's a design decision you can rederive yourself in about a minute.
 
@@ -57,7 +57,7 @@ Reject the whole thing. A payment message is a *self-describing parcel* — it s
 {{/think}}
 
 {{aside:model|The mental model}}
-**Information lives at the level where it is true.** Ask one question of any field — *how many things is this fact true of?* — and you know exactly where it belongs: whole message → header; a batch → grouping block; one payment → transaction. In every message, forever.
+**The `pain.001` example has three useful levels.** Whole-message facts belong in `GrpHdr`, shared instruction facts in `PmtInf`, and individual credit details in `CdtTrfTxInf`. The message definition determines the actual structure.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
@@ -71,7 +71,7 @@ You'll see this exact skeleton wearing different clothes: `GrpHdr` → `PmtInf` 
 {{/aside}}
 
 {{aside:map|The map}}
-The skeleton underneath every message in the shelf:
+The structure in this payroll example:
 
 - Dressed as a customer instruction → {{link:article:302-pain-001|pain.001, field by field}}.
 - Dressed for interbank travel → {{link:article:301-pacs-008|pacs.008}}.
@@ -89,6 +89,6 @@ The skeleton underneath every message in the shelf:
 {{embed:article:302-pain-001|The skeleton dressed as a customer instruction: pain.001 field by field}}
 {{embed:article:301-pacs-008|The skeleton dressed for interbank travel: pacs.008}}
 
-{{check:What belongs in the Group Header?|Facts true of the whole message, like ids, timestamp, and transaction counts|The creditor of each payment|The remittance information}}
+{{check:A pain.001 has two employee credits for 120 and 80 with the same payroll date. Where do you read the date and the credit amounts?|Read the shared date in PmtInf and the individual amounts in the transaction details.|Read both amounts from the group header and ignore the transaction details.|Put the effective date in the amount element of each transaction.}}
 {{check:Why does the nesting structure prevent inconsistency?|A shared fact is written exactly once, so contradictory copies can't exist|Because validation software is very fast|It doesn't; it's purely cosmetic}}
 {{check:NbOfTxs says 400 but the message holds 399 transactions. What happens and why?|The message is rejected, because a parcel that misdescribes itself can't be trusted|The receiver processes 399 and ignores the count|The missing transaction is invented from the control sum}}

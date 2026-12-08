@@ -1,10 +1,10 @@
 ---
-title: "pacs.009: How Banks Move Their Own Money — and Cover Someone Else's"
+title: "pacs.009: Bank Transfers and the Cover Method"
 level: 300
 category: Message Deep Dives
 num: 312
 track: deep-dive
-summary: "pacs.008 moves a customer's money. pacs.009 moves a bank's own — and in its COV form, it's the funds leg that quietly settles behind every serial cross-border payment. Field by field, including the block that once let dirty money hide, and the reform that closed the gap."
+summary: "Compare pacs.009 CORE and COV, then follow the two linked legs of a customer payment sent using the cover method."
 minutes: 9
 updated: 2026-07-13
 tags: [pacs.009, cover payment, COV, FI credit transfer, MT202COV, serial vs cover, correspondent]
@@ -38,7 +38,12 @@ The same pacs.009 does two different things depending on whether it carries an *
 
 ## Serial vs cover: two ways to cross a border
 
-Why does a cover message exist at all? Because there are two ways to route a cross-border payment through correspondents. **Serial:** the pacs.008 is passed hand to hand — each bank relays the information *and* settles with the next. Simple, but every intermediary sits in the path and the beneficiary bank only learns of the payment when the chain reaches it. **Cover:** the debtor agent sends the pacs.008 *straight to the creditor agent* (information arrives fast, directly) and *separately* instructs its correspondent to **cover** — reimburse the creditor agent — through a chain of **pacs.009 COV** messages (funds settle behind). Two parallel flows, reconciled by a shared **`UETR`** — the same one on both messages. Lose it and the creditor agent has a customer payment it's been told about and a pile of cover funds, with no way to prove they're the same payment.
+| Route | Customer instruction | Separate funding instruction |
+| --- | --- | --- |
+| Serial | Forwarded along the chain with settlement arrangements for each leg | No dedicated COV leg for the customer transfer |
+| Cover | Sent on the customer-payment path | A separate linked pacs.009 COV follows the funding path |
+
+Why does a cover message exist at all? Because there are two ways to route a cross-border payment through correspondents. **Serial:** the pacs.008 is passed hand to hand — each bank relays the information *and* settles with the next. Simple, but every intermediary sits in the path and the beneficiary bank only learns of the payment when the chain reaches it. **Cover:** the debtor agent sends the pacs.008 *straight to the creditor agent* (information arrives fast, directly) and *separately* instructs its correspondent to **cover** — reimburse the creditor agent — through a chain of **pacs.009 COV** messages (funds settle behind). Two parallel flows, correlated in this profile by the original customer-payment references, including the shared **`UETR`**. Lose it and the creditor agent has a customer payment it's been told about and a pile of cover funds, with no way to prove they're the same payment.
 
 ```xml
 <FICdtTrf>
@@ -117,6 +122,8 @@ The sibling of the workhorse:
 {{embed:explorer:PACS.009|Open pacs.009, the FI credit transfer, in the Message Explorer}}
 {{embed:article:503-cross-border-payment|See both legs in motion: the cross-border case study}}
 
-{{check:What is the core difference between pacs.008 and pacs.009?|pacs.008 moves a customer's money (debtor is a person/company); pacs.009 moves a financial institution's own money (debtor is a bank)|pacs.009 is only for amounts over a threshold|They are the same message with different names}}
+{{check:The creditor agent receives the customer instruction directly. Correspondents fund that same payment on a separate route. Which pattern is this?|Cover, with a pacs.008 customer leg and pacs.009 COV funding leg in the example.|Serial, because any involvement of correspondents makes the route serial.|An unrelated CORE treasury transfer with no underlying customer payment.}}
 {{check:In the cover method, what carries the funds while the pacs.008 carries the information?|A pacs.009 COV, settling between correspondents and reconciled by the shared UETR|A second pacs.008|A camt.053 statement}}
 {{check:Why must a pacs.009 COV carry the UndrlyingCustomerCreditTransfer block?|So every correspondent in the funds chain can screen the real originator and beneficiary — the transparency fix behind MT202COV|To make the message longer|Because banks have no BICs}}
+
+[PMPG cover-payment market practice](https://www.swift.com/sites/default/files/files/pmpg-cover-payments-market-practice-guidance-v4.1.1.pdf)

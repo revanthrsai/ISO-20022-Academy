@@ -29,6 +29,8 @@ The batch control, record **8**, records **3** in the entry/addenda count, **000
 
 Record **9** rolls up batch counts, entry/addenda counts, hash, and debit and credit totals. It also reports the block count. For a file with seven records through the file control, three all-9 padding records would complete one block of ten. The padding counts for blocks and does not inflate the entry/addenda count.
 
-{{check:The count includes two details and one addenda. What must the batch control report?|Three entry/addenda records|Two, because there are two payments|Four, including the control record itself}}
+{{check:A batch has two entries, one addenda, and four padding records elsewhere in the file. What entry/addenda count belongs in the batch control?|3, because the two entries and one addenda count.|2, because the addenda carries no amount.|7, because the padding belongs to the same file.}}
 
 [Source and further reading](https://achdevguide.nacha.org/ach-file-details)
+
+{{embed:workshop:ach-fix-payroll|Recalculate the totals in Fix the Payroll File}}

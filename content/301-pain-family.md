@@ -138,6 +138,6 @@ The pain family is the edge of the payment, customer-side:
 
 You can explain what the pain family is for, name pain.001 and pain.002 and what each does, walk the three nested levels of a pain.001 from Group Header down to the transaction, say why payroll fits so neatly into that nesting, and pinpoint the exact moment your bank stops speaking "pain" and starts speaking "pacs."
 
-{{check:Who talks to whom in the pain family?|A customer and their own bank|Two banks settling with each other|A central bank and a clearing house}}
+{{check:A corporate wants to request collection from an authorized customer and later read processing feedback. Which definitions fit where supported?|pain.008 initiates the direct debit and pain.002 can report status.|pain.001 collects the debit and camt.053 authorizes it.|pacs.008 is the corporate instruction and pain.008 reports acceptance.}}
 
 {{check:Bob instructs his bank to pay Sweety. Which message carries that instruction?|pain.001 — the credit transfer initiation|pacs.008 — the interbank credit transfer|camt.053 — the end-of-day statement}}

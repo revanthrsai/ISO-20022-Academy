@@ -111,13 +111,13 @@ The interbank engine room and its neighbours:
 - **pacs.008** = customer's money (MT103 successor). **pacs.009** = bank's own money (incl. cover).
 - **pacs.002** = status (accepted/rejected). **pacs.004** = return. **pacs.003** = direct debit (pull).
 - **Round trip:** instruct → forward through agents → confirm (pacs.002) or return (pacs.004).
-- **EndToEndId + UETR** ride every hop untouched — the thread from pain.001 to statement.
+- **EndToEndId and UETR** are useful where the relevant message and service carry them. Check the actual references on each report before correlating it.
 {{/aside}}
 
 ## So what can you do now?
 
 You can explain what the pacs family is for, tell pacs.008 (a customer's money) from pacs.009 (a bank's own money), describe the round trip from instruction to a pacs.002 confirmation or a pacs.004 return, name the debtor/intermediary/creditor agents at each hop, and point to the single reference that proves a pacs.008 came from a particular pain.001.
 
-{{check:The pacs family lives on which leg of the journey?|Bank to bank — clearing and settlement|Customer to bank|Bank to customer reporting}}
+{{check:The bank receives an interbank status report and later sends an eligible payment return. Which messages fit the two jobs in this flow?|pacs.002 reports status and pacs.004 carries the return.|pacs.004 reports status and pacs.002 sends funds back.|pacs.008 does both jobs because both messages are bank to bank.}}
 
 {{check:A settled payment cannot be applied and the money must go back. Which pacs member does that?|pacs.004 — the payment return|pacs.002 — the status report|pacs.009 — the financial-institution transfer}}

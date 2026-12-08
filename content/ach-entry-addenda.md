@@ -25,6 +25,6 @@ A supported payment addenda can carry payment-related information such as **INV-
 
 A return or correction addenda can have a different layout. Read the addenda type before interpreting field positions.
 
-{{check:In the standard PPD or CCD detail record, where is the ACH trace number?|Columns 80–94 of record 6|The first 15 characters of record 1|The payment-related text in record 7}}
+{{check:An ordinary CCD entry indicates attached addenda. Where should a learner read the invoice reference in the example?|In the linked type 05 addenda’s payment-related information, rather than in the trace field.|In columns 80–94 of the entry detail, where the invoice number always appears.|In the company ID in the file control.}}
 
 [Source and further reading](https://achdevguide.nacha.org/ach-file-details)

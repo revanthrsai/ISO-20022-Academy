@@ -3,7 +3,7 @@ title: "The Four Identifiers: MsgId, EndToEndId, TxId & UETR"
 level: 300
 category: Message Deep Dives
 num: 309
-summary: "Four references ride every payment, and mixing them up is the most common confusion in the field. Four IDs, four jobs, four lifespans. Sort them once and investigations get dramatically shorter."
+summary: "Read four identifiers by their jobs, and check which ones the message and service actually carry."
 minutes: 6
 updated: 2026-07-13
 tags: [msgid, endtoendid, txid, uetr, identifiers, tracing]
@@ -14,7 +14,7 @@ status: published
 
 > **Which reference do you want?** A treasurer calls her bank about a missing payment. "What's the reference?" She reads the one from her ERP — wrong one, it never left her building. The desk quotes theirs back — means nothing to her system. Eleven minutes of two professionals reading numbers at each other before someone asks for the one reference every bank in the chain can actually look up.
 
-Four identifiers ride every payment, and they look identical — strings of letters and digits sitting near each other in the same block. The cure isn't to memorise which is which. It's to stop reading them as strings and derive what *jobs* a payment actually needs done.
+Four identifiers appear together in some interbank payment messages, and they look identical — strings of letters and digits sitting near each other in the same block. The cure isn't to memorise which is which. It's to stop reading them as strings and derive what *jobs* a payment actually needs done.
 
 ## What jobs does a payment need its references to do?
 
@@ -33,13 +33,22 @@ Four jobs, and they're genuinely different:
 Four jobs, four identifiers. Read the job, not the string.
 {{/think}}
 
-{{flow:Four threads through one payment|Customer ~ sets EndToEndId in the pain.001|-> first bank|Debtor agent ~ stamps TxId and UETR, new MsgId|-> each hop|Intermediaries ~ new MsgId every hop, other three untouched|-> arrival|Creditor's statement ~ EndToEndId surfaces back to a human}}
+{{flow:Four threads through one payment|Customer ~ sets EndToEndId in the pain.001|-> first bank|Debtor agent ~ stamps TxId and UETR, new MsgId|-> each hop|Intermediaries ~ new message identifiers and transaction references retained as the profile specifies|-> arrival|Creditor's statement ~ EndToEndId surfaces back to a human}}
 
 ## A pilgrim and her papers
 
 A picture that makes them un-confusable: a pilgrim walks a long route carrying one **passport** (UETR — globally checkable, never reissued) and wearing one **name tag** written by her family (EndToEndId — how the people at home know her). The hostels log her in their own **guest registers** (TxId — the institutions' shared record), and every leg has its own **bus ticket** (MsgId — valid for that ride only, new one each time).
 
 Family asking about her? Name tag. Two hostels reconciling? Register. Anyone anywhere locating her right now? Passport. Proving she didn't board the same bus twice? Ticket.
+
+| Reference | First interbank message | Forwarded interbank message in this example |
+| --- | --- | --- |
+| `MsgId` | BANK-A-0042 | BANK-B-0921 |
+| `EndToEndId` | INV-0042 | INV-0042 |
+| `TxId` | TX-1120 | TX-1120 where the service carries it |
+| `UETR` | Same transaction UUID | Same transaction UUID on the tracked chain |
+
+`InstrId` identifies an instruction exchanged by a sender and its receiver. Check the full message definition and service guideline for which of these fields are present and which are forwarded.
 
 ## Which one wins the phone call?
 
@@ -87,6 +96,6 @@ Where the identifiers live and travel:
 {{embed:article:302-pain-001|Where three of the four are born: pain.001 field by field}}
 {{embed:explorer:PACS.008|See all four riding a live pacs.008}}
 
-{{check:Which identifier may never be altered by any agent in the chain?|EndToEndId, the customer's reference, plus the UETR stamped at entry|MsgId, which must stay constant across hops|Whichever one is longest}}
+{{check:A second interbank hop creates a new message. Which identifier should identify that message, and which reference can track the payment across the supported chain?|Use the new message’s MsgId and correlate the tracked payment with its UETR.|Reuse the first MsgId for the whole journey and generate a new UETR on every hop.|Use the amount as MsgId and the beneficiary name as UETR.}}
 {{check:Why does MsgId change at every hop?|Each hop creates a new message, and MsgId identifies the message, not the payment|Because banks like generating references|It doesn't; it's fixed end to end}}
 {{check:A bank three hops away is asked to locate a payment. Which reference actually helps?|The UETR, because it is globally unique across the whole chain|The sender's MsgId from the first hop|The creditor's account number}}

@@ -73,7 +73,7 @@ The camt.056 opens a two-message conversation. Sweety's bank investigates (is th
 - **Accepted** → it agrees, then performs an actual **pacs.004 Payment Return** to physically send ₹33,000 back. *Only now does money move.*
 - **Rejected** → a camt.029 declining, with a reason (funds withdrawn, no consent). Bob's bank gets **nothing** back and must escalate.
 
-So: the camt.056 *asks*, the camt.029 *answers*, and a pacs.004 does the actual returning — but only if the answer was yes.
+In this service example, camt.056 asks and camt.029 reports the decision. If the original had already settled, a separate pacs.004 may be used to return the funds after approval. If the original was stopped before settlement, there may be no funds to return.
 {{/think}}
 
 {{aside:model|The mental model}}
@@ -113,6 +113,6 @@ The request that starts a recall:
 
 You can read a camt.056 field by field; name its three parts (`Assgnmt`, `Case`, `Undrlyg`); choose the right cancellation reason code (`DUPL`, `FRAD`, `CUST`, `TECH`, `AGNT`, `UPAY`); trace how a camt.029 answer decides whether a `pacs.004` return follows; and state the one distinction that matters most — a **camt.056 requests, a pacs.004 returns**, and only a granted request ever moves money.
 
-{{check:What does camt.056 ask for?|Cancellation of a payment already in flight — please don't process it|The automatic return of settled funds|A copy of the account statement}}
+{{check:The case response accepts a recall but the returning funds have not posted. What can operations say?|The request was accepted. Confirm the funds return separately before claiming the balance was restored.|The account has already been credited because the cancellation was accepted.|The original payment never existed because a cancellation message was sent.}}
 
 {{check:Why is a cancellation request not a guarantee?|The payment may already have settled — then getting funds back needs the receiver's consent|The network deletes requests after an hour|Cancellations only work on weekends}}

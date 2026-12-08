@@ -14,7 +14,7 @@ status: published
 
 > **The problem first.** A payments engineer, a securities analyst, and a card architect walk into a standards meeting. The payments person says "beneficiary," the securities person says "receiving party," the cards person says "merchant." All three mean *someone money ends up with*. For decades every corner of finance encoded that same idea differently, and every integration became a translation project.
 
-You've read pacs.008s and camt.053s for a whole Library without ever asking what ISO 20022 actually *is*. Time to look straight at it — and, in keeping with everything else here, to work out the answer before it's handed to you.
+You already know that a payment has people, accounts, an amount, and a route. Here you’ll see how the standard gives those facts common names and how a service decides which ones it needs.
 
 ## Where the rules fit in Invoice 0042
 
@@ -65,7 +65,7 @@ The layering is also why identifiers are structured, not arbitrary. `pacs.008.00
 ## "We support pacs.008" — the incomplete sentence
 
 {{think}}
-A vendor tells you, confidently, "we support pacs.008." Look again at `pacs.008.001.08`. That final `08` is the version, and it advances every year through the maintenance cycle. Why is "we support pacs.008" not actually enough to integrate on?
+A vendor tells you, confidently, "we support pacs.008." Look again at `pacs.008.001.08`. That final `08` is the version. Maintenance can publish later versions, and each service decides when to adopt them. Why is "we support pacs.008" not actually enough to integrate on?
 {{reveal}}
 Because the *meaning* is stable but the *schema around it* isn't. Each annual cycle ships new versions — an element added, a cardinality tightened, a code list extended. `.08` becomes `.09` becomes `.10`. A message valid against one version can fail against another.
 
@@ -113,7 +113,7 @@ The standard underneath everything you've read:
 {{embed:article:302-pacs-family|The dictionary composed into sentences: the pacs family}}
 {{embed:article:208-the-end-of-mt|What replacing the phrasebook actually took: the end of MT}}
 
-{{check:What is ISO 20022, most precisely?|A shared data dictionary of financial concepts plus a method for building messages from it|A messaging network operated by Swift|A single XML file format for payments}}
+{{check:A vendor says it supports pacs.008. What do you need before choosing a live integration?|The full message version, service, usage guideline, and supported flow.|Only the business area prefix, because ISO publishes it centrally.|Only whether the vendor can parse XML.}}
 {{check:Why are the standard's three layers (business, logical, physical) separated?|So the meaning survives even if the wire syntax changes|To make messages longer|Because XML requires three layers}}
 {{check:Two systems both claim ISO 20022 compliance but can't interoperate. What's the most likely reason?|They implement different versions or usage guidelines; the standard alone doesn't guarantee interoperability|One of them is lying|ISO 20022 doesn't support interoperability}}
 {{check:In `pacs.008.001.08`, what does the final `08` tell you?|The message version, which advances through the annual maintenance cycle and can differ between rulebooks|How many transactions the message carries|The number of times the message has been forwarded}}

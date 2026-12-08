@@ -29,6 +29,6 @@ Record **5** opens a batch. It carries the service class, company information, S
 
 Field positions are one-based and inclusive. Detailed layouts vary for specialized entry classes. For an actual submission, also consult the receiving bank or operator’s file instructions.
 
-{{check:Which record contains the SEC code for ordinary PPD and CCD batches?|5, the batch header|1, the file header|9, the file control}}
+{{check:A file has one PPD payroll batch and one CCD supplier batch. Where do you check each one’s SEC code?|In that batch’s type 5 header.|In the shared type 1 header.|In the type 9 file control, once per payment.}}
 
 [Source and further reading](https://achdevguide.nacha.org/ach-file-details)

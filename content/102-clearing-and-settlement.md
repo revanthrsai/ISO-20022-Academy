@@ -34,7 +34,7 @@ Two friends who keep buying each other coffees do the same thing. They don't fis
 
 Now the two words have real edges:
 
-**Clearing** is everything between a payment being accepted and the money actually moving. The instructions get exchanged and checked, both sides confirm they see the same thing (same amount, same parties, same reference), and the obligations get tallied up. At the end of clearing everyone agrees on the number. But not a penny has moved. A cleared payment is a firm promise, not a finished one. That's why a payment can sit there marked "accepted" or "pending": it's cleared, not settled.
+**Clearing** is the exchange and processing of payment instructions before interbank settlement. It may include calculating what each institution owes. A customer-facing “accepted” label alone does not tell you whether clearing or settlement has occurred.
 
 **Settlement** is the moment the agreed value really changes hands. One account is debited, another credited, usually across accounts the banks hold at a central bank. This is the part you can't take back. Before it, you can often still stop a payment. After it, the money has genuinely left one side and arrived at the other, and undoing it means a whole separate, deliberate process, never a quiet "undo."
 
@@ -43,7 +43,7 @@ Two words, two jobs, and it's worth branding them into muscle memory:
 
 **Clearing agrees the obligation. Settlement discharges it, with finality.**
 
-Finality is the whole point of settlement. Once a payment settles with finality, it's done — legally and practically. Everything downstream is built on being able to trust that settled money is truly, actually there.
+The rules of the settlement system determine when the transfer discharges the obligation and becomes final. That moment is distinct from posting to the customer. An eligible return or correction can create a new entry after the original settlement.
 {{/aside}}
 
 ## The risk hiding in "settle up later"
@@ -55,13 +55,13 @@ What happens to you if Bank B goes bust at 4pm?
 {{reveal}}
 You're exposed. Value went to Bank B's customers all day, but the money to cover it never actually moved, and now the counterparty that owed you is gone. That in-between window, where obligations are agreed but not yet settled, is real risk sitting on your books.
 
-So for big, urgent payments, banks don't wait. They settle each one **individually, in full, the instant it's ready**, with no netting. That's what an **RTGS** system does — Real-Time Gross Settlement, the central-bank-run backbone for large and time-critical payments. Every payment is final on its own, so the in-between exposure basically vanishes. The cost is that it eats far more cash, because nothing gets offset.
+So for big, urgent payments, banks don't wait. An RTGS service settles each eligible obligation **individually and in full** when the processing and liquidity conditions are met. That's what an **RTGS** system does — Real-Time Gross Settlement, the central-bank-run backbone for large and time-critical payments. Every payment is final on its own, so the in-between exposure basically vanishes. The cost is that it eats far more cash, because nothing gets offset.
 {{/think}}
 
 So there are two rhythms, and it's a straight trade of cost against risk:
 
 - **Net settlement.** Add up what everyone owes over a period, move only the difference. Cheap and frugal with cash. But you carry exposure to each other until the net lands.
-- **Gross settlement.** Settle every payment on its own, in full, immediately, through RTGS. Almost no in-between risk. But it demands a lot more cash on hand.
+- **Gross settlement.** Settle each obligation for its full value. **Real-time gross settlement** combines that method with continuous processing during service hours, subject to the system’s liquidity and queue rules.
 
 Big, urgent payments go gross through RTGS, where finality matters most. High-volume, low-value payments get netted, where efficiency wins. Most countries run both, side by side, and don't think twice about it.
 
@@ -87,9 +87,9 @@ Clearing and settlement are the middle of a longer journey, moving across real a
 
 {{aside:ref|Reference card}}
 - **Clearing** = agree who owes what. No money has moved yet.
-- **Settlement** = actually move the value, finally and irreversibly.
-- **Final** means final: a payment is truly done at settlement, not when it's sent or cleared.
-- **Net** settlement moves only the difference (cheap, carries exposure). **Gross**/RTGS settles each payment in full, instantly (safe, cash-hungry).
+- **Settlement** discharges an obligation between participants. The system’s rules determine when it becomes final.
+- **Separate the evidence:** clearing records the obligation, settlement discharges it, and posting records the customer’s account entry.
+- **Gross and net describe how much is settled.** Real-time and scheduled describe when. Check both dimensions, along with liquidity and risk controls.
 - Value settles across real accounts: at a central bank domestically, in nostro/vostro across borders.
 {{/aside}}
 
@@ -97,6 +97,6 @@ Clearing and settlement are the middle of a longer journey, moving across real a
 
 You can stop treating "clearing" and "settlement" as the same word and say the difference cleanly: clearing *agrees* the obligation, settlement *discharges* it with finality. You can explain why net and gross both exist and which payments go which way. And you can answer the question we opened with — a payment becomes truly final not when it's sent, not when it clears, but when it **settles.**
 
-{{check:What's the difference between clearing and settlement?|Clearing agrees who owes what; settlement actually moves the funds|Clearing moves the funds; settlement checks them afterwards|They're two words for the same step}}
+{{check:A owes B ₹90 and B owes A ₹70. The system settles net. What should the settlement record show?|A pays B ₹20. The cleared instructions still total ₹160.|A pays B ₹90 and B pays A ₹70 as two separate settlements.|B pays A ₹20 because B has the smaller obligation.}}
 
-{{check:When is a payment truly final?|When settlement completes irrevocably|When the sender's app shows a confirmation|When the instruction reaches the next bank}}
+{{check:Bank A’s settlement account was debited. Can you tell the beneficiary their account was credited?|No. Check creditor-side posting or confirmation evidence.|Yes, the interbank debit proves the beneficiary account posted.|Yes, as long as the settlement was gross.}}

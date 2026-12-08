@@ -3,7 +3,7 @@ title: "Status Reports: pain.002 & pacs.002, the Answer to Every Payment"
 level: 300
 category: Message Deep Dives
 num: 310
-summary: "Every payment message has a reply you rarely think about: the status report. pain.002 answers the customer, pacs.002 answers the bank. Learn the status vocabulary once — ACSP, ACSC, RJCT and the rest — and every 'what happened to my payment?' becomes a field you can read."
+summary: "Read pain.002 and pacs.002 at the right level, then decide whether you have evidence of acceptance, debtor-side settlement, or creditor-side credit."
 minutes: 9
 updated: 2026-07-13
 tags: [pacs.002, pain.002, status report, ACSP, ACSC, RJCT, gpi, confirmation]
@@ -48,7 +48,7 @@ A status report's whole meaning is one coded field, drawn from an external code 
 - **`PART`** — Partially Accepted. Crucial for batches: some accepted, some rejected; the report tells you which.
 - **`RJCT`** — Rejected. Refused, with a reason code.
 
-These aren't yes/no — they're a **timeline**: RCVD → ACTC → ACCP → ACSP → ACSC/ACCC, with RJCT possible at any step and PDNG/ACWP as holding states. A status report is a snapshot of *where on that timeline* the payment sits.
+Use these statuses as evidence from a particular reporter. A service may omit intermediate reports, allow only a subset of codes, or give a code a defined interpretation for its own profile. Read the reporting party, the group or transaction level, and the relevant usage guideline before concluding what happened.
 
 ## The batch trap, up close
 
@@ -85,19 +85,19 @@ The `Orgnl*` references — `OrgnlMsgId`, `OrgnlEndToEndId`, `OrgnlUETR` — are
 
 ## Why status reports matter more than they used to: gpi
 
-For years a sender knew a payment left and hoped it landed; the blind spot in the middle is what **Swift gpi** set out to close, and status confirmations are the fuel. Under gpi's universal confirmations, banks confirm when they credit the beneficiary — the same "settlement completed, creditor credited" meaning as an `ACCC`/`ACSC` — and those feed the **gpi Tracker**, so a payment's `UETR` shows a live, end-to-end status the whole chain can see. The humble receipt became a network-wide tracking signal, and it's the thread the new {{link:article:409-new-investigations|investigations model}} pulls on when a payment goes quiet.
+Swift gpi uses confirmations tied to the UETR to track payment outcomes. The confirmation tells you what the reporting institution observed. An ISO status of `ACSC` by itself describes debtor-side settlement, while `ACCC` describes creditor-side settlement. Check how the relevant service conveys the beneficiary-credit confirmation.
 
 {{aside:model|The mental model}}
-**A status report is a snapshot of where a payment sits on the RCVD → ACTC → ACCP → ACSP → ACSC/ACCC timeline** — not a yes/no. pain.002 answers the customer, pacs.002 answers the bank. And it never repeats the payment; the `Orgnl*` references point back to it.
+**Read status as evidence for a specific scope.** A report on the whole file can tell a different story from the report on one payment. A debtor-side status answers a different question from a creditor-side confirmation. Use the `Orgnl*` identifiers to match the report before acting.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
-Three codes people conflate, at real cost: **ACSP** = in process (moving, not arrived); **ACWP** = accepted but *not yet posted* to the creditor; **ACSC/ACCC** = actually credited. Mark a payment "complete" at ACSP and your customer is still waiting. And on a batch, branch on `GrpSts` first, but when it's `PART`, iterate `TxSts` — never report the group status as the whole truth.
+Match the original reference and read the scope first. `ACSP` is acceptance for execution, `ACWP` is acceptance without posting, `ACSC` is debtor-side settlement completion, and `ACCC` is creditor-side settlement completion in the base external code set. A group-level status alone does not establish what happened to a specific employee’s transaction.
 {{/aside}}
 
 {{aside:breaks|Where it breaks}}
 - **Reading only the group status on a batch.** A `PART` headline hides individual failures — always drop to `TxSts`.
-- **Treating ACSP as "done."** ACSP is in-process; ACWP is accepted-not-posted; only ACSC/ACCC is credited.
+- **Promising beneficiary credit from the sender’s status.** Check for the applicable creditor-side confirmation or matching account evidence before telling the customer the funds posted.
 - **Losing the `Orgnl*` thread.** A mangled `OrgnlEndToEndId`/`OrgnlUETR` can't be auto-matched to its payment, so a machine hands it to a human.
 - **Assuming one code list fits every rail.** The set is external and extensible; a scheme may restrict which codes are valid. Standard plus rulebook, as ever.
 {{/aside}}
@@ -112,8 +112,8 @@ The acknowledgement layer and its neighbours:
 
 {{aside:ref|Reference card}}
 - **pain.002** answers the customer; **pacs.002** answers the bank. Same vocabulary.
-- **Timeline:** RCVD → ACTC → ACCP → ACSP → ACSC → ACCC; RJCT any time; PDNG/ACWP hold.
-- **ACSP ≠ ACWP ≠ ACSC/ACCC:** in-process vs not-posted vs credited.
+- **Reporting scope:** Check the service profile, reporter, original reference, and group or transaction level.
+- **Separate the sides:** `ACSC` describes debtor-side completion. `ACCC` describes creditor-side completion.
 - **Two levels:** `GrpSts` (whole file) + `TxSts` (per payment). `PART` → read the transaction level.
 - **Ties home** via `OrgnlMsgId` / `OrgnlEndToEndId` / `OrgnlUETR`; feeds gpi tracking.
 {{/aside}}
@@ -122,5 +122,7 @@ The acknowledgement layer and its neighbours:
 {{embed:article:401-reject|The most important status of all, up close: Reject (RJCT)}}
 
 {{check:A payroll status report shows a group status of PART. What must you do?|Read the per-transaction (TxSts) statuses — some payments were accepted and some rejected|Treat the whole file as rejected|Treat the whole file as accepted}}
-{{check:A payment's status is ACSP. Is the money in the beneficiary's account?|Not necessarily — ACSP means settlement is in process; ACSC/ACCC is when it's actually credited|Yes, ACSP means credited|No, ACSP means rejected}}
+{{check:The matching transaction has ACSC. What can you tell Sweety from that code alone?|The debtor-side settlement completed. I need creditor-side evidence before saying she was credited.|Her account was credited because all settlement-completed codes mean the same thing.|The payment was rejected because no creditor-side status appears.}}
+
+[ISO 20022 external code sets](https://www.iso20022.org/catalogue/additional-content-messages/external-code-sets)
 {{check:How does a status report tie itself back to the payment it's about?|Through the Orgnl* references (OrgnlMsgId, OrgnlEndToEndId, OrgnlUETR)|By repeating the entire original message|By arriving on the same day}}

@@ -1,5 +1,5 @@
 ---
-title: "Reason Codes: The Four Letters That Explain Every Failure"
+title: "Reason Codes: Read the Evidence Before You Retry"
 level: 400
 category: Exceptions
 num: 408
@@ -94,6 +94,6 @@ The vocabulary the whole shelf speaks:
 {{embed:article:407-the-r-transactions-map|The vehicles these codes ride: the R-transactions map}}
 {{embed:article:604-purpose-codes|The same external-code machinery, pointed at success instead of failure}}
 
-{{check:Why do reason codes live in an external code set instead of the message schema?|So the list can evolve without changing the messages that carry the codes|To keep the codes secret from customers|Because XML cannot contain codes}}
+{{check:The latest status cites a duplicate reference and the earlier instruction is still pending. What is the safer next step?|Correlate the two instructions and check the service’s duplicate handling before retrying.|Retry with another identifier immediately.|Mark the beneficiary credited based on the reason code.}}
 {{check:What does the family prefix of a code (AC, AM, RR...) tell you?|Where the problem lives and roughly which team owns the fix|The country the payment came from|How urgent the payment was}}
 {{check:Why is blind auto-retry on every reason code dangerous?|Some codes mean the payment can never succeed (AC04) or is a duplicate (AM05), so retrying makes things worse|Retries are always forbidden by the standard|Because reason codes expire after one hour}}

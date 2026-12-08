@@ -60,9 +60,9 @@ Sweety often *sees* the money before any of that settling finishes, because her 
 Payments come in two directions, sorted by who kicks them off.
 
 - **Push.** The payer starts it. Bob *sends*. A bank transfer, a payroll run, a tap on a person-to-person app. All pushes.
-- **Pull.** The payee starts it, with permission granted ahead of time. Your gym *takes* its fee. A card payment lets the shop *request* the money from your account. You agreed in advance; they pull the trigger.
+- **Pull.** The payee starts it, with permission granted ahead of time. Your gym requests an authorized account debit. A card tap is a different example: it first sends an authorization request through a card network. Clearing, settlement, and any account posting come later under that program’s rules.
 
-Same plumbing underneath, opposite first move. Knowing which one you're looking at tells you who's on the hook for getting the details right.
+The initiating role changes, and the authorization and settlement arrangements can change with the rail. Knowing which one you're looking at tells you who's on the hook for getting the details right.
 
 {{flow:One instruction, two ledger edits|Bob ~ Decides to pay Sweety|-> gives an instruction|Bob's bank ~ Debits his balance|-> relays the instruction|Sweety's bank ~ Credits her balance|-> notifies|Sweety ~ Sees the money as hers}}
 
@@ -93,6 +93,6 @@ A payment is an instruction with a gap inside it — said now, done later. The n
 
 You can explain a payment without ever saying the word cash. It's an agreed instruction that edits two ledgers, and the *message* and the *money* are on purpose two separate events. Keep hold of that gap between "said" and "done," because the next two articles — {{link:article:103-payment-lifecycle|the lifecycle}} and {{link:article:102-clearing-and-settlement|clearing vs. settlement}} — are entirely about what lives inside it.
 
-{{check:What is a payment, stripped to its essence?|An agreed change to two ledger balances|A physical transfer of banknotes|A message that carries the money inside it}}
+{{check:Bob’s app sends an instruction for $400. The receiving bank has no matching account credit yet. What do you know?|An instruction was sent. You still need evidence about settlement and posting.|The instruction alone proves a matching credit.|The missing account credit proves the instruction was rejected.}}
 
 {{check:Why isn't the message the same as the money?|The message only asks; the money moves later, when settlement actually happens|Messages are encrypted, so the money is hidden inside them|The receiver has to approve every incoming amount before the message counts}}

@@ -85,6 +85,15 @@ A balance is an amount *of a type*, carried in a coded field: **`OPBD`** opening
 
 Read the entry as a sentence: a **booked credit** of 33,000 INR hit the account on 1 July, filed under *received credit transfer*, carrying three ways to identify what it pays — an `EndToEndId`, a `UETR`, and a **structured creditor reference**.
 
+| Statement item | Amount | Direction and detail |
+| --- | ---: | --- |
+| Booked opening balance | 100 | Opening position |
+| Booked credit | 40 | Invoice 0042 |
+| Booked batch debit | 30 | Two items for 18 and 12, when details are provided |
+| Expected booked closing balance | 110 | 100 + 40 − 30 |
+
+Use booked balances and comparable entries in the same currency and statement period. Then match the credit to the invoice and the two debit details to the original batch. The balance calculation and item matching are separate checks.
+
 ## The one field that decides your morning
 
 `RmtInf` appears in two shapes, and the shape is everything. **`Ustrd`** is unstructured free text — *"payment for June invoice thx"* — which a human can read and a machine mostly can't, so the entry drops into an "unapplied cash" queue. **`Strd`** is structured, with a `CdtrRefInf/Ref` like `RF18INV0042` (an ISO 11649 creditor reference) the ERP reads, matches to the exact open invoice, and clears — no human. A finance team's auto-reconciliation rate rises and falls almost entirely on which shape the money arrived in.
@@ -139,6 +148,6 @@ The statement in the wider picture:
 {{embed:explorer:CAMT.053|Open camt.053, the statement, in the Message Explorer}}
 {{embed:article:601-remittance-information|The field that makes it all work: Remittance Information}}
 
-{{check:First thing a reconciliation engine checks on a camt.053?|That opening balance + the sum of entries equals the closing balance — proof the statement is whole|The colour of the bank's logo|Whether the file is under 1 MB}}
+{{check:Opening balance is 100. A credit of 40 and a debit of 30 were booked. The reported closing balance is 120. What should you do?|Expect 110 and investigate the missing or mismatched evidence before balancing the statement.|Accept 120 because the statement includes both credit and debit entries.|Expect 170 by adding both entry amounts.}}
 {{check:Two entries are identical except one has Strd remittance and one has Ustrd. Which reconciles automatically?|The Strd one — a structured creditor reference the ERP can match to an invoice without a human|The Ustrd one|Neither can be reconciled automatically}}
 {{check:A payroll debit posts as a single batch-booked entry. How do you reconcile it?|Explode it: read the many TxDtls inside the entry and match each to its employee record|Match the one headline entry to one employee|Reject the statement}}

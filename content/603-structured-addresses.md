@@ -38,6 +38,14 @@ For the structured-address design, a **fully structured** address uses named ele
 
 The payments community adopted the change to improve data quality and transparency. Separating town and country from the street text gives screening systems clearer inputs.
 
+| Shape | Illustrative address fields |
+| --- | --- |
+| Free text | `AdrLine = 24 Karen Road, Nairobi, Kenya` |
+| Hybrid | `TwnNm = Nairobi`, `Ctry = KE`, `AdrLine = 24 Karen Road` |
+| Fully structured | `StrtNm = Karen Road`, `BldgNb = 24`, `TwnNm = Nairobi`, `Ctry = KE` |
+
+Compare those shapes against the usage guideline for the release you are actually using.
+
 ## Why can the address still be wrong?
 
 {{think}}
@@ -82,6 +90,6 @@ Follow the address across the payment flow.
 {{embed:explorer:PACS.008|See PstlAdr in a live pacs.008}}
 {{embed:article:208-the-end-of-mt|How Swift’s payment instructions moved to ISO 20022}}
 
-{{check:What is the minimum in a hybrid postal address in this CBPR+ example?|Town name and country|Street name and building number|The postal code}}
+{{check:An address has TwnNm Nairobi, Ctry KE, and one AdrLine with the street. What format is this?|Hybrid in the illustrated profile, because it combines designated town and country with a free-text line.|Fully unstructured because any AdrLine makes all fields free text.|Fully structured because both town and country are present.}}
 {{check:What distinguishes a hybrid address from a fully structured one?|Hybrid keeps up to two free-text AdrLine elements alongside structured town and country; fully structured has no AdrLine at all|Hybrid is only allowed for domestic payments|Hybrid addresses skip the country code}}
 {{check:A converter stuffs an entire legacy address blob into StrtNm and the message validates. What's the problem?|Screening systems now parse wrong data with full confidence, defeating the purpose of the mandate|Nothing, validation passing means the address is fine|The message will be rejected by the schema}}

@@ -33,6 +33,6 @@ Find Maya’s individual entry, check the applicable processing window and repor
 
 {{link:article:102-clearing-and-settlement|Clearing and settlement}} explains why agreeing obligations and discharging them are separate. In ACH, processing windows and effective dates help determine when entries are handled. The next lesson shows what information the file carries.
 
-{{check:Which evidence shows that Maya’s account has been credited?|A matching credit on the account record|An acknowledgment for the employer’s file|A file batch count}}
+{{check:You have an accepted file receipt, a matching interbank settlement report, and no customer account evidence. What can you tell Maya?|The batch settled between banks. The account credit still needs separate confirmation.|The account credit necessarily posted, because the file report matched.|It was rejected because an account statement is not in evidence.}}
 
 [Source: Nacha’s ACH Developer Guide](https://achdevguide.nacha.org/index.php/how-ach-works)

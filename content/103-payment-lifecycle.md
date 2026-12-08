@@ -56,7 +56,11 @@ Validation passes, so the instruction is relayed toward Sweety's bank and the ba
 
 ## 4. Settlement — the moment it's real
 
-Settlement is when the agreed value actually changes hands between the banks. One account debited, another credited, and it's irreversible. Bob and Sweety never see it — it's the quiet back-office event where their two banks square up. Sweety may well have *seen* her money already; her bank often credits her on the strength of the agreement and settles behind the scenes afterward.
+Interbank settlement discharges the obligation between the banks, for example through entries in their settlement accounts. The payment system defines when that settlement becomes final. Customer posting can follow settlement or occur earlier under the service’s arrangements.
+
+## Customer posting: what the recipient can see
+
+The creditor institution records a credit on Sweety’s account. A matching booking or applicable creditor-side confirmation is evidence of that event. Bob’s app showing “accepted” tells you about his instruction, while matching the credit to Invoice 0042 is a separate reconciliation step.
 
 ## 5. Reconciliation — checking the books match
 
@@ -111,6 +115,8 @@ The lifecycle is the backbone the rest of the Library hangs stages off:
 
 You can take any payment — instant or slow, local or cross-border — and drop it onto a five-stage map: initiation, validation, clearing, settlement, reconciliation. And you can do the thing experienced people do without noticing: when something breaks, ask *which stage?* before *why?* That instinct is what the rest of this academy sharpens.
 
-{{check:Which order matches a payment's life?|Initiation, then interbank clearing and settlement, then reconciliation|Reporting, then settlement, then initiation|Settlement first, then the customer's instruction}}
+{{check:Bob’s bank says accepted. The rail reports interbank settlement. The recipient cannot find a credit. What evidence do you request next?|A matching posting or credit confirmation from the creditor side.|A new acknowledgment from Bob’s app.|A second instruction for the same amount.}}
 
 {{check:Why do banks send status updates along the way?|So the sender knows whether the instruction was accepted, rejected, or still pending|To charge an extra fee at each step|Because the funds physically cannot move without them}}
+
+{{embed:workshop:follow-a-payment|Try Follow Your First Payment}}

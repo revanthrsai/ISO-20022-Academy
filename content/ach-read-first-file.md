@@ -34,9 +34,11 @@ In the example, there are two type 6 records and zero type 7 records. The entry/
 
 Real ACH records are fixed-width, **94 characters each**. Dollar amounts are represented in cents without a decimal point. Padding can fill the physical block after the file control. Padding records do not count as entries or addenda.
 
-{{check:Two entries have one addenda between them. What is the entry/addenda count?|3|2|1}}
-{{check:What is the payroll credit total in cents?|270000|2700|27000}}
+{{check:The sample has $1,200 and $1,500 credits and no addenda. Which pair should the control report?|2 entry/addenda records and 270000 credit cents.|2 entry/addenda records and 2700 credit cents.|4 entry/addenda records and 270000 credit cents because headers count.}}
+{{check:After the file control there are four all-9 padding records. Which figure can those records affect?|The physical block count. They do not increase the entry and addenda count.|The employee credit total.|The number of payment batches.}}
 
 {{embed:ach:explorer}}
 
 [Source: Nacha’s ACH File Details](https://achdevguide.nacha.org/ach-file-details)
+
+{{embed:workshop:ach-fix-payroll|Practice repairing a payroll file}}

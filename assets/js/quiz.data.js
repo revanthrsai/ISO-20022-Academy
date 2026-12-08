@@ -207,16 +207,16 @@ const ACADEMY_QUIZ = {
                         { text: "pacs.009 — any bank-to-bank message", correct: false },
                         { text: "camt.053 — it reports the movement", correct: false }
                     ],
-                    explanation: "pacs.008 is the FI-to-FI customer credit transfer: a customer's money, moving between banks. pain.001 would be the customer instructing their OWN bank; pacs.009 moves a bank's own money; camt.053 only reports."
+                    explanation: "pacs.008 is the FI-to-FI customer credit transfer: a customer's money, moving between banks. pain.001 would be the customer instructing their OWN bank; pacs.009 is an FI credit transfer with own-account and cover use cases; camt.053 reports account activity."
                 },
                 {
                     id: "q-300-2",
                     type: "boolean",
-                    prompt: "A pacs.002 carrying the status ACSP means the funds have been credited to the beneficiary's account.",
+                    prompt: "Under the base ISO external code meanings, an ACSC status alone proves that the creditor’s account was credited.",
                     ref: "310-status-reports",
-                    tags: ["pacs.002", "status", "ACSP"],
+                    tags: ["pacs.002", "status", "ACSC", "ACCC"],
                     answer: false,
-                    explanation: "ACSP = Accepted, Settlement In Process — it's moving, not arrived. The money is the beneficiary's only at ACSC (settlement completed) / ACCC (creditor account credited)."
+                    explanation: "ACSP means accepted for execution. ACSC describes debtor-side settlement and ACCC describes creditor-side settlement in the ISO external code set. Check for creditor-side evidence before reporting that the beneficiary was credited."
                 },
                 {
                     id: "q-300-3",
@@ -253,12 +253,12 @@ const ACADEMY_QUIZ = {
                     ref: "312-pacs-009-cover",
                     tags: ["pacs.008", "pacs.009"],
                     options: [
-                        { text: "Whose money moves — a customer's (008) vs a financial institution's own (009)", correct: true },
+                        { text: "pacs.008 is a customer credit transfer; pacs.009 is a financial-institution credit transfer and can carry a cover leg.", correct: true },
                         { text: "The size of the amount — pacs.009 is for large values", correct: false },
                         { text: "The syntax — pacs.008 is XML, pacs.009 is JSON", correct: false },
                         { text: "Domestic vs cross-border", correct: false }
                     ],
-                    explanation: "It's about whose money it is. pacs.008 moves a customer's funds (the banks are agents); pacs.009 moves the bank's own funds (the bank is the party). Amount, syntax and geography are irrelevant to the choice."
+                    explanation: "Read the parties named in the instruction. pacs.008 carries a customer credit transfer. pacs.009 carries a financial-institution credit transfer, including the funding leg where cover is used."
                 },
                 {
                     id: "q-300-6",
@@ -313,7 +313,7 @@ const ACADEMY_QUIZ = {
                         { text: "A recall (camt.056)", correct: false },
                         { text: "A reversal (pacs.007)", correct: false }
                     ],
-                    explanation: "Settled but undeliverable = a return, sent back by the receiver with a pacs.004. A reject happens before settlement; a recall is the sender asking; a reversal is the originator undoing its own collection by right."
+                    explanation: "Settled but undeliverable = a return, sent back by the receiver with a pacs.004. A reject happens before settlement; a recall is the sender asking; a reversal is the originator making an eligible correction under the applicable rules."
                 },
                 {
                     id: "q-400-4",
@@ -327,7 +327,7 @@ const ACADEMY_QUIZ = {
                         { text: "A reversal (pacs.007)", correct: false },
                         { text: "A reject (pacs.002)", correct: false }
                     ],
-                    explanation: "A recall is the sender politely asking for its money back — it can be granted or refused, never assumed. A return is the receiver volunteering it back; a reversal is undoing your own collection by right."
+                    explanation: "A recall is the sender politely asking for its money back — it can be granted or refused, never assumed. A return is the receiver volunteering it back; a reversal is making a correcting entry allowed by the applicable rulebook."
                 },
                 {
                     id: "q-400-5",

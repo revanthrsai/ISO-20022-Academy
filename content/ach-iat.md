@@ -19,11 +19,13 @@ An **International ACH Transaction**, or **IAT**, is the U.S. ACH network compon
 
 An immediate U.S. bank address does not answer that question by itself. Neither does a foreign-sounding customer name. Understand the payment path and who provides each leg.
 
+Compare two examples. A qualifying payment flows from an account at a foreign financial agency through a U.S. gateway into a domestic ACH leg. Assess that leg under the IAT rule. In a second example, a U.S. employer pays a U.S. account and the employee happens to be traveling overseas. The employee’s physical location alone does not make the payment an IAT.
+
 ## Why the entry class matters
 
 IAT has its own entry and addenda layouts, data requirements, and handling rules. Review the rulebook and the bank’s supported product and corridor. A domestic PPD or CCD example cannot be reused by simply changing three letters.
 
-{{check:What should an analyst inspect when determining whether the domestic ACH leg is an IAT?|How the overall payment involves financial agencies inside and outside the U.S.|The spelling of the recipient’s name|The ACH trace number alone}}
+{{check:An ACH entry ends at a U.S. bank and is part of a payment involving a financial agency abroad. What should you check?|The full payment path and current IAT criteria before selecting the SEC code.|Only the destination routing number, which conclusively makes it domestic.|Only the currency at the final domestic institution.}}
 
 [FedACH IAT FAQs](https://www.frbservices.org/resources/financial-services/fedach-services-resources/ach-faq/international-ach-transaction-iat-faq/)
 

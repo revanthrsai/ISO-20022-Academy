@@ -50,6 +50,10 @@ No. Not yet. That "approved" was a *promise*, not a payment. Sweety's funds are 
 It's the same message-versus-money split from Fundamentals, just at high speed. The switch handles the urgent *decision*. Settlement follows at its own pace.
 {{/think}}
 
+{{flow:A card approval and settlement|Tap ~ card authorization is routed|-> approval|Issuer ~ approves under the card program’s rules|-> later clearing|Network ~ exchanges financial records|-> settlement and posting|Institutions ~ discharge obligations and record the merchant’s funds}}
+
+The card authorization response is evidence of the approval. Use settlement and merchant account records for the later events.
+
 ## Why it can't just be the hub
 
 Fair question: why a whole separate engine? Because the two optimise for opposite things.
@@ -94,6 +98,6 @@ The switch is the fast lane beside the hub:
 
 You can tell a switch from a hub by what each is built for: the hub routes payments correctly through many steps and can take its time; the switch routes one request instantly and cannot. You can walk what an authorisation switch does in the split second of a tap — receive, route, decide, reply — and explain that its "yes" is a promise, with real settlement following later over a payment system. And you can spot the switch pattern anywhere a payment needs an answer while a customer waits, which is exactly the world {{link:article:205-real-time-payments|real-time payments}} is built around.
 
-{{check:What does a payment switch do?|Routes each transaction to the right destination network or processor in real time|Converts currencies between countries|Stores customer account balances}}
+{{check:A card tap is approved. The merchant asks whether funds have settled. What does the approval prove?|The authorization was approved. Check clearing and settlement separately.|The merchant’s account already received the settled funds.|The merchant’s entire batch has been reconciled.}}
 
 {{check:Where would you most expect to find a switch?|In card and instant-payment networks, where traffic must route in milliseconds|In monthly batch payroll runs|Inside a customer's mobile app}}

@@ -2,12 +2,12 @@
 title: "What Is Money? The IOU You Forgot Was an IOU"
 level: 100
 category: Fundamentals
-summary: "Don't memorise a definition. Build money from scratch on a desert island instead, and a payment stops being magic. It's a change to two lines in a book."
+summary: "Don't memorise a definition. Build money from scratch on a desert island instead, and a payment stops being magic. A simple transfer can be understood by following the changes in the accounts involved."
 minutes: 7
 updated: 2026-07-13
 tags: [money, value, trust, ledgers]
 related: [102-what-is-a-payment, 102-clearing-and-settlement, 105-payment-participants, 101-nostro-vostro]
-earnedSkill: "Work out from scratch what money really is — a promise you can pass on, written down on a ledger — and why a payment is just an agreed change to two lines. It's the floor everything else in the Library stands on."
+earnedSkill: "Explain what a bank deposit represents and trace a simple transfer as linked account entries."
 num: 101
 status: published
 ---
@@ -57,7 +57,7 @@ Every message you'll ever read is a careful way of writing down that one change.
 {{think}}
 The ledger is a neat idea. It's also a little scary. If money is only numbers in a book, what stops you sneaking in tonight and adding a zero to your own line?
 {{reveal}}
-One rule holds the whole thing together: nobody gets to keep the only copy of the truth. Your bank's records get checked against everyone else's, constantly. The central bank keeps the master book that the commercial banks square up against.
+Banks record their own customers’ balances. When two banks exchange a payment, their records must be reconciled with the transaction, the relevant settlement records, and the other side’s reporting. A central bank’s settlement ledger records balances for its participants, while commercial banks keep their own customers’ accounts.
 
 Most of the machinery you'll meet later — clearing, settlement, reconciliation, all those audit trails — is really there for this one job. Keep everyone's separate books agreeing with each other, so no money quietly appears out of nowhere or goes missing.
 {{/think}}
@@ -89,7 +89,7 @@ Everything in the Library is standing on this one idea. From here you can go thr
 {{/aside}}
 
 {{aside:ref|Reference card}}
-- **Money** is a promise you can pass on, recorded on a ledger. Not the notes and coins.
+- **A bank deposit** is a claim on the bank recorded in an account. The island story models that claim. Notes and coins are another form of money.
 - **A payment** is an agreed change to two ledger lines: subtract, add, keep proof.
 - **Your balance** is the bank owing you, not cash in storage.
 - **The three jobs**: pay with it, price with it, store value in it.
@@ -102,6 +102,6 @@ Everything in the Library is standing on this one idea. From here you can go thr
 
 You didn't memorise a definition. You built one. You can explain that money isn't the cash in your pocket, it's the trusted claim that cash stands for, and that these days the claim mostly lives as a number on a ledger. Which means a payment isn't magic anymore. It's an agreed edit to two books. And that's exactly where we're headed next.
 
-{{check:When Bob sends Sweety $400 from his phone, what actually moves?|Nothing physical — two ledger entries change|An encrypted digital coin travels between the phones|Cash is physically relocated between the banks' vaults}}
+{{check:Your bank shows $400 in your deposit account. What does that number represent?|A claim on the bank recorded as a deposit balance.|Four hundred dollars in notes reserved in your name.|A record that the bank has already paid every instruction you submitted.}}
 
 {{check:Your bank balance is best described as…|The bank's promise to pay you — a liability on its ledger|Physical cash held in a vault with your name on it|A pile of gold backing your account one-to-one}}

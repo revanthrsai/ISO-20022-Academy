@@ -68,7 +68,7 @@ Three exceptions all touch *settled* money: return, recall, and reversal. Keep t
 {{reveal}}
 - **Return (pacs.004)** — the *receiver* acts, because it can't apply the funds. Money comes back automatically. Not optional; the receiver just does it.
 - **Recall (camt.056 → camt.029)** — the *sender* asks, because it erred. Money comes back **only if granted**. Optional — the receiver can refuse.
-- **Reversal (pacs.007)** — the *originator* undoes a payment it had the right to undo (a direct debit it collected). No permission needed. Not optional; it's by right.
+- **Reversal:** an eligible correcting entry initiated by the originating side. Whether it is available depends on the scheme and reason.
 
 A recall is the only one of the three where the answer can simply be "no." That's the whole personality of it.
 {{/think}}
@@ -100,13 +100,13 @@ The sender's after-settlement ask:
 - **Messages:** `camt.056` asks → `camt.029` answers; a granted recall triggers a `pacs.004` return.
 - **No money moves on the request** — only on a positive resolution.
 - **Reasons:** `DUPL`, `FRAD`, `CUST`, wrong amount, wrong beneficiary.
-- **Return vs recall vs reversal:** receiver acts / sender asks / originator undoes by right.
+- **Return vs recall vs reversal:** the receiver can return an eligible entry, the sender can ask for recovery, and the originating side can reverse only under the applicable rules.
 {{/aside}}
 
 ## So what can you do now?
 
-You can explain why a recall is a request and not a guaranteed return, name the message that asks (`camt.056`) and the one that answers (`camt.029`), describe how a *granted* recall becomes a real `pacs.004` return while a *refused* one returns nothing, and tell a recall from a return (receiver-driven, automatic) and a reversal (originator-driven, by right).
+You can distinguish a cancellation request from its response and any separate funds return. In this example the messages are `camt.056`, `camt.029`, and, if funds are returned, `pacs.004`. Check the service before applying the sequence to another rail.
 
-{{check:Who starts a recall?|The sending side, asking for its payment back — often for fraud or a duplicate|The receiver, refusing the funds|The clearing house, on a schedule}}
+{{check:The sender submits a recall request and receives a case acknowledgment. What evidence is missing before reporting recovery?|The case decision and, where required, the associated funds return or booking.|The original customer instruction, because a case acknowledgment itself returns the funds.|A new order for the same amount from the sending customer.}}
 
 {{check:Why can a recall be refused?|The money now sits in the receiver's account — giving it back needs their consent|Recalls are legally binding everywhere|The format does not allow a negative answer}}

@@ -85,6 +85,6 @@ The flow with no customer:
 
 You can explain why a bank moves its own money — customer payments constantly drain one account and fill another, and liquidity management keeps every account it pays *from* funded before its cut-off. You can name the messages: camt.052 and camt.053 to *see* the positions, pacs.009 to *move* the funds, with no pain.001 in front. And you can tell a treasury payment from every other flow with one question — *whose money is moving, and to pay whom?* — because here, uniquely, the answer to both is "the bank itself."
 
-{{check:How does a bank moving its own money differ from moving a customer's?|The banks themselves are the parties — it is an institution-to-institution transfer|It cannot be done electronically|It requires the customer's consent}}
+{{check:One of the bank’s own accounts holds 20 and needs 50 tomorrow. Another bank-owned account can fund it. How much should treasury move for this example?|Move 30 between the bank’s accounts, after checking currency, cutoff, and available liquidity.|Move 50 from the customer’s account because a customer funded the earlier transaction.|Move 20 because the first account has that balance now.}}
 
 {{check:What is a cover payment?|A separate interbank transfer that moves the real funds behind a customer payment routed another way|Insurance purchased against fraud|The fee a bank charges for a transfer}}

@@ -2,7 +2,7 @@
 title: "head & admi: The Envelope and the Housekeeping"
 level: 300
 category: Message Deep Dives
-summary: "Before a bank reads what a message says, it reads who sent it and who it's for. The head family is the envelope around every message; the admi family is the network's quiet housekeeping that keeps the post office running."
+summary: "Read the business header where a service uses it, and distinguish an administrative or transport report from a payment status."
 minutes: 7
 updated: 2026-07-13
 tags: [head, admi, head.001, BAH, business-application-header, admi.004, housekeeping]
@@ -49,10 +49,10 @@ The line to hold: **admi is plumbing.** No payment, no customer. It's the system
 
 Take Sweety's ₹33,000 once more. Bob's bank builds the **pacs.008** (the letter), wraps it in a **head.001 BAH** addressed from Bob's bank to the next bank (the envelope), and hands it to the network. Meanwhile **admi.004** events quietly tell every participant the clearing system is open and processing normally. The payment never touches an admi message, but it depends on the network those messages keep alive.
 
-So every real message on the wire is really *two* things stacked: an **envelope** (head) around a **document** (pain / pacs / camt), travelling over rails that **admi** keeps running.
+In this example, the service sends `AppHdr` and the business `Document` together. An `admi` message is a separate administrative message when the service uses one.
 
 {{aside:model|The mental model}}
-**Every message on the wire = an envelope (head) around a document (pain/pacs/camt), over rails that admi keeps running.** The head.001 BAH carries routing and identity on the *outside* so a router never opens the letter. admi carries no money — it's the network's housekeeping.
+**Identify the evidence before acting.** A business header identifies the business message. A transport or administrative report can describe a delivery problem, while a payment status describes the processing of the instruction.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
@@ -66,7 +66,7 @@ Keep two "rejects" apart: **admi.002** is a *transport-level* reject — "we cou
 {{/aside}}
 
 {{aside:map|The map}}
-The envelope and the plumbing around every message:
+The envelope and the plumbing in the example service:
 
 - The BAH field by field → {{link:article:201-business-application-header|the Business Application Header}}.
 - The documents it wraps → {{link:article:302-pacs-family|the pacs family}}.
@@ -82,8 +82,8 @@ The envelope and the plumbing around every message:
 
 ## So what can you do now?
 
-You can explain what the Business Application Header does and why it lives *outside* the business message, list the routing facts it carries (from, to, message type, id, timestamp, duplicate flag), tell the head family (the envelope on every message) from the admi family (the network's own housekeeping), and recognise an admi message as plumbing, never a payment.
+You can explain what the Business Application Header does and why it lives *outside* the business message, list the routing facts it carries (from, to, message type, id, timestamp, duplicate flag), tell the head family (the business header used by this service) from the admi family (the network's own housekeeping), and recognise an admi message as plumbing, never a payment.
 
-{{check:head.001 wraps a payment like…|An envelope around a letter — addressing it without opening the contents|A padlock around a vault|A receipt stapled to an invoice}}
+{{check:An administrative report says delivery failed. No payment status is available yet. What can you conclude?|There was a delivery problem. Verify processing evidence and the service procedure before retrying.|The creditor bank posted the payment and returned it.|The receiving bank rejected the payment on its business merits.}}
 
 {{check:What do the admi messages handle?|System-level administration — the notifications that keep the network itself running|Customer refunds and disputes|Currency conversion between legs}}

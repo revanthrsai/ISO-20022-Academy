@@ -23,11 +23,13 @@ status: published
 
 For this illustrative online consumer collection, **WEB** is the relevant SEC context. Nacha’s WEB debit rule calls for account validation before first use of an account number and after a change, as part of commercially reasonable fraud detection. The evidence of authorization still matters on its own.
 
+In the case file, the account-validation service marks Maya’s account valid, but the utility cannot find the authorization for the amount it intends to debit. Stop before origination and obtain or verify that authorization. The validation result remains useful as separate evidence about the account.
+
 ## What the payment team keeps
 
 Record how permission was obtained, the terms it covered, the identifiers needed to find that evidence, and any changes or revocation. The exact authorization form, notices, retention, and permitted response to a dispute depend on the applicable rules and bank procedures.
 
-{{check:The account is open and accepts ACH entries. What is still needed for the debit?|Evidence of applicable authorization|A credit entry to the same account|A new operator routing number}}
+{{check:A customer’s account validation passed, but the business has no record of permission for this collection. What should the team do?|Hold the debit while it obtains or verifies the applicable authorization.|Debit the account because validation proves consent.|Send a prenote in place of obtaining permission.}}
 
 [WEB debit account-validation rule](https://www.nacha.org/rules/supplementing-fraud-detection-standards-web-debits)
 

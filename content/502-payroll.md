@@ -29,13 +29,13 @@ The pain.001 nests: **one Group Header** (*payroll run, June 2026, 200 payments,
 And the one-debit-or-many choice is a single flag in that Payment Information block: `BatchBooking`.
 {{/think}}
 
-That flag shapes everything downstream: **batch booking (true)** shows the company's account *one* debit of ₹1.34 crore (clean for its books; the per-employee detail lives in notifications and the statement); **single booking (false)** shows *200* separate debits (noisier, but each reconciles on its own). Payroll almost always chooses batch booking: one number to match against the payroll register. The fan-out into individual payments still happens — it just doesn't clutter the company's statement.
+The example bank supports batch booking for this payroll and posts one debit on the employer’s account. `BatchBooking` expresses the requested treatment. Check the bank’s product and usage rules to see whether it honors that request and exposes the individual items in reporting.
 
 ## The fan-out
 
 To see what the same idea looks like on a specific network, start with {{link:article:ach-basics|ACH Basics: How One Payroll File Pays Many People}}.
 
-The company sent one pain.001; the bank does the multiplying: **pain.002** — the bank validates the whole file and accepts it (200 payments queued for the 30th); **200 × pacs.008** — on execution date the bank generates *one interbank credit transfer per employee*, each routed to that employee's bank, each with its own `UETR`; **200 × pacs.002** — each receiving bank confirms its credit; **camt.054** — every employee's bank fires a credit notification (*salary, ₹67,000, from Bob's company*); **camt.053** — the company's statement shows the single batch debit (matched to the register) while each employee's statement shows their one credit.
+In this configured service, the company sends one `pain.001`. The bank reports processing status through `pain.002`, builds individual interbank transfers, and provides the reports supported by each channel. Another rail can carry multiple entries in a file. Check how that service handles file-level failures, individual rejects or returns, and customer reporting.
 
 {{embed:explorer:PAIN.001|Open the pain.001 that carries the whole batch}}
 
@@ -52,7 +52,7 @@ That *isolation* is exactly why the bank fans the batch out into independent pac
 Everything from the single transfer still holds — same families, same order, same references. Three things scaled: the instruction got a **tree structure** (one pain.001 nesting many transactions); **one became many on the rail** (independent pacs.008s); and **reporting split by audience** (the company sees one batch line, each employee sees their own credit). The thread still holds too — each transaction's reference (`PAYROLL-JUN26-0147`) rides its pacs.008 and surfaces in that employee's camt.054, so any single salary in a 200-payment run is traceable end to end.
 
 {{aside:model|The mental model}}
-**Payroll = one pain.001 tree fanning out into N independent pacs.008 payments.** `BatchBooking` decides whether the payer sees one debit or many; reporting splits by audience (one batch line for the company, one notification per employee); and every payment stays individually traceable by its own reference. The fan-out buys **failure isolation** — one bad account returns alone.
+**Keep instruction, interbank execution, and account booking separate.** The batch describes what the company asked the bank to pay. Reporting at transaction level shows which individual payments were processed.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
@@ -75,9 +75,9 @@ Volume on top of the base case:
 
 {{aside:ref|Reference card}}
 - **One pain.001** nests: 1 GrpHdr → 1 PmtInf (shared debtor/account/date) → N transactions.
-- **`BatchBooking`** = one debit (true) vs N debits (false) on the payer's statement.
+- **`BatchBooking`** expresses the requested posting treatment. Confirm what the account servicer actually books and reports.
 - **Fan-out:** the bank emits one independent `pacs.008` per employee — its own routing, settlement, and (if needed) `pacs.004` return.
-- **Failure isolation:** one bad account returns alone; the rest settle.
+- **Failure scope:** this example permits item-level handling. A file-level validation error can prevent an entire file or batch from processing.
 - **Reconcile** the batch by exploding the batch-booked entry's `TxDtls`.
 {{/aside}}
 
@@ -87,6 +87,6 @@ Volume on top of the base case:
 
 You can explain how a bulk payment differs from a single transfer: one pain.001 carrying a header plus many transactions, the batch-vs-single booking choice, the fan-out into one independently-routed pacs.008 per beneficiary, and how a single failure returns on its own without touching the rest. You can follow how reporting splits — one batch line for the payer, one notification per payee — while each payment's own reference keeps it individually traceable.
 
-{{check:Why does payroll fit naturally into one batched instruction?|Many payments share one debtor, one account, and one date — the file states that once|Each salary legally needs its own file|Employees must be paid strictly one at a time}}
+{{check:The company sent one batch of 200. Its bank shows one debit and a status report with a partial group status. What must payroll do?|Read the transaction-level evidence before concluding which employees were paid.|Assume all 200 were paid because the account shows one debit.|Create 200 replacement transfers because only one debit appeared.}}
 
 {{check:One employee's account number is wrong in a 500-payment payroll file. The likely result?|That one payment fails and comes back with a reason; the rest go through|The whole month's payroll is void|The bank pays the wrong person with no way back}}

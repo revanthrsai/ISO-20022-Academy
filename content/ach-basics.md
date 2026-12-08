@@ -25,6 +25,6 @@ A file can contain more than one batch, and a batch can contain many entries. An
 
 **Nacha administers the ACH Operating Rules.** FedACH, operated by the Federal Reserve Banks, and EPN, operated by The Clearing House, are the two ACH operators. A bank’s payroll portal and its internal payment engine are examples of how that bank offers access to ACH.
 
-{{check:What does Maya receive from the payroll batch?|A credit to her own account|A copy of every employee’s payment|One share of a bank-to-bank wire}}
+{{check:Two employees are paid from one payroll file. What will their banks receive?|An ACH entry for each employee’s account, delivered through the operator.|A copy of the employer’s full payroll file to post as one credit.|One pooled credit for the employees to divide themselves.}}
 
 [Source: Nacha’s ACH Developer Guide](https://achdevguide.nacha.org/index.php/how-ach-works)

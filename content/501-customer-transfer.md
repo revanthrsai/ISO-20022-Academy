@@ -54,6 +54,15 @@ Follow the ₹33,000, and each step is exactly one message you already know:
 
 {{embed:explorer:PACS.008|Open the pacs.008 that moved the money}}
 
+| Record for Invoice 0042 | What it establishes in this example |
+| --- | --- |
+| Customer instruction and accepted `pain.002` | The bank accepted Bob’s instruction |
+| Interbank settlement record | The obligation between the banks settled |
+| Matching account credit or applicable creditor confirmation | Sweety’s payment posted |
+| Accounting match against open Invoice 0042 | The invoice was reconciled |
+
+Check which claim each record supports before telling either customer that their payment is complete.
+
 ## What kept it one payment
 
 Six messages, four institutions — yet unmistakably *one* payment. Two references did that: **`EndToEndId` (`BOB-INV0042`)**, Bob's own reference, set in the pain.001, carried untouched through the pacs.008, surfacing in Sweety's camt.054; and the **`UETR`**, the globally-unique reference stamped on the interbank leg, quoted by every bank that touches the pacs.008, which is what answers "where is my payment right now?" Set a reference at the start, preserve it to the end, and a payment touched by four institutions still reads as one journey.
@@ -65,15 +74,15 @@ Bob saw his tick at step 2. Was the money moved at that moment? If not, when was
 {{reveal}}
 No — the tick was **acceptance**, not settlement. At step 2 Bob's bank merely *agreed* to make the payment. The money actually moved at **settlement** (step 4), between the banks, across the shared system. And Sweety only learned at **notification** (step 5).
 
-Bob experiences acceptance as "done." The payment is only truly done at settlement. On a real-time rail that gap is a second or two; on a batch rail it's hours. But it's always there — and confusing the two causes most payment misunderstandings.
+Bob experiences acceptance as "done." Interbank settlement discharges the obligation between the banks. Customer posting and matching the invoice are separate pieces of evidence. On a real-time rail that gap is a second or two; on a batch rail it's hours. But it's always there — and confusing the two causes most payment misunderstandings.
 {{/think}}
 
 {{aside:model|The mental model}}
-**One domestic transfer = pain → pacs → camt: six messages, four parties, held together by two references (`EndToEndId` + `UETR`).** This flow is the spine every other case study hangs off — payroll adds volume, cross-border adds a chain, the exceptions add a failure.
+**In this example, one domestic transfer uses six messages and four parties, held together by two references (`EndToEndId` + `UETR`).** This flow is the spine every other case study hangs off — payroll adds volume, cross-border adds a chain, the exceptions add a failure.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
-The seam to watch is the pain → pacs handoff (step 3): carry `EndToEndId`/`UETR` across it or the far-end reconciliation breaks. And design around the acceptance-vs-settlement gap: the customer's confirmation (`pain.002` accepted) is *not* proof of settlement — mark a payment complete only on the settled status (`ACSC`/`ACCC`), not the tick.
+Match the available references at each handoff. The sender’s accepted status proves acceptance in this scenario. A debtor-side `ACSC` status does not establish that Sweety was credited. Look for the matching creditor-side confirmation or booked credit, then check the invoice match separately.
 {{/aside}}
 
 {{aside:breaks|Where it breaks}}
@@ -104,6 +113,6 @@ The base case and its variations:
 
 You can walk a domestic customer credit transfer from tap to reconciled, naming the message at each step, the four parties, and the `EndToEndId` and `UETR` that hold it together. You can tell acceptance from settlement (the tick is not the money), and see why this one flow is the spine every other case study hangs off.
 
-{{check:In the classic Bob-pays-Sweety story, the customer's instruction and the interbank move are…|Two different messages on two different legs of the journey|The same message forwarded twice|Optional — banks can skip either one}}
+{{check:You have a pain.002 acceptance, an interbank settlement record, and a matching creditor statement showing a credit with no invoice reference. What is still open?|The customer credit is evidenced, but the invoice match needs separate evidence.|The payment was never accepted because the invoice reference is missing.|The invoice is automatically matched whenever the creditor statement shows a credit.}}
 
 {{check:Sweety knows the money arrived before any statement. How?|Her bank sends a real-time credit notification the moment the funds book|Bob calls her bank every evening|The clearing house emails her directly}}

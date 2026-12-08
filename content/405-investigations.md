@@ -66,7 +66,7 @@ It answers *what actually happened?* — the question you must settle *before* y
 Think of investigations as the layer sitting *above* reject/return/recall/reversal — the tool you reach for whenever the situation is too unclear to act on directly.
 {{/think}}
 
-That completes the exceptions map. Every payment that doesn't sail through cleanly lands as one of these: **reject** (refused before settlement, `pacs.002`/`pain.002` `RJCT`); **return** (settled but undeliverable, sent back by the receiver, `pacs.004`); **recall** (settled, the sender asks, `camt.056` → `camt.029`); **reversal** (settled, the originator undoes its own collection by right, `pacs.007`); **investigation** (unclear or missing — open a case, find out, then act, `camt.026/027/028` → `camt.029`).
+First establish what happened to the original payment. In this example a pre-settlement rejection is reported in a status, a settled payment can generate a return, and a sender can request cancellation or recovery. An eligible reversal is a separate correction. Open an investigation when the evidence does not yet establish which action is appropriate.
 
 {{aside:model|The mental model}}
 **An investigation answers "what happened?", not "what's the right action?"** It's case management — open a case, ask, exchange detail, resolve — and it sits *above* the clean exceptions, often ending by triggering one of them. Not a single message: a conversation pinned to one payment.
@@ -105,6 +105,6 @@ The layer above the clean exceptions:
 
 You can explain what an investigation is and when it's the right tool, name the case-management messages (`camt.027`, `camt.026`, `camt.028`, `camt.029`), describe how a case opens with a question and closes with a resolution, follow the `UETR` that keeps the case pinned to one payment, and explain how an investigation can hand off to a return or recall once the facts are known.
 
-{{check:A payment seems lost mid-chain. What makes it findable?|Its unique end-to-end tracking reference, quoted in the investigation|Guessing which bank might hold it|Waiting for the monthly statement}}
+{{check:The sender has an accepted instruction and a UETR. The recipient reports no credit. What belongs in the investigation?|The original references, amount, date, last confirmed status, and the question you need answered.|Just the sender’s name, since the receiver can find the payment from that.|A second payment carrying the same reference while the first is investigated.}}
 
 {{check:What is the goal of an investigation exchange?|Asking a precise, structured question about one payment instead of trading free-text emails|Penalising the bank that caused the delay|Automatically re-sending the payment}}

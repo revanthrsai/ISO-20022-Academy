@@ -4,12 +4,12 @@ level: 400
 category: Exceptions
 num: 409
 track: deep-dive
-summary: "The investigation you just learned is being rebuilt. Two new messages — camt.110 and camt.111 — replace a drawer full of narrow camt types and the free-text MT199 that quietly did the real work. Here's the new model, and the 2026/2027 dates that make it not optional."
+summary: "Follow a structured payment investigation using camt.110 and camt.111 in Swift Case Management, and distinguish it from a cancellation."
 minutes: 7
 updated: 2026-07-13
 tags: [investigations, camt.110, camt.111, case management, exceptions, R-transactions, mt199]
 related: [405-investigations, 309-the-four-identifiers, 208-the-end-of-mt, 407-the-r-transactions-map]
-earnedSkill: "Explain why ISO 20022 is rebuilding investigations, name the two new messages (camt.110, camt.111), describe how one generic typed request/response replaces the camt.026/027/028/029 set and the free-text MT199, place the November 2026 and 2027 milestones, and say what Swift Case Management adds."
+earnedSkill: "Choose the investigation or cancellation track, and identify the original payment and structured reason in the investigation request."
 status: published
 ---
 
@@ -99,6 +99,8 @@ The forward half of the investigations story:
 {{embed:article:405-investigations|The classic model this replaces: Investigations}}
 {{embed:article:208-the-end-of-mt|The same coexistence pattern, one migration earlier: the end of MT}}
 
-{{check:In the new model, how does one camt.110 cover many different investigation situations?|The kind of investigation is carried as a structured reason code inside the message, not as a different message type|It doesn't — you still pick a different message per situation|It attaches a free-text note the receiver reads}}
-{{check:What is mandatory from November 2026?|Being able to receive a camt.110 investigation request through Swift Case Management, with an embedded MT199 and in-flow translation as a bridge|Sending every payment as a camt.110|Retiring pacs.008}}
+{{check:A bank needs to ask where a payment is. In the Swift Case Management example, which track fits?|An investigation request and response using camt.110 and camt.111.|A cancellation request using camt.056 simply to ask for status.|A payment return using pacs.004 without evidence that funds should be returned.}}
+{{check:What makes two camt.110 requests about different problems distinguishable?|The applicable reason and case details identify the issue, even though the message definition is the same.|Each issue requires a new pacs.008.|The case type can be inferred only from the sender’s BIC.}}
 {{check:A bank needs to recall a payment sent in error. Which track is that?|Cancellation — still camt.056 answered by camt.029, not the camt.110/111 investigations track|camt.110 with a recall reason code|An MT199 free-text message}}
+
+[Swift Exceptions and Investigations migration and service guidance](https://www.swift.com/standards/iso-20022/iso-20022-faqs/iso-20022-exceptions-and-investigations)

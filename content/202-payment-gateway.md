@@ -87,6 +87,6 @@ The gateway is the doorway between the outside roads and the bank's insides:
 
 You can describe the first moments after a payment reaches a bank: it's authenticated, validated, translated into the bank's own format, and tidied up, all at a single guarded entrance. You know why that work lives at the door — so everything deeper inside can trust its input and stay simple. And you know where the payment heads next: to the hub that decides its route, which is exactly where the Architecture story continues.
 
-{{check:What is a payment gateway's core job?|Being the secure entry door where instructions enter a bank's processing world|Settling funds between central banks|Deciding foreign-exchange rates}}
+{{check:A customer file fails identity checks before it enters the example bank. Which job did the gateway perform?|It authenticated or validated the inbound request under this bank’s design.|It reconciled a booked debit with the customer’s statement.|It settled the payments before forwarding them.}}
 
 {{check:Why do gateways validate at the door?|Catching a broken instruction early is far cheaper than unwinding it downstream|Regulation forbids storing invalid files|The network refuses unencrypted traffic}}

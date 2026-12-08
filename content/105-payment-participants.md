@@ -12,7 +12,7 @@ num: 103
 status: published
 ---
 
-> **The problem first.** Bob sends Sweety $400. It feels like a two-person thing: Bob and Sweety. But that money passes through at least four organisations to get there, and each one has a precise name and a precise job. Think it's just "sender and receiver" and every message that moves the money will read like it's full of strangers.
+> **The problem first.** Bob sends Sweety $400. It feels like a two-person thing: Bob and Sweety. The transfer may involve both customers’ banks, a shared system, and sometimes other banks. Start by finding the roles, then count the institutions on the actual route. Think it's just "sender and receiver" and every message that moves the money will read like it's full of strangers.
 
 You already know a payment is an instruction that edits two ledgers. So here's the question that gives you the cast: whose ledgers, and who's allowed to edit them? Let's reason it out rather than memorise a list.
 
@@ -94,6 +94,6 @@ This cast is the bridge from fundamentals into the real messages:
 
 You can take any payment and name everyone in it by role: debtor and creditor, their two agents, any intermediaries between, and the systems and scheme underneath. And you'll spot those same roles the instant you open a real message, because the message is built out of exactly this cast. That recognition is the bridge from *fundamentals* to the *architecture* and *messages* the rest of the Library is built on.
 
-{{check:Who are the two end parties in a typical payment?|The debtor (payer) and the creditor (payee)|The two banks in the middle|The clearing house and the central bank}}
+{{check:Bob and Sweety use the same bank. Which roles can one institution perform in this example?|The same institution can serve both customers. Another bank is only needed if the route requires one.|A separate correspondent must still hold Sweety’s account.|The business roles disappear because there is one institution.}}
 
 {{check:What does an intermediary (correspondent) bank do?|It bridges two banks that have no direct relationship|It holds the payment until both end parties confirm|It sets the exchange rate for the whole market}}

@@ -53,6 +53,8 @@ No. The hub's strength — running many steps in careful order — is exactly th
 That engine is the **switch**, and it's the next article. The hub and the switch are two answers to two different questions: *route this correctly* versus *route this instantly.*
 {{/think}}
 
+In this example the hub can choose an eligible batch route for scheduled payroll and a faster supported route for an urgent supplier credit. If the faster route is unavailable or misses a cutoff, the next action may be a different eligible route or an exception for review. Individual banks divide this work differently.
+
 ## Door, brain, road
 
 Three words from this level blur together, so pin them with one sentence:
@@ -93,6 +95,6 @@ The hub is the middle of the bank, between the door and the road:
 
 You can explain why a modern bank funnels all its payments through one central engine instead of a pile of silos, and what that engine does: route each payment to the right system, run it through the checks and conversions it needs, in the right order, and dispatch it — all while holding one trusted record of everything in flight. And you can keep the gateway, the hub, and the payment system cleanly apart as door, brain, and road.
 
-{{check:Why do banks build a payment hub?|One central brain for all payment flows, instead of a silo per channel and scheme|To hold customer deposits in a single place|Because regulators require a separate system per country}}
+{{check:A scheduled payroll file and an urgent supplier transfer arrive at the hub. Both are valid. What should it evaluate before routing?|Urgency, eligibility, cutoff, liquidity, and supported routes for each instruction.|Which instruction arrived last, then route both the same way.|Only whether the receiving account number has the right length.}}
 
 {{check:What problem do per-scheme silos create that a hub solves?|The same logic is duplicated and drifts apart — every change must be made many times over|Silos process payments too quickly to monitor|Silos cannot connect to a network}}

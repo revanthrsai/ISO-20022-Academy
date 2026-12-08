@@ -33,6 +33,6 @@ Maya changes her direct deposit from checking to savings. The batch is still pay
 The entry’s transaction code changes from 22 to 32. PPD and 220 still describe the batch.
 {{/think}}
 
-{{check:Which code tells you the batch contains credits only?|220|PPD|22}}
+{{check:A batch is marked service class 220 and contains a live checking debit. What should the reviewer investigate?|The entry direction conflicts with the credits-only batch classification.|The SEC code always overrides the batch classification.|A checking debit is a credit because its account type is checking.}}
 
 [Source: Nacha’s ACH File Details](https://achdevguide.nacha.org/ach-file-details)

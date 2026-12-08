@@ -1,10 +1,10 @@
 ---
-title: "The End of MT: The Weekend the Old Language Retired"
+title: "Swift’s 2025 Cutover: What Changed for Cross-Border Payment Instructions"
 level: 200
 category: Architecture
 num: 209
 track: deep-dive
-summary: "On 22 November 2025, after a two-decade goodbye, the MT payment messages stopped being accepted for cross-border payments. What changed that weekend, what didn't, and why 'the migration is done' is only half true."
+summary: "Learn which Swift FI-to-FI payment instructions moved to ISO 20022 in November 2025, what contingency conversion does, and why richer data can still be lost."
 minutes: 6
 updated: 2026-07-13
 tags: [mt, mx, migration, coexistence, swift, deadline]
@@ -40,7 +40,7 @@ Precision matters, because "MT is dead" is a headline, not a fact. What ended wa
 
 What did *not* end: MT messages outside the payments scope, some reporting flows whose coexistence was deliberately extended, and everything happening *inside* banks — which is where the second half of this story lives.
 
-{{flow:Two decades in one line|2004 ~ ISO 20022 published, the successor exists|-> 19 years|March 2023 ~ coexistence begins, both languages legal|-> 32 months|November 2025 ~ MT retired for cross-border payments|-> next|Postal address migration ~ Swift postponed the original November 2026 cutover}}
+{{flow:Two decades in one line|2004 ~ ISO 20022 published, the successor exists|-> 19 years|March 2023 ~ coexistence begins, both languages legal|-> 32 months|November 2025 ~ Swift ends coexistence for in-scope FI-to-FI instructions|-> next|Postal address migration ~ Swift postponed the original November 2026 cutover}}
 
 ## Done on the wire, not done in the basement
 
@@ -90,6 +90,6 @@ The retirement is one milestone on a longer road:
 {{embed:article:207-cbpr-and-hvps|The rulebook that governed the retirement: CBPR+}}
 {{embed:article:601-remittance-information|What truncation destroys: the payment's own paperwork}}
 
-{{check:What exactly ended on 22 November 2025?|Acceptance of in-scope MT payment and cash messages for cross-border payments|All use of MT messages anywhere, including inside banks|The ISO 20022 standard itself, replaced by a newer version}}
+{{check:An eligible bank submits an MT payment instruction for contingency conversion after the cutover. What can the receiver expect for the in-scope instruction?|An ISO 20022 instruction produced through conversion, subject to the service’s contingency terms.|An MT instruction delivered unchanged because the sender used FIN.|A guarantee that the converted instruction contains every richer ISO data element.}}
 {{check:Which ISO 20022 message replaced the MT103?|pacs.008|camt.053|pain.002}}
 {{check:A bank translates MX to MT at its network edge and back again. What does it lose?|The rich structured data that MT fields are too small to hold|Its Swift connection|Nothing, translation is lossless by design}}

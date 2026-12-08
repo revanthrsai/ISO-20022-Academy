@@ -63,6 +63,7 @@ function mapHref(spec) {
     if (kind === 'article' && arg) return `/library/${arg}/`;
     if (kind === 'page' && arg) return `/${arg}/`;
     if (kind === 'ach' && (arg === 'explorer' || arg === 'iso-bridge')) return `/payment-rails/ach/${arg}/`;
+    if (kind === 'workshop' && /^[a-z0-9-]+$/.test(arg || '')) return `/workshop/${arg}/`;
     if (kind === 'explorer') return `/playground/`;
     if (kind === 'playground') return `/playground/`;
     return `/library/`;

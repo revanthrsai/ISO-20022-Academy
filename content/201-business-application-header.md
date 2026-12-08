@@ -23,12 +23,12 @@ You're a router in the middle of the network. Messages pour through you all day,
 
 The catch: all four are buried deep inside a big, structured payment body. Reading the whole payload, at every hop, just to forward the thing, would grind the network to a halt. So what do you do?
 {{reveal}}
-You do what the postal service worked out centuries ago: put the addressing on the *outside*. A small, standard envelope in front of every message — from, to, a tracking number, and what class of mail it is. You read the envelope, stamp it, forward it, and never open the letter. The expensive job of reading the contents is left to the one place that actually acts on it: the destination.
+You do what the postal service worked out centuries ago: put the addressing on the *outside*. A small, standard envelope for messages on a service that uses it — from, to, a tracking number, and what class of mail it is. You read the envelope, stamp it, forward it, and never open the letter. The expensive job of reading the contents is left to the one place that actually acts on it: the destination.
 
 In ISO 20022 that envelope is the **Business Application Header** — `head.001`, the BAH for short.
 {{/think}}
 
-So picture the payment itself — the `pacs.008`, the `pain.001`, the `camt.053` — as the **letter**: rich, structured, sometimes long. The BAH is the **envelope** around it. The whole point is one line: *the address is not the message.* Keep them apart and every box in the middle does far less work.
+So picture the payment itself — the `pacs.008`, the `pain.001`, the `camt.053` — as the **letter**: rich, structured, sometimes long. A service can require the BAH, whose XML root is `AppHdr`, alongside the business `Document`. Other services use a different envelope or transport metadata. The applicable usage guideline tells you which layout to expect. The whole point is one line: *the address is not the message.* Keep them apart and every box in the middle does far less work.
 
 ## What the envelope carries
 
@@ -61,6 +61,8 @@ Notice what's *not* here: no amount, no debtor, no creditor. Those live in the l
 ```
 
 Everything a network needs is right on the surface. `Fr` is Bob's bank in Dubai, `To` is Sweety's bank in Bangalore, `MsgDefIdr` says it's a version-08 pacs.008 before a single line of the payment is parsed, and `BizSvc` says "apply the CBPR+ cross-border rulebook."
+
+In a service that sends both parts, `AppHdr/MsgDefIdr` identifies the business message definition. The payment content is in `Document`, such as `Document/FIToFICstmrCdtTrf` for `pacs.008`. Those paths describe their roles. The transport or business envelope determines how the two XML parts are packaged.
 
 ## Why the version-on-the-outside is the clever bit
 
@@ -99,7 +101,7 @@ The envelope is where routing and identity live, just ahead of the message:
 {{/aside}}
 
 {{aside:ref|Reference card}}
-- **BAH (`head.001`)** = the envelope around every ISO 20022 message. Routing + identity, no money.
+- **BAH (`head.001`)** = an ISO-defined header used where the service calls for it. Routing + identity, no money.
 - **Core fields:** `Fr`, `To`, `BizMsgIdr` (this message's id), `MsgDefIdr` (which message + version), `CreDt`, `BizSvc` (which rulebook).
 - **Two jobs off the envelope alone:** route (`To`) and pre-validate (`MsgDefIdr`).
 - **Don't confuse:** `BizMsgIdr` (envelope, per-hop) vs `EndToEndId`/`UETR` (inside, whole-journey).
@@ -112,6 +114,8 @@ The envelope is where routing and identity live, just ahead of the message:
 
 You can explain what the Business Application Header (`head.001`) is and why it rides separately from the body — so a network can route and pre-validate without parsing the payload. You can name its core fields and say what each does, tell the header's own `BizMsgIdr` apart from the `EndToEndId`/`UETR` inside the payment, and explain how the BAH replaced the fixed, network-bound MT header with one extensible envelope for the whole standard.
 
-{{check:What job does the envelope around each payment do?|It says who sends it, who receives it, and what's inside — before anything is opened|It carries the settlement amount|It replaces the payment instruction entirely}}
+{{check:You receive AppHdr and Document together. Where do you look for MsgDefIdr, and how do you know whether another service requires it?|Read AppHdr and check the other service’s usage guideline.|Read the amount element, and assume all ISO services use the same header.|Read the creditor address, which determines every transport envelope.}}
 
 {{check:Why separate the envelope from the letter?|Routing systems can direct the traffic without parsing the full contents|The envelope doubles as a legal contract|Envelopes are encrypted and letters are not}}
+
+[ISO 20022 Business Application Header](https://www.iso20022.org/business-application-header-bah)

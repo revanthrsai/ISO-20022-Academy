@@ -55,7 +55,7 @@ A reject is never its own message — it's a **status** inside the status report
 </FIToFIPmtStsRpt>
 ```
 
-Notice there's no amount being returned — only a status and a reason. The `OrgnlEndToEndId` (`BOB-INV0042`) and `OrgnlUETR` point straight back at the payment being rejected, the same references that threaded the pain.001 → pacs.008 chain. That's how the rejection finds its way home to the exact instruction that caused it. The fix is the simplest in Level 400: the sender corrects the problem and resubmits as a brand-new payment with a new id. The old one simply never happened.
+Notice there's no amount being returned — only a status and a reason. The `OrgnlEndToEndId` (`BOB-INV0042`) and `OrgnlUETR` point straight back at the payment being rejected, the same references that threaded the pain.001 → pacs.008 chain. That's how the rejection finds its way home to the exact instruction that caused it. Before resubmitting, confirm the scope and outcome of the reject, correct the cause, and follow the service’s reinitiation and duplicate-handling procedure.
 
 ## The question that separates a reject from everything else
 
@@ -72,7 +72,7 @@ Always *no*. A reject happened *before* settlement, so there was never any money
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
-A reject rides in a `pain.002` (to the customer) or `pacs.002` (between banks) as `TxSts` = `RJCT`, always with a `StsRsnInf` reason code (`AC04` account closed, `AM04` insufficient funds, `RR04` regulatory…). It ties back to the dead payment via `OrgnlEndToEndId`/`OrgnlUETR` — so your handler matches the rejection to the original by reference, never by re-parsing.
+A reject rides in a `pain.002` (to the customer) or `pacs.002` (between banks) as `TxSts` = `RJCT`, with a `StsRsnInf` reason code where the profile requires or supplies one (`AC04` account closed, `AM04` insufficient funds, `RR04` regulatory…). It ties back to the dead payment via `OrgnlEndToEndId`/`OrgnlUETR` — so your handler matches the rejection to the original by reference, never by re-parsing.
 {{/aside}}
 
 {{aside:breaks|Where it breaks}}
@@ -92,8 +92,8 @@ The first and cheapest exception:
 {{aside:ref|Reference card}}
 - **Reject** = failure *before* settlement. No money moved, nothing comes back.
 - **Carried as a status:** `pain.002` (to customer) / `pacs.002` (between banks), `TxSts` = `RJCT`.
-- **Always carries a reason code** (`AC04`, `AM04`, `RR04`, …) and the `Orgnl*` references.
-- **Resolution:** sender fixes and resubmits as a new payment. The old one never happened.
+- **Where supplied, read the reason code** (`AC04`, `AM04`, `RR04`, …) and the `Orgnl*` references.
+- **Resolution:** confirm the original status and apply the service’s rules before retrying.
 - **The test:** "has it settled?" → no → reject → nothing to return.
 {{/aside}}
 
@@ -104,6 +104,6 @@ The first and cheapest exception:
 
 You can tell a reject from the other three exceptions by the single question *has it settled yet?*, name the message that carries it (pain.002 to the customer, pacs.002 between banks), read the `RJCT` status and its reason code, point to the `OrgnlEndToEndId` that ties a rejection back to the payment it killed, and explain why a reject is the only Level 400 exception that never sends money back.
 
-{{check:What is a reject?|A payment turned away before settlement — no money has moved|Money sent back after it settled|A customer cancelling a subscription}}
+{{check:A status report marks one transaction RJCT before settlement in this service. Other transactions are still pending. What can you tell payroll?|This transaction was rejected. Check the reason and the service procedure before retrying it.|The entire payroll file was returned.|All other transactions have settled because only one is rejected.}}
 
 {{check:What should a reject always carry?|A reason code that says exactly why it was refused|The sender's current account balance|An automatic replacement payment}}

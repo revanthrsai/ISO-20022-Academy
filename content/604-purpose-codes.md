@@ -3,7 +3,7 @@ title: "Purpose Codes: Telling the System Why"
 level: 600
 category: Field Guides
 num: 604
-summary: "SALA means salary. DIVD means dividend. Four letters that decide how a payment is processed, taxed, screened, and reported — and one of the easiest fields to get quietly wrong."
+summary: "Separate payment purpose, category purpose, and remittance information. Then check which codes the selected service requires or supports."
 minutes: 6
 updated: 2026-12-06
 tags: [purpose codes, purp, ctgypurp, external code sets, compliance]
@@ -71,6 +71,8 @@ The field that says why — and the end of the Library:
 - The same external-code machinery, pointed at failure → {{link:article:408-reason-codes|reason codes}}.
 {{/aside}}
 
+For payroll, an applicable profile may support a salary category for handling the instruction. For a supplier credit, a permitted purpose code can describe the business reason and a separate invoice reference can support reconciliation. Check which fields the selected service supports, whose processing they affect, and which external or local code set applies.
+
 ## Finish Invoice 0042
 
 {{think}}
@@ -90,6 +92,6 @@ Check the payment’s status separately from its data. Confirm what settled and 
 {{embed:article:302-pain-001|Where the customer sets it: pain.001 field by field}}
 {{embed:article:502-payroll|CtgyPurp doing real work: the payroll batch}}
 
-{{check:What is the difference between Purp and CtgyPurp?|Purp is the fine-grained reason read at the far end; CtgyPurp is a high-level category that can trigger special processing by banks in the chain|They are interchangeable synonyms|CtgyPurp is mandatory and Purp is deprecated}}
+{{check:A bank uses a processing category for payroll. The receiver also needs a business-reason code and an invoice reference. Where do those belong when the profile supports them?|Category purpose for the processing category, purpose for the reason, and remittance for the invoice reference.|Put all three in the purpose field because payroll is the common theme.|Use the invoice reference as the category purpose.}}
 {{check:Where does the purpose code list live?|In an external code set maintained outside the message schemas, so codes can change without changing messages|Hard-coded into the pacs.008 schema|Each bank invents its own list}}
 {{check:A payment into a purpose-code-mandatory corridor arrives without one. What happens?|It can be rejected or held until the code is supplied|Nothing, purpose codes are always optional|The receiving bank invents a code on the sender's behalf}}

@@ -25,6 +25,6 @@ A file acknowledgment and a returned entry answer different questions. The ackno
 
 An insufficient-funds return tells the utility why this collection came back. It does not by itself authorize another attempt. Before any reinitiation, check the applicable rules, authorization, and the bank’s policy.
 
-{{check:Who normally sends the R01 return in this example?|Maya’s RDFI|The utility as a reversal|Maya by editing the original ACH file}}
+{{check:The original debit settled and the RDFI sent R01 referencing its original trace. Which tells the originating side what happened to that entry?|The return linked by the original trace, with the insufficient-funds reason.|The initial batch acknowledgment, which already proved the debit posted.|The original debit entry without its return evidence.}}
 
 [Source: Nacha’s ACH Developer Guide](https://achdevguide.nacha.org/index.php/how-ach-works)

@@ -46,6 +46,8 @@ Two messages, one payment. What stops them drifting apart is the **shared `UETR`
 
 Somewhere along the chain, dirhams become rupees. **FX** happens at the bank holding both currencies (usually a correspondent, sometimes Sweety's bank), and the message records it explicitly: the *instructed amount* (what Bob sent, AED), the *exchange rate*, and the *settlement amount* (what arrives, INR). Charges get deducted somewhere too, recorded in the charge information so everyone sees who paid the cost of the crossing.
 
+This is a **cover-method** example. The customer instruction and the funding leg travel on separate paths. In a serial flow, the customer transfer instruction passes along the chain and is handled on each successive leg according to the route. Correspondent involvement alone does not identify the method. See {{link:article:312-pacs-009-cover|serial versus cover}}.
+
 ## The flow, end to end
 
 1. **pain.001** — Bob instructs his bank, in dirhams, ref `BOB-INV0042`, beneficiary Sweety in India.
@@ -97,6 +99,6 @@ A border on top of the base case:
 
 You can walk a cross-border payment through correspondent banks, explain why intermediaries appear, tell the customer leg (pacs.008) from the cover leg (pacs.009 COV), see where FX turns one currency into another, and follow the shared `UETR` that reconciles the two legs. You can see that cross-border is the domestic transfer plus a chain, and that the `EndToEndId` survives the whole crossing, keeping it one payment from Dubai to Bangalore.
 
-{{check:Why do cross-border payments often pass through correspondent banks?|The sender's and receiver's banks may hold no direct relationship or shared currency accounts|International law requires at least three banks|To deliberately slow payments down for security}}
+{{check:A bank receives a customer instruction directly, while the funding arrives through correspondents. How should it correlate the two?|Match the underlying customer payment and cover according to the service’s reference rules before treating the funding as accounted for.|Assume the two messages represent two independent invoice payments.|Use only the first correspondent’s name as the correlation key.}}
 
 {{check:What lets a cross-border payment be tracked across every hop?|A globally unique end-to-end reference that every bank preserves|A paper trail posted between the banks|The exchange-rate stamp on the funds}}

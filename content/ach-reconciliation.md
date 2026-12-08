@@ -24,10 +24,12 @@ status: published
 
 Keep the $4,000 as the total of the forward instructions. Record a later return as a separate event linked to the affected entry. Reconciliation should explain how the forward entries and subsequent events reconcile with the applicable books and statements. Do not change the original file retroactively.
 
+Try this evidence packet. The acknowledgment identifies file PR-0042; the operator report shows the matching settlement total; the account record contains Maya’s credit; a return cites Jordan’s original trace. There is no matching report or return for Sam. Match the records by their respective scope before checking the answer. Sam’s outcome is still unconfirmed at the customer level.
+
 ## Missing evidence is a useful result
 
 A matching total can hide a duplicate and a missing entry of the same amount. Use item identifiers and the appropriate date, source, and amount to resolve differences before assuming the file or a later report provides the whole picture.
 
-{{check:A return arrives after the original payroll file settled. How should the reconciliation represent it?|As a new event linked back to the original entry|By rewriting the original file total|By deleting the original trace from the records}}
+{{check:A file receipt and settlement total match. One employee has no matching posting evidence or return. What is that employee’s outcome?|Unconfirmed at the customer level. Keep the settled file evidence and investigate the missing item evidence.|Posted, because every settled file proves every credit is visible.|Returned, because lack of a posting is itself a return.}}
 
 [Source and further reading](https://www.frbservices.org/resources/resource-centers/business-banking-toolbox/small-to-medium-business-customers/ach-services-small-medium-customers/)

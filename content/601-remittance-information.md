@@ -3,7 +3,7 @@ title: "Remittance Information: The Invoice Inside the Payment"
 level: 600
 category: Field Guides
 num: 602
-summary: "The field that says WHY money moved — the closest thing ISO 20022 has to a reason for existing. Get it right and reconciliation is automatic; get it wrong and a human types it in by hand."
+summary: "Read invoice references in structured remittance data and see what can be lost when a payment crosses formats or services."
 minutes: 8
 updated: 2026-07-13
 tags: [remittance, structured data, rmtinf, reconciliation]
@@ -26,7 +26,7 @@ What would you put in the message so the supplier's ERP matches the payment to t
 Two moves:
 
 - **Structure it.** Instead of one free-text line, give the reference a named, machine-readable home — a *structured* block (`Strd`) carrying the creditor's own reference, the document number, its date, the amount applied. Now matching is a **lookup**, not a judgement call.
-- **Freeze it in transit.** Nobody in the chain may rewrite it. Remittance information is a **passenger** — carried untouched from the payer's accounting system all the way into the receiver's.
+- **Preserve the business reference.** Pass the information through as required by the applicable profile. If a conversion cannot carry the detail, surface what would be lost and use an agreed format or advice channel.
 
 Get those two and the receipt books itself. Miss them and it creates work.
 {{/think}}
@@ -35,7 +35,7 @@ Get those two and the receipt books itself. Miss them and it creates work.
 
 Open a `pacs.008` or `pain.001` and `RmtInf` offers a choice: **`Ustrd`** (unstructured — a free-text line, the old MT field 70, everything from `INVOICE 4471` to `THX FOR LUNCH`, which machines can't reliably parse, so humans do), or **`Strd`** (structured — the same facts in named elements). Inside `Strd`, the workhorses are **`CdtrRefInf`** (the creditor's reference, often an ISO 11649 code starting `RF` with a built-in check digit — the supplier prints it on the invoice, the payer sends it back unchanged, matching becomes a lookup) and **`RfrdDocInf` + `RfrdDocAmt`** (the referred document: *"this pays invoice `INV-2026-4471`, dated 3 June, ₹8,40,000 applied, ₹16,800 discount"*). One payment can list several documents — which is how a single transfer settles five invoices and short-pays a sixth *with the reason attached*. Free text collapses all that into `PART PAYMENT VARIOUS`; structure keeps it.
 
-{{flow:How the invoice reference travels|Payer ~ copies the RF reference from the invoice|-> pain.001|Payer's bank ~ carries RmtInf untouched|-> pacs.008|Supplier's bank ~ delivers it with the credit|-> camt.054|Supplier's ERP ~ matches and closes the invoice automatically}}
+{{flow:How an invoice reference can travel|Payer ~ copies the reference from the invoice|-> pain.001|Payer’s bank ~ maps it under the agreed profile|-> pacs.008|Supplier’s bank ~ reports it when the service carries it|-> camt.054|Supplier’s accounting system ~ matches it against open invoices}}
 
 When people say ISO 20022 brings "rich, structured data," this field is what they mean. Matched automatically, a receipt costs effectively nothing and the invoice closes the moment the `camt.054` lands; matched by hand, it costs minutes, arrives a day late, and occasionally lands on the wrong account and becomes a dispute. Multiply by 4,000 a month and the free-text blob isn't a formatting preference — it's headcount.
 
@@ -77,7 +77,7 @@ The passenger and its vehicles:
 {{aside:ref|Reference card}}
 - **`RmtInf`** = why the money moved. `Ustrd` (free text, human) vs `Strd` (structured, machine-matchable).
 - **In `Strd`:** `CdtrRefInf` (the `RF…` creditor reference) + `RfrdDocInf`/`RfrdDocAmt` (per-invoice, repeatable).
-- **It's a passenger:** carried unchanged; no agent may rewrite it.
+- **Preserve the reference where the route supports it.** Check the mapping, field limits, and reporting agreement before promising that every detail survives.
 - **Rides** pain.001 → pacs.008 → camt.054 → camt.053. Same passenger, four vehicles.
 - **"Settled" ≠ "reconcilable":** losing `Strd` loses the meaning, not the money.
 {{/aside}}
@@ -85,6 +85,6 @@ The passenger and its vehicles:
 {{embed:explorer:PACS.008|See where RmtInf sits inside a live pacs.008}}
 {{embed:article:303-camt-family|How the camt family delivers it to the receiver}}
 
-{{check:What does structured remittance information eliminate?|Manual matching of payments to invoices|The need for a creditor reference|FX conversion costs}}
-{{check:Who is allowed to alter RmtInf on its way through the chain?|No one — agents must pass it on unchanged|Each bank may rewrite it into its own format|Only the payer's bank may shorten it}}
+{{check:Sweety receives one credit that covers two invoices. Which field should preserve the invoice references for matching?|Use the agreed remittance information structure for the two invoice references.|Use the code for payment purpose as the sole invoice identifier.|Rely on the settlement date to identify both invoices automatically.}}
+{{check:A conversion keeps only part of an invoice reference. The funds settle. What still needs checking?|Whether the beneficiary’s reporting preserves enough information to match the invoice.|Whether to resend the money immediately.|Whether a purpose code can be treated as the original invoice number.}}
 {{check:A payment settles but its Strd block was dropped at a conversion hop. What was actually lost?|The business meaning — which invoices the money pays|The money itself|The debtor's consent to pay}}

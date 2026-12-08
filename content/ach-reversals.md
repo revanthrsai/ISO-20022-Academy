@@ -30,6 +30,6 @@ Maya’s original payroll credit was $1,200. In this exercise the original is el
 Use a reversing debit for the original erroneous credit and handle the intended $120 separately under the applicable process. The difference is useful for mental arithmetic, but it is not the amount of the reversing entry.
 {{/think}}
 
-{{check:Which phrase describes the direction of the reversal of an original debit?|Reversing credit|Another debit to the receiver|No direction because the original is simply deleted}}
+{{check:The employer cannot fund its original credits. Is this the same situation as an eligible duplicate?|No. Verify a permitted correction reason. A funding shortage does not make the original credit an eligible erroneous entry.|Yes. Any inconvenient expense can be reversed in the banking window.|Yes, provided the reversing debit uses a different employee account.}}
 
 [Source: Nacha’s reversal guidance](https://www.nacha.org/rules/reversals-and-enforcement)

@@ -24,7 +24,7 @@ status: published
 
 First match the return to the original trace and the originating business event. Then confirm the account type, actual reason, and relevant dates. The reported code is a starting point for investigation. The rules for deadlines, documentation and any reinitiation depend on the entry and circumstances. A retry can make an unresolved authorization or account problem worse.
 
-{{check:A consumer recognizes the utility and gave permission, but says the debit exceeded the agreed amount. Which category should you investigate?|R11, an issue with the terms of an authorization|R01, insufficient funds|R02, account closed}}
+{{check:The consumer recognizes the merchant and authorized a $50 debit, but $500 was debited. Which evidence is needed?|Compare the entry to the agreed terms and investigate the applicable terms-of-authorization return category.|Treat it as an account-closed return because the amount differs.|Assume any amount is authorized because the merchant is recognized.}}
 
 [Sources for originators](https://www.nacha.org/content/ach-risk-management)
 

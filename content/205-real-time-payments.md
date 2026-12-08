@@ -7,7 +7,7 @@ minutes: 8
 updated: 2026-07-13
 tags: [real-time payments, instant, irrevocable, push, 24x7]
 related: [103-payment-lifecycle, 102-clearing-and-settlement, 201-payment-systems]
-earnedSkill: "Define a real-time payment by its four traits (fast, always-on, final, push), trace how they compress the lifecycle into one burst, and see why finality makes the Exceptions level matter more, not less."
+earnedSkill: "Distinguish instant customer availability from interbank settlement, and explain the liquidity and operational implications of a 24/7 service."
 num: 206
 track: deep-dive
 status: published
@@ -24,11 +24,11 @@ Here's your classic setup: payments clear in batches, settle later, and the syst
 
 Work out what that one sentence forces you to change about the machinery — and what brand-new risk you've just signed up for.
 {{reveal}}
-Four things fall out, and they always travel together:
+Here are four design dimensions to check against the particular service:
 
 - **Speed.** No batch to wait for. Validate, clear, and settle in one burst of seconds.
-- **Always-on.** The system never closes — no overnight window, no weekend. That means managing liquidity and operations 24/7, with no quiet period to catch up or reconcile in.
-- **Finality.** It's irreversible the instant it lands. The whole point was to remove the wait, so there's no comfortable window to reverse it.
+- **Availability.** This example service accepts customer payments around the clock. Check its service hours and outage procedures.
+- **Finality.** Find the event at which the service’s settlement rules discharge the obligation. An eligible remedy can be a separate transaction.
 - **Push.** The payer *sends* value out; nobody reaches in and pulls it.
 
 And the risk you just created: you removed the "we'll reverse it tomorrow" safety net. A payment sent in error, or one a victim was tricked into sending, is now genuinely hard to get back.
@@ -36,9 +36,9 @@ And the risk you just created: you removed the "we'll reverse it tomorrow" safet
 
 That's the whole article in one gate. The rest just walks each consequence.
 
-## The four traits, and why all four
+## What the customer sees and what the service settles
 
-A real-time payment is more than a fast ordinary one. **Speed** is the headline — seconds from confirm to usable funds. **Always-on** is the one people forget, and it's a genuinely hard engineering promise: continuous settlement with no downtime to reconcile in. **Finality** is the trait with the sharpest edges — once Sweety has the money, it's hers, full stop. And **push** keeps them clean and certain: the payer initiates, value flows outward, nothing gets pulled. Because they're so fast and so final, pushed payments are also a favourite target for fraud — a pushed payment can't easily be clawed back.
+Sweety needs usable funds within seconds. Her bank needs to know what supports that promise, such as settlement of the individual payment or prefunded positions that support immediate customer credit. This example is a payer-initiated credit transfer. Check the service’s authorization, availability, and recovery rules before applying it to other instant flows.
 
 ## How real-time rewrites the lifecycle
 
@@ -63,7 +63,7 @@ Speed and finality are a gift to honest payers and a headache for everyone fight
 Which is precisely why the **Exceptions** level later in the Library exists, and matters *more* in a real-time world, not less. When you can't undo a settled payment, you need a disciplined, structured way for one bank to *ask* another to send it back: recalls, returns, investigations. Real-time payments don't remove the need to fix mistakes. They make the polite, well-defined way of asking the *only* way.
 
 {{aside:model|The mental model}}
-**Real-time = fast + always-on + final + push, and all four travel together.** They compress the five lifecycle stages into a single few-second burst, which means messages must be flawless on the first pass — and they shove the risk to the front, because there's no reversal window at the back.
+**Separate availability, posting, and settlement.** Fast customer credit does not establish the interbank settlement method. Use the service’s rules and evidence for each.
 {{/aside}}
 
 {{aside:chair|From the engineer's chair}}
@@ -83,7 +83,7 @@ Real-time is where this level's pieces meet, and where the next one begins:
 {{/aside}}
 
 {{aside:ref|Reference card}}
-- **Real-time = fast + always-on + final + push.** All four, together.
+- **Compare speed, service hours, initiation, and settlement separately.**
 - **Lifecycle:** validation, clearing, settlement fire in one few-second burst — so messages must be right first time.
 - **Customer instant, interbank engineered:** the payee's bank credits on the guarantee; banks settle real-time or netted-with-prefunding underneath.
 - **Still rides the road network** — a real-time rail is a kind of system, not a replacement.
@@ -92,8 +92,8 @@ Real-time is where this level's pieces meet, and where the next one begins:
 
 ## So what can you do now?
 
-You can define a real-time payment by the four traits that always travel together — fast, always-on, final, push — not just "quick." You can explain how they compress the five lifecycle stages into one few-second burst, why that demands flawless messages, and how banks square an instant customer experience with the slower reality of interbank settlement. And you can see the catch clearly: finality is what makes these rails powerful and what makes the Exceptions level essential. With that, you've walked the whole Architecture level — from the shared roads, through a bank's door, brain, and split-second router, to the instant rails reshaping all of it.
+You can assess whether a payment was available to the recipient quickly, how settlement occurred, and what the applicable service permits if the payment went wrong.
 
-{{check:What makes a payment "real-time"?|It clears and settles in seconds, any time of day, with immediate finality|It travels over the public internet instead of private networks|It skips validation to save time}}
+{{check:Sweety can use the credit immediately. What does that alone tell you about how the banks settled?|It proves customer availability in this example. Check the rail to establish its interbank settlement arrangement.|The banks necessarily settled each item individually in central-bank money.|The banks necessarily wait to settle at the end of the day.}}
 
 {{check:What operational challenge do 24/7 instant rails create for banks?|Liquidity and operations must be managed around the clock, not just business hours|Payments become too small to be worth processing|Weekend payments have no legal standing}}

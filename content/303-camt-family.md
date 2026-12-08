@@ -111,7 +111,7 @@ Reporting closes the loop the earlier families opened:
 
 You can explain what the camt family is for (reporting, not moving), tell camt.053 (end-of-day statement) from camt.052 (intraday) from camt.054 (single-entry notification), say which legacy MT messages each replaced, and place reporting at its proper spot in the life of a payment — the step that finally closes the loop.
 
-{{check:What is the camt family for?|Cash management — statements, intraday reports, notifications, and cancellation requests|Initiating customer payments|Settling between central banks}}
+{{check:Treasury needs an intraday balance view, operations needs a credit notification, and accounting needs a statement. Which reports fit where offered?|camt.052, camt.054, and camt.053 respectively.|camt.054, camt.053, and camt.052 respectively.|camt.053 supplies all three at the instant each payment posts.}}
 
 {{embed:article:311-camt-053-reconciliation|Now use one: camt.053 reconciliation, line by line}}
 

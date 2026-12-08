@@ -31,7 +31,7 @@ An ACH entry carries fields suited to its network. A mapping needs to say what h
 
 A bank can provide customers with an ISO 20022 view of ACH outcomes. Nacha’s mapping guides cover debit initiation with **pain.008** and mappings from ACH reject/return information to **pain.002** and **camt.053**. The bank’s offered profile determines what the customer actually receives.
 
-{{check:Who gives the generated ACH entry its ACH trace number?|The originating side as part of ACH file preparation|The original invoice itself|The supplier’s XML parser}}
+{{check:The source pain.001 has an EndToEndId. The ACH entry has a trace number. How can staff connect them?|Keep a correlation under the bank’s profile; the ACH trace is assigned for the entry.|Copy the EndToEndId into the trace field as a universal mapping.|Assume a matching invoice amount identifies the entry uniquely.}}
 
 {{embed:ach:iso-bridge}}
 

@@ -127,6 +127,13 @@ const Articles = (function () {
             const page = arg === 'explorer' ? 'ach-explorer' : 'ach-bridge';
             return { onclick: `navigate('${page}')`, kicker: 'U.S. ACH', title, sub: 'Open the interactive example.' };
         }
+        if (kind === 'workshop' && /^[a-z0-9-]+$/.test(arg || '')) {
+            const workshop = window.WORKSHOPS?.LIST.find(item => item.id === arg && item.ready);
+            if (workshop) return {
+                onclick: `openWorkshop('${arg}')`, kicker: 'Workshop',
+                title: esc(workshop.title), sub: esc(workshop.blurb)
+            };
+        }
         return null;
     }
 

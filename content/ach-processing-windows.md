@@ -23,10 +23,12 @@ status: published
 
 The bank’s cutoff for its customer can be earlier than its operator’s cutoff. Same Day ACH has processing windows and eligibility conditions. A future-dated entry, a missed deadline, or an ineligible entry changes the result.
 
+**Practice schedule.** On an illustrative Tuesday, the bank’s customer intake cutoff is 1:30 p.m. ET and its eligible operator window closes at 2:00 p.m. ET. A second operator window closes at 4:00 p.m. ET. The customer uploads at 1:45 p.m. ET with Tuesday as the effective date. Can the customer promise Tuesday settlement? No. The bank’s first customer cutoff was missed, and the second operator window helps only if the bank can still submit eligible entries into it.
+
 ## Read the schedule with a real question
 
 Before promising a date, identify the bank’s intake cutoff, which operator and window apply, and the effective date and eligibility of the actual entry. Use the published schedule for the particular service and check the time zone and banking day. The [FedACH SameDay service](https://www.frbservices.org/financial-services/fedach-services/same-day-service/) lists the eligibility conditions separately from the schedule.
 
-{{check:Does a portal saying “file accepted today” establish same-day settlement?|No. Check effective date, eligibility, and the applicable window|Yes. Acceptance triggers real-time settlement|Yes, if the file has only one batch}}
+{{check:A file was accepted before the operator cutoff but has a future effective entry date. Can you infer same-day settlement?|No. Check the requested date, eligibility, and the applicable schedule.|Yes. Operator acceptance overrides the future date.|Yes, as long as all transactions are credits.}}
 
 [Source and further reading](https://www.frbservices.org/resources/resource-centers/same-day-ach-resource-center/fedach-processing-schedule/)

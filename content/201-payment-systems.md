@@ -62,6 +62,14 @@ Almost every payment you'll study rides one of three.
 
 **Instant payment systems** are the new express lane: small payments, settled individually, around the clock, in seconds. They borrow the immediacy of an RTGS but open it to everyday, lower-value payments every day of the year. They earn their own article, {{link:article:205-real-time-payments|real-time payments}}, later in this level.
 
+| Service type | When a customer can use the funds | What to check between banks |
+| --- | --- | --- |
+| U.S. ACH | Depends on the effective date, settlement window, and availability rules | Which processing and settlement windows apply |
+| RTGS | Depends on the bank’s posting and the service’s hours | Whether the individual transfer settled gross |
+| Instant payments | Typically within seconds for eligible payments | Whether interbank settlement is real-time or supported by prefunded or other arrangements |
+
+Compare the specific services a bank can actually use.
+
 ## The cross-border catch
 
 Each of these systems is usually *domestic* — one currency, one country's rules. That's fine while Bob and Sweety bank in the same place. The moment a payment crosses a border, no single system reaches both ends.
@@ -94,8 +102,8 @@ Systems are the roads; the next articles are the buildings on them:
 
 {{aside:ref|Reference card}}
 - **Payment system** = a shared hub banks join once, instead of ~n² private links.
-- **Every system clears and settles**; the difference is *how and when* it settles.
-- **RTGS** = gross, instant, final, cash-hungry (big/urgent). **ACH** = net, batched, cheap, slower (bulk/retail). **Instant** = small, individual, 24/7.
+- **Find the arrangements.** A payment system can organize clearing, settlement, or both. Identify where each obligation is recorded and discharged.
+- **Compare dimensions.** RTGS settles individual obligations in real time during its service hours. U.S. ACH processes files in scheduled windows. An instant service aims to make funds available quickly to the customer. Check its interbank settlement design separately.
 - **Cross-border** = a chain of domestic systems joined by correspondents.
 - **Scheme** = the rule-book on top of the road (formats, timing, validity).
 {{/aside}}
@@ -104,6 +112,6 @@ Systems are the roads; the next articles are the buildings on them:
 
 You can look at any payment and drop it on the right road: large and urgent settles gross and now; routine and bulk nets and settles later; small and instant rides an always-on lane; anything crossing a border is really a chain of domestic systems joined by correspondents. And you know every road comes with a rule-book — a scheme — which is exactly why the messages later in the Library are so precise. That map of the infrastructure is the floor the rest of Architecture stands on.
 
-{{check:What separates an RTGS from an ACH?|RTGS settles each payment individually in real time; an ACH settles batches in cycles|RTGS is only for small retail payments|An ACH settles instantly; RTGS waits for end of day}}
+{{check:Employees need salaries on a planned banking day. A second payment needs immediate high-value interbank settlement. Which comparison should the bank make?|Compare the batch rail’s windows with the gross settlement service’s hours, eligibility, and liquidity needs.|Use the same batch route because both payments have a value date.|Choose the network based only on which XML messages it accepts.}}
 
 {{check:Why do high-value payments usually ride an RTGS?|Finality — each payment settles irrevocably, one by one, in central-bank money|RTGS systems are cheaper per transaction|Batches can't legally carry large amounts}}

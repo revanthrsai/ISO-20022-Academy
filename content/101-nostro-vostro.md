@@ -44,6 +44,13 @@ Whose books you're reading. That's the entire trick.
 One pot. Your bank calls it *our nostro*. The Indian bank calls it *your vostro*. Never confuse them again with a single question: **whose books am I reading?** The account lives on the *host's* books — to the host it's a vostro, to the owner it's a nostro.
 {{/think}}
 
+| View of Bank A’s USD account at Bank B | Opening | Debit | Closing |
+| --- | ---: | ---: | ---: |
+| Bank A’s nostro record | 1,000 | 400 | 600 |
+| Bank B’s vostro statement | 1,000 | 400 | 600 |
+
+These are two views of one position. If Bank A books today and its correspondent reports tomorrow, the views can differ temporarily. Match the reference and booking date before treating the difference as an error.
+
 ## Walk Bob's $400 through it
 
 Bob's bank keeps a nostro account in rupees at an Indian correspondent, topped up weeks ago. So when Bob taps "send":
@@ -83,7 +90,7 @@ The accounts are where all the earlier ideas physically land:
 - **Correspondent bank** = a bank abroad that holds an account for you and pays locally on your behalf.
 - **Nostro** = "ours" — the account we hold at another bank. **Vostro** = "yours" — the same account, seen by the host.
 - **The test:** whose books am I reading? Host's books → vostro. Owner's books → nostro.
-- **A cross-border payment** = a local payment funded by money pre-positioned in a nostro. No cash crosses.
+- **In this example**, a correspondent account funds a local leg of the cross-border payment. Other routes may use different accounts and arrangements.
 - **Settlement** = one of these accounts debited, the other credited.
 {{/aside}}
 
@@ -93,6 +100,6 @@ The accounts are where all the earlier ideas physically land:
 
 You can explain why a cross-border payment needs no cash to cross any border, what a correspondent bank is for, and the one-line test for nostro vs vostro: *whose books am I reading?* That's the floor a huge amount of cross-border payments stands on — and the last piece of groundwork before the real messages start.
 
-{{check:Your bank holds an account at a foreign bank to pay in that country. From your bank's point of view, that account is…|A nostro — our money, held with you|A vostro — your money, held with us|An escrow account held by the regulator}}
+{{check:Bank A owns an account at Bank B. Bank A records a debit today and Bank B’s statement arrives tomorrow. What do you compare first?|References, amounts, and booking times on both views of the same account.|The market exchange rate for the account currency.|Whether each bank calls the account nostro.}}
 
-{{check:Why must nostro and vostro records always reconcile?|They're two views of the same account, so any difference means an error|Regulators require identical wording in both banks' statements|They're separate pools of money that must be kept equal in size}}
+{{check:What explains a temporary difference between the bank’s nostro records and its correspondent’s statement?|A booking or reporting timing difference that you can investigate by matching references and dates.|The accounts never represent the same position.|The entire payment must be sent again immediately.}}
