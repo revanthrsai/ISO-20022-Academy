@@ -23,6 +23,12 @@ def test_health(client):
     assert client.get("/api/health").json()["ok"] is True
 
 
+def test_health_accepts_head_for_uptime_monitors(client):
+    response = client.head("/api/health")
+    assert response.status_code == 200
+    assert response.content == b""
+
+
 def test_engine_translates_and_checks_values(client):
     j = client.post("/api/translate", json={"source": PACS008, "target": "MT103"}).json()
     assert j["ok"] and j["engine"] == "rules"

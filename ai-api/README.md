@@ -7,7 +7,7 @@ reported for manual review.
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/health` | Service liveness and supported translation count |
+| `GET /api/health`, `HEAD /api/health` | Service liveness. GET includes the supported translation count. |
 | `POST /api/check` | Validate a message and identify its direct equivalent |
 | `POST /api/translate` | Translate a supported pair. Send `fix: true` to repair first |
 | `POST /api/repair` | Apply safe fixes and report unresolved findings |

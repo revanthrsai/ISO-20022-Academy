@@ -38,7 +38,7 @@ _started_at = time.time()
 _counts: dict[str, int] = defaultdict(int)
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health():
     return {"ok": True, "service": "translator", "engine": "rules", "pairs": len(engine.TRANSLATORS)}
 
