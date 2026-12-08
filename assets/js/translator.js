@@ -1,5 +1,5 @@
 // =============================================================================
-// PLAYGROUND · LIVE TRANSLATOR (rules engine + AI)
+// PLAYGROUND · LIVE TRANSLATOR (rules engine)
 // -----------------------------------------------------------------------------
 // Pick a Source format (or just paste: the Source is detected). The Destination
 // is always the Source's direct equivalent, so every result is a faithful
@@ -7,10 +7,7 @@
 //
 // Translate first checks the message (POST /api/check). If it has errors, the
 // visitor chooses: Fix, then translate, or Translate anyway.
-// Hybrid: the server's rules engine translates and fixes every message it has
-// rules for, instantly; the AI (Google ADK on Gemini) takes over only when the
-// engine can't. Every result comes back with the same checks, shown here,
-// along with which of the two did the work.
+// The rules engine translates supported messages and reports validation findings.
 //
 // Self-contained: one global `Translator`. Styles live in style.css (".tr-").
 // =============================================================================
@@ -18,8 +15,8 @@
 const Translator = (function () {
     'use strict';
 
-    // The AI API. Swap to 'http://localhost:8000' to test against a local server.
-    const AI_API = 'https://iso20022academy-ai-api.onrender.com';
+    // The Translator API. Swap to 'http://localhost:8000' to test against a local server.
+    const TRANSLATOR_API = 'https://iso20022academy-ai-api.onrender.com';
     const TIMEOUT_MS = 120000;
 
     // Every Source the Translator offers, its direct equivalent, and its sample file.
@@ -172,7 +169,7 @@ const Translator = (function () {
             +       '</span></div>'
             +     '<textarea id="tr-src" class="tr-src" spellcheck="false" autocomplete="off" aria-label="Message"'
             +       ' placeholder="Paste a pacs.008, pain.001, camt.053, MT103… message here" oninput="Translator.onInput()"></textarea>'
-            +     '<div class="tr-privacy">Don’t paste real customer data. Your message is translated on our server and never stored. Only a message the rules engine can’t handle is passed to Google Gemini.</div>'
+            +     '<div class="tr-privacy">Don’t paste real customer data. Your message is translated on our server and never stored.</div>'
             +   '</section>'
             +   '<section class="tr-pane tr-pane-out" aria-label="Result" aria-live="polite">'
             +     '<div class="tr-bar"><span class="tr-bar-title" id="tr-out-title">Translation</span><span class="tr-badge" id="tr-badge"></span></div>'
@@ -305,7 +302,7 @@ const Translator = (function () {
     function loading(what, flow) {
         setOut('<div class="tr-loading"><span class="tr-spin" aria-hidden="true"></span><div><strong>' + what + '</strong><br>'
             + 'The rules engine applies the field rules for this pair and our checks compare every value with your original. '
-            + 'Usually instant; the AI steps in only for a message the rules don’t cover. The first request can take a while if the service has been asleep.</div></div>',
+            + 'The first request can take a while if the service has been asleep.</div></div>',
             '<span class="tr-badge-pill">' + flow + '</span>', false, 'Translation');
     }
 
@@ -334,7 +331,7 @@ const Translator = (function () {
             .then(function () { setBusy(false); });
     }
 
-    // One request: the server fixes what rules can prove, then translates; the AI only for what rules can't.
+    // One request: the server fixes what rules can prove, then translates.
     function fixThenTranslate() {
         const src = readSource();
         if (src && !busy) runTranslate(src, true);
@@ -348,7 +345,7 @@ const Translator = (function () {
     function call(path, body) {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
-        return fetch(AI_API.replace(/\/+$/, '') + path, {
+        return fetch(TRANSLATOR_API.replace(/\/+$/, '') + path, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined
         }).then(function (res) {
@@ -419,7 +416,6 @@ const Translator = (function () {
     function renderTranslate(r, text, fix) {
         const bad = (r.fidelity && r.fidelity.invented && r.fidelity.invented.length) || (r.validation && !r.validation.valid)
             || (r.outputType && r.targetType && r.outputType !== r.targetType);
-        const byAI = r.engine === 'ai';
         const isSample = sampleText && text.trim() === sampleText.trim();
         let fixed = '';
         if (fix) {
@@ -435,20 +431,18 @@ const Translator = (function () {
                 + '</div>'
                 + table('Changes', ['Field', 'Before', 'After', 'Why'], ch.map(function (c) { return [c.field, c.before, c.after, c.reason]; }), true);
         }
-        const who = byAI
-            ? '<div class="tr-who is-ai"><b>Translated by the AI.</b> ' + esc(r.fallbackReason || 'The rules engine couldn’t do this one.') + '</div>'
-            : '<div class="tr-who"><b>Translated by the rules engine</b> in ' + (r.ms != null ? esc(String(r.ms)) + ' ms' : 'an instant') + ', following the published ' + esc(r.sourceType || '') + ' → ' + esc(r.targetType || '') + ' field rules.</div>';
+        const who = '<div class="tr-who"><b>Translated by the rules engine</b> in ' + (r.ms != null ? esc(String(r.ms)) + ' ms' : 'an instant') + ', following the published ' + esc(r.sourceType || '') + ' → ' + esc(r.targetType || '') + ' field rules.</div>';
         setOut(fixed + who + checksHtml(r)
             + (r.notes ? '<div class="tr-note">' + esc(r.notes) + '</div>' : '')
             + '<pre class="tr-result" id="tr-result">' + esc(r.message) + '</pre>'
             + '<div class="tr-dets">'
             + table('Carried over, checked by code', ['Kind', 'Value'], (r.carried || []).map(function (m) { return [m.kind, m.value]; }), false)
-            + table(byAI ? 'Filled in by the AI' : 'Filled in', ['Field', 'Value', 'Why'], (r.filled || []).map(function (m) { return [m.field, m.value, m.reason]; }), true)
+            + table('Filled in', ['Field', 'Value', 'Why'], (r.filled || []).map(function (m) { return [m.field, m.value, m.reason]; }), true)
             + table('Not carried over', ['Field', 'Value', 'Why'], (r.dropped || []).map(function (m) { return [m.field, m.value, m.reason]; }), true)
             + '</div>'
-            + '<div class="tr-foot">' + (byAI ? 'Written by AI' : 'Written by the rules engine') + ', checked against the ' + esc(r.sourceType || '') + ' → ' + esc(r.targetType || '') + ' rules. Verify every field before using it anywhere real. '
+            + '<div class="tr-foot">Written by the rules engine, checked against the ' + esc(r.sourceType || '') + ' → ' + esc(r.targetType || '') + ' rules. Verify every field before using it anywhere real. '
             + (isSample ? '<b>That was the sample.</b> Now <button type="button" class="tr-inline" onclick="Translator.pasteOwn()">paste your own message</button>.' : '') + '</div>',
-            '<span class="tr-badge-pill ' + (bad ? 'is-err' : 'is-ok') + '">' + (bad ? 'Check the flags' : (byAI ? 'AI' : 'Rules engine') + ' &middot; checked &#10003;') + '</span>'
+            '<span class="tr-badge-pill ' + (bad ? 'is-err' : 'is-ok') + '">' + (bad ? 'Check the flags' : 'Rules engine &middot; checked &#10003;') + '</span>'
             + '<span class="tr-flow">' + esc(r.sourceType || '') + ' &rarr; ' + esc(r.outputType || r.targetType || '') + '</span>', true, 'Translation');
     }
 
@@ -502,12 +496,12 @@ const Translator = (function () {
         src.focus();
     }
 
-    // Free hosting sleeps: wake the AI service as soon as the Translator opens.
+    // Free hosting sleeps: wake the Translator service as soon as the Translator opens.
     let warmed = false;
     function warm() {
         if (warmed) return;
         warmed = true;
-        try { fetch(AI_API.replace(/\/+$/, '') + '/api/health', { cache: 'no-store' }).catch(function () {}); } catch (e) { /* nothing to warm */ }
+        try { fetch(TRANSLATOR_API.replace(/\/+$/, '') + '/api/health', { cache: 'no-store' }).catch(function () {}); } catch (e) { /* nothing to warm */ }
     }
 
     function getSource() { const s = $('tr-src'); return s ? s.value : ''; }
@@ -525,6 +519,6 @@ const Translator = (function () {
     return { init: init, onInput: onInput, onSource: onSource, translate: translate, fixThenTranslate: fixThenTranslate,
              translateAnyway: translateAnyway, copy: copy, loadSample: loadSample, loadExample: loadSample, pasteOwn: pasteOwn,
              showPairs: showPairs, getSource: getSource, detect: detect, checkPair: checkPair, destinationLabel: destinationLabel,
-             FORMATS: FORMATS, AI_API: AI_API };
+             FORMATS: FORMATS, TRANSLATOR_API: TRANSLATOR_API };
 })();
 window.Translator = Translator;

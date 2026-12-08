@@ -1,9 +1,7 @@
 """
 The rules engine: translates and repairs payment messages by fixed rules.
 
-It runs first for every request. The AI is the fallback, called only when the
-engine declines (a structure it doesn't cover, a message it can't read) or its
-result breaks a rule that the source didn't already break.
+The engine reports why it declines when it cannot read or translate a message.
 """
 from __future__ import annotations
 

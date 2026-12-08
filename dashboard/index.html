@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Insights · ISO 20022 Academy</title>
+<title>Dashboard · ISO 20022 Academy</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@
   .meta{font-size:13px;color:var(--faint)}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
   .card h2{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.01em}
-  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
   .tile .v{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .tile .l{font-size:13px;color:var(--muted)}
   .tile .s{font-size:12px;color:var(--faint);margin-top:2px}
@@ -52,31 +52,87 @@
   .pill.up{color:var(--up);background:rgba(10,116,80,.1)} .pill.down{color:var(--down);background:rgba(193,53,67,.1)} .pill.wait{color:var(--warn);background:rgba(154,98,0,.1)}
   .note{font-size:13px;color:var(--muted);background:var(--surface-alt);border-radius:12px;padding:10px 14px;margin-top:12px}
   .err{color:var(--down);background:rgba(193,53,67,.07);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
-  .gate{max-width:420px;margin:12vh auto 0}
-  .gate h1{font-size:24px;margin:0 0 6px}
+  .gate{max-width:420px;margin:0}
+  .gate h2{font-size:24px;margin:0 0 6px}
   .gate p{color:var(--muted);margin:0 0 18px}
   .gate input[type=password]{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--border-hi,#D8D3C4);border-radius:12px;background:var(--surface);margin-bottom:12px}
   .gate input[type=password]:focus{outline:2px solid var(--primary);outline-offset:1px}
   .gate label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:16px}
   table.sr{position:absolute;left:-9999px}
   @media (max-width:860px){.tiles{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}}
+  .banner{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--faint);border-radius:16px;padding:16px 20px;margin-bottom:14px}
+  .banner.ok{border-left-color:var(--up)}
+  .banner.bad{border-left-color:var(--down)}
+  .banner.wait,.banner.warn{border-left-color:var(--warn)}
+  .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--faint)}
+  .banner.ok .dot{background:var(--up);box-shadow:0 0 0 4px rgba(11,138,96,.15)}
+  .banner.bad .dot{background:var(--down);box-shadow:0 0 0 4px rgba(193,53,67,.15)}
+  .banner.wait .dot{background:var(--warn);animation:pulse 1s ease-in-out infinite alternate}
+  .banner.warn .dot{background:var(--warn);box-shadow:0 0 0 4px rgba(154,98,0,.15)}
+  @keyframes pulse{from{opacity:.4}to{opacity:1}}
+  .banner-txt{flex:1}
+  .banner-title{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .banner-sub{font-size:14px;color:var(--muted)}
+  .rows{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:none}
+  .row-name{flex:1}
+  .row-name b{display:block;font-weight:600}
+  .row-name span{font-size:13px;color:var(--muted)}
+  [hidden]{display:none!important}
+  h1{font-size:clamp(26px,4vw,36px);margin:0 0 18px;letter-spacing:-.03em}
+  .health{margin-bottom:28px}
+  .health h2,.traffic-title{font-size:19px;margin:0 0 12px}
+  .health-controls{margin:12px 0 0}
+  .status-value{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .status-value .pill{white-space:nowrap}
+  .section-end{margin-top:12px}
+  @media(max-width:440px){.row{padding:10px 12px;gap:8px}.status-value{gap:4px}.tiles{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <a class="brand" href="/"><img src="/assets/images/logo-icon.png" width="30" height="30" alt=""><b>ISO&nbsp;20022 Academy</b></a>
-    <span class="tag">Insights · owner only</span>
   </div>
 
-  <!-- Key gate -->
+  <h1>Dashboard</h1>
+  <section class="health" aria-labelledby="health-title">
+    <h2 id="health-title">System status</h2>
+  <div class="banner wait" id="banner" role="status">
+    <span class="dot"></span>
+    <div class="banner-txt">
+      <div class="banner-title" id="banner-title">Checking systems…</div>
+      <div class="banner-sub" id="banner-sub">Contacting the Translator.</div>
+    </div>
+  </div>
+
+  <div class="rows">
+    <div class="row">
+      <div class="row-name"><b>Website</b><span>Lessons, Workshop, Reference (static)</span></div>
+      <span class="pill up">Operational</span>
+    </div>
+    <div class="row">
+      <div class="row-name"><b>Translator</b><span>Rules engine · ISO 20022 ⇄ SWIFT MT</span></div>
+      <span class="status-value"><span class="meta" id="api-ms"></span>
+      <span class="pill wait" id="api-pill">Checking…</span></span>
+    </div>
+  </div>
+
+  <div class="bar-row health-controls">
+    <span class="meta" id="checked">Last checked: —</span>
+    <button class="btn" id="refresh-health">Refresh status</button>
+  </div>
+
+  </section>
+
+  <section aria-labelledby="traffic-title">
+  <h2 class="traffic-title" id="traffic-title">Visitor analytics</h2>
   <form class="gate" id="gate" hidden>
-    <h1>Your dashboard</h1>
-    <p>Enter the admin key you set on Render. Without it this page shows nothing; the data stays on the server.</p>
+    <p>Enter your admin key to see website traffic and Translator usage.</p>
     <input type="password" id="key" autocomplete="current-password" placeholder="Admin key" aria-label="Admin key" required>
-    <label><input type="checkbox" id="remember"> Remember on this device</label>
-    <button class="btn primary" type="submit">Open dashboard</button>
-    <div class="err" id="gate-err" hidden style="margin-top:14px"></div>
+    <button class="btn primary" type="submit">Unlock analytics</button>
+    <div class="err" id="gate-err" role="alert" hidden style="margin-top:14px"></div>
   </form>
 
   <!-- Dashboard -->
@@ -89,13 +145,12 @@
       </div>
       <div><span class="meta" id="fetched"></span> <button class="btn" type="button" id="refresh">Refresh</button> <button class="btn" type="button" id="signout">Sign out</button></div>
     </div>
-    <div class="err" id="traffic-err" hidden></div>
+    <div class="err" id="traffic-err" role="status" hidden></div>
 
     <div class="tiles">
       <div class="card tile"><div class="l">Page views</div><div class="v" id="t-views">–</div><div class="s" id="t-views-s">Cloudflare</div></div>
       <div class="card tile"><div class="l">Visits</div><div class="v" id="t-visits">–</div><div class="s">sessions</div></div>
-      <div class="card tile"><div class="l">Translations by rules</div><div class="v" id="t-rules">–</div><div class="s" id="t-since">since the service woke up</div></div>
-      <div class="card tile"><div class="l">AI fallback</div><div class="v" style="font-size:20px;margin-top:8px"><span class="pill wait" id="t-ai">–</span></div><div class="s" id="t-ai-s"></div></div>
+      <div class="card tile"><div class="l">Translations</div><div class="v" id="t-rules">–</div><div class="s" id="t-since">since the service started</div></div>
     </div>
 
     <div class="card">
@@ -114,47 +169,78 @@
       <div class="card"><h2>Browsers</h2><ul class="rank" id="r-browsers"></ul></div>
     </div>
 
-    <div class="grid2">
+    <div class="section-end">
       <div class="card"><h2>Translations by pair <span class="meta">(since the service woke up)</span></h2><ul class="rank" id="r-pairs"></ul></div>
-      <div class="card"><h2>Why the AI was needed</h2><ul class="rank" id="r-reasons"></ul></div>
     </div>
 
     <div class="note">
       Cloudflare records the page address without the <code>#/…</code> part, so pages opened inside the site may be counted under <b>/</b>.
-      Visits that land straight on a lesson from Google (<code>/library/…/</code>) are listed per page. Translator numbers reset when the free service goes to sleep.
+      Visits that land straight on a lesson from Google (<code>/library/…/</code>) are listed per page. Translator counts reset when the service restarts.
       Full detail: <a href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Cloudflare Web Analytics</a>.
     </div>
   </div>
+  </section>
 </div>
 
 <script>
 (function () {
   'use strict';
   var API = 'https://iso20022academy-ai-api.onrender.com';
-  var STORE = 'insights-key';
   var days = 7;
   var $ = function (id) { return document.getElementById(id); };
 
-  function readKey() {
-    try { return sessionStorage.getItem(STORE) || localStorage.getItem(STORE) || ''; } catch (e) { return ''; }
-  }
-  function saveKey(k, remember) {
-    try { sessionStorage.setItem(STORE, k); if (remember) localStorage.setItem(STORE, k); } catch (e) { /* private mode: keep it in memory only */ }
-    memKey = k;
-  }
-  function clearKey() { try { sessionStorage.removeItem(STORE); localStorage.removeItem(STORE); } catch (e) {} memKey = ''; }
-  var memKey = readKey();
+  var memKey = '';
+  var trafficRequest;
+  var healthPending = false;
+  var signInRequest;
 
-  function api(path) {
-    return fetch(API + path, { headers: { 'X-Admin-Key': memKey }, cache: 'no-store' }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { var e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; }
-        return j;
-      });
+  function runCheck() {
+    if (healthPending) return;
+    healthPending = true;
+    $('refresh-health').disabled = true;
+    $('banner').className = 'banner wait';
+    $('banner-title').textContent = 'Checking systems…';
+    $('banner-sub').textContent = 'Contacting the Translator.';
+    $('api-ms').textContent = '';
+    $('api-pill').className = 'pill wait';
+    $('api-pill').textContent = 'Checking…';
+    var started = performance.now();
+    var request = new AbortController();
+    var timer = setTimeout(function () { request.abort(); }, 40000);
+    fetch(API + '/api/health', { cache: 'no-store', signal: request.signal }).then(async function (response) {
+      if (!response.ok || !(await response.json()).ok) throw new Error('Health check failed');
+      $('banner').className = 'banner ok';
+      $('banner-title').textContent = 'All systems operational';
+      $('banner-sub').textContent = 'The website and Translator are up.';
+      $('api-pill').className = 'pill up';
+      $('api-pill').textContent = 'Operational';
+      $('api-ms').textContent = Math.round(performance.now() - started) + ' ms';
+    }).catch(function () {
+      $('banner').className = 'banner bad';
+      $('banner-title').textContent = 'Translator unavailable';
+      $('banner-sub').textContent = 'The website is up. The Translator may be waking up.';
+      $('api-pill').className = 'pill down';
+      $('api-pill').textContent = 'Unavailable';
+    }).finally(function () {
+      clearTimeout(timer);
+      $('checked').textContent = 'Last checked ' + new Date().toLocaleTimeString();
+      $('refresh-health').disabled = false;
+      healthPending = false;
     });
   }
+
+  async function api(path, key, request) {
+    var result = await fetch(API + path, { headers: { 'X-Admin-Key': key }, cache: 'no-store', signal: request.signal });
+    var data = await result.json().catch(function () { return {}; });
+    if (!result.ok) {
+      var error = new Error(data.message || 'Could not load the dashboard.');
+      error.status = result.status;
+      throw error;
+    }
+    return data;
+  }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var fmt = function (n) { return (n || 0).toLocaleString('en-IN'); };
+  var fmt = function (n) { return (Number(n) || 0).toLocaleString('en-IN'); };
 
   function rank(id, rows) {
     var el = $(id);
@@ -200,64 +286,130 @@
     };
     svg.onmouseleave = function () { tip.style.opacity = 0; };
     $('chart-table').innerHTML = '<caption>Page views per day</caption><tr><th>Date</th><th>Page views</th><th>Visits</th></tr>'
-      + rows.map(function (r) { return '<tr><td>' + esc(r.date) + '</td><td>' + r.views + '</td><td>' + r.visits + '</td></tr>'; }).join('');
+      + rows.map(function (r) { return '<tr><td>' + esc(r.date) + '</td><td>' + fmt(r.views) + '</td><td>' + fmt(r.visits) + '</td></tr>'; }).join('');
   }
 
   var lastRows = [];
-  function loadTraffic() {
-    $('traffic-err').hidden = true;
-    Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-pressed', String(+b.dataset.days === days)); });
-    return api('/api/admin/traffic?days=' + days).then(function (t) {
-      $('t-views').textContent = fmt(t.pageViews); $('t-visits').textContent = fmt(t.visits);
-      $('t-views-s').textContent = days === 1 ? 'last 24 hours' : 'last ' + days + ' days';
-      lastRows = t.byDay || []; chart(lastRows);
-      rank('r-paths', t.paths); rank('r-referrers', t.referrers); rank('r-countries', t.countries);
-      rank('r-devices', t.devices); rank('r-browsers', t.browsers);
-      $('fetched').textContent = 'Updated ' + new Date(t.fetchedAt).toLocaleTimeString() + (t.cached ? ' (cached)' : '');
-    }).catch(function (e) {
-      if (e.status === 401 || e.status === 429) throw e;
-      $('traffic-err').textContent = e.message; $('traffic-err').hidden = false;
+  function resetTraffic() {
+    $('t-views').textContent = '–';
+    $('t-visits').textContent = '–';
+    $('fetched').textContent = '';
+    lastRows = [];
+    $('chart').querySelector('svg').replaceChildren();
+    $('chart-table').replaceChildren();
+    $('tip').style.opacity = 0;
+    ['paths', 'referrers', 'countries', 'devices', 'browsers'].forEach(function (name) {
+      $('r-' + name).replaceChildren();
     });
   }
-  function loadService() {
-    return api('/api/admin/service').then(function (s) {
-      $('t-rules').textContent = fmt(s.rules);
-      $('t-since').textContent = 'since ' + new Date(s.since).toLocaleString();
-      var ai = { available: ['up', 'Available'], limited: ['wait', 'Paused · usage limit'], failing: ['down', 'Failing'], 'not-configured': ['wait', 'Off'] }[s.ai] || ['wait', s.ai];
-      var p = $('t-ai'); p.className = 'pill ' + ai[0]; p.textContent = ai[1];
-      $('t-ai-s').textContent = fmt(s.aiAnswers) + ' AI answers · ' + fmt(s.aiToday) + ' of ' + fmt(s.aiDailyCap) + ' AI calls today';
-      rank('r-pairs', s.pairs); rank('r-reasons', s.reasons);
-    });
-  }
-  function loadAll() {
-    return Promise.all([loadTraffic(), loadService()]).catch(function (e) {
-      if (e.status === 401) { clearKey(); showGate('That key isn’t right.'); }
-      else if (e.status === 429) { showGate(e.message); }
-      else if (e.status === 503) { $('traffic-err').textContent = e.message; $('traffic-err').hidden = false; }
-      else { $('traffic-err').textContent = 'Couldn’t reach the service. It may be waking up; press Refresh in a few seconds.'; $('traffic-err').hidden = false; }
-    });
-  }
-  function showGate(msg) {
-    $('dash').hidden = true; $('gate').hidden = false;
-    $('gate-err').hidden = !msg; $('gate-err').textContent = msg || '';
-    $('key').focus();
-  }
-  function showDash() { $('gate').hidden = true; $('dash').hidden = false; loadAll(); }
 
-  $('gate').addEventListener('submit', function (e) {
-    e.preventDefault();
-    saveKey($('key').value.trim(), $('remember').checked);
+  function showGate(message) {
+    if (trafficRequest) trafficRequest.abort();
+    if (signInRequest) signInRequest.abort();
+    trafficRequest = signInRequest = null;
+    memKey = '';
+    $('dash').hidden = true;
+    $('gate').hidden = false;
+    $('gate-err').hidden = !message;
+    $('gate-err').textContent = message || '';
     $('key').value = '';
-    showDash();
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
-    b.addEventListener('click', function () { days = +b.dataset.days; loadTraffic(); });
-  });
-  $('refresh').addEventListener('click', loadAll);
-  $('signout').addEventListener('click', function () { clearKey(); showGate(''); });
-  window.addEventListener('resize', function () { if (!$('dash').hidden) chart(lastRows); });
+    $('gate').querySelector('button').disabled = false;
+    $('key').focus();
+    resetTraffic();
+    $('t-rules').textContent = '–';
+    $('t-since').textContent = '';
+    $('r-pairs').replaceChildren();
+  }
 
-  if (memKey) showDash(); else showGate('');
+  function showService(data) {
+    $('t-rules').textContent = fmt(data.translations ?? data.rules);
+    $('t-since').textContent = 'since ' + new Date(data.since).toLocaleString();
+    rank('r-pairs', data.pairs);
+  }
+
+  async function loadTraffic(refreshService) {
+    if (!memKey) return;
+    if (trafficRequest) trafficRequest.abort();
+    var request = new AbortController();
+    trafficRequest = request;
+    var timer = setTimeout(function () { request.abort(); }, 40000);
+    $('traffic-err').hidden = true;
+    resetTraffic();
+    $('fetched').textContent = 'Loading traffic…';
+    document.querySelectorAll('.seg button').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(+button.dataset.days === days));
+    });
+    if (refreshService) {
+      api('/api/admin/service', memKey, request).then(function (data) {
+        if (trafficRequest === request) showService(data);
+      }).catch(function (error) {
+        if (trafficRequest === request && error.status === 401) showGate(error.message);
+      });
+    }
+    try {
+      var data = await api('/api/admin/traffic?days=' + days, memKey, request);
+      if (trafficRequest !== request) return;
+      $('t-views').textContent = fmt(data.pageViews);
+      $('t-visits').textContent = fmt(data.visits);
+      $('t-views-s').textContent = days === 1 ? 'today (IST)' : 'last ' + days + ' days';
+      lastRows = data.byDay || [];
+      chart(lastRows);
+      ['paths', 'referrers', 'countries', 'devices', 'browsers'].forEach(function (name) {
+        rank('r-' + name, data[name]);
+      });
+      $('fetched').textContent = 'Updated ' + new Date(data.fetchedAt).toLocaleTimeString();
+    } catch (error) {
+      if (trafficRequest !== request) return;
+      if (error.status === 401 || error.status === 429) {
+        showGate(error.message);
+      } else {
+        $('fetched').textContent = '';
+        $('traffic-err').textContent = error.name === 'AbortError' ? 'The traffic request timed out.' : error.message;
+        $('traffic-err').hidden = false;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  $('gate').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (signInRequest) return;
+    var key = $('key').value.trim();
+    var request = new AbortController();
+    signInRequest = request;
+    var timer = setTimeout(function () { request.abort(); }, 40000);
+    $('gate').querySelector('button').disabled = true;
+    $('gate-err').hidden = true;
+    try {
+      var data = await api('/api/admin/service', key, request);
+      if (signInRequest !== request) return;
+      memKey = key;
+      $('key').value = '';
+      $('gate').hidden = true;
+      $('dash').hidden = false;
+      showService(data);
+      loadTraffic(false);
+    } catch (error) {
+      if (signInRequest === request) showGate(error.name === 'AbortError' ? 'The Translator took too long to respond.' : error.message);
+    } finally {
+      clearTimeout(timer);
+      if (signInRequest === request) {
+        signInRequest = null;
+        $('gate').querySelector('button').disabled = false;
+      }
+    }
+  });
+  document.querySelectorAll('.seg button').forEach(function (button) {
+    button.addEventListener('click', function () { days = +button.dataset.days; loadTraffic(false); });
+  });
+  $('refresh').addEventListener('click', function () { loadTraffic(true); });
+  $('signout').addEventListener('click', function () { showGate(''); });
+  $('refresh-health').addEventListener('click', runCheck);
+  window.addEventListener('resize', function () { if (!$('dash').hidden && lastRows.length) chart(lastRows); });
+  $('gate').hidden = false;
+  runCheck();
+  setInterval(runCheck, 60000);
 })();
 </script>
 </body>

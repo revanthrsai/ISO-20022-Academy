@@ -30,7 +30,7 @@
 //
 // ADDING AN ARTICLE (CMS-era: see docs/HANDBOOK.md §6)
 //   Drop content/<num>-<slug>.md with a YAML frontmatter block (or publish it
-//   via /admin — Decap CMS). The registry (ACADEMY_TOC) is NO LONGER edited by
+//   in GitHub). The registry (ACADEMY_TOC) is NO LONGER edited by
 //   hand: scripts/build-toc.js scans every frontmatter and generates
 //   assets/js/toc.data.js on each Netlify deploy (or run
 //   `node scripts/build-toc.js` locally). The frontmatter is the single

@@ -1,5 +1,5 @@
 """
-Owner-only endpoints behind /insights/.
+Owner-only endpoints behind /dashboard/.
 
   GET /api/admin/traffic?days=1|7|30   visits from Cloudflare Web Analytics
   GET /api/admin/service               the Translator since this instance started
@@ -24,8 +24,9 @@ router = APIRouter(prefix="/api/admin")
 
 CF_GRAPHQL = "https://api.cloudflare.com/client/v4/graphql"
 _fails: dict[str, deque] = defaultdict(deque)
-_cache: dict[int, tuple[float, dict]] = {}
+_cache: dict[tuple, tuple[float, dict]] = {}
 CACHE_S = 300
+IST = timezone(timedelta(hours=5, minutes=30))
 
 _QUERY = """
 query Traffic($account: string!, $filter: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
@@ -94,49 +95,57 @@ async def fetch_cloudflare(days: int) -> dict:
     if not (token and account):
         raise HTTPException(503, "Traffic isn't connected yet: add CF_API_TOKEN and CF_ACCOUNT_ID on Render.")
     end = datetime.now(timezone.utc).replace(microsecond=0)
-    start = end - timedelta(days=days)
+    start = (end.astimezone(IST).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+             if days == 1 else end - timedelta(days=days))
     where = [{"datetime_geq": start.isoformat().replace("+00:00", "Z")}, {"datetime_leq": end.isoformat().replace("+00:00", "Z")}]
     site_tag = os.environ.get("CF_SITE_TAG", "")
     where.append({"siteTag": site_tag} if site_tag else {"requestHost": os.environ.get("SITE_HOST", "iso20022academy.in")})
     body = {"query": _QUERY, "variables": {"account": account, "filter": {"AND": where}}}
-    async with httpx.AsyncClient(timeout=20) as c:
-        r = await c.post(CF_GRAPHQL, json=body, headers={"Authorization": f"Bearer {token}"})
-    if r.status_code in (401, 403):
-        raise HTTPException(502, "Cloudflare refused the token. It needs the 'Account Analytics: Read' permission.")
-    j = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
-    if j.get("errors"):
-        raise HTTPException(502, "Cloudflare: " + "; ".join(e.get("message", "") for e in j["errors"])[:300])
-    if r.status_code >= 400:
-        raise HTTPException(502, f"Cloudflare returned HTTP {r.status_code}.")
-    return shape(j.get("data") or {}, days)
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.post(CF_GRAPHQL, json=body, headers={"Authorization": f"Bearer {token}"})
+        if response.status_code in (401, 403):
+            raise HTTPException(502, "Cloudflare refused the token. It needs Account Analytics read permission.")
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("errors") or not payload.get("data") or not payload["data"]["viewer"]["accounts"]:
+            raise ValueError("Cloudflare did not return the requested analytics")
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise HTTPException(502, "Could not load website traffic from Cloudflare.") from exc
+    return shape(payload["data"], days)
 
 
 @router.get("/traffic")
 async def traffic(req: Request, days: int = 7):
     require_owner(req)
     days = days if days in (1, 7, 30) else 7
-    hit = _cache.get(days)
+    cache_key = (days, datetime.now(IST).date() if days == 1 else None)
+    hit = _cache.get(cache_key)
     if hit and time.time() - hit[0] < CACHE_S:
         return {**hit[1], "cached": True}
     out = await fetch_cloudflare(days)
     out["fetchedAt"] = datetime.now(timezone.utc).isoformat()
-    _cache[days] = (time.time(), out)
+    for key, (fetched, _) in list(_cache.items()):
+        if time.time() - fetched >= CACHE_S:
+            del _cache[key]
+    _cache[cache_key] = (time.time(), out)
     return out
 
 
 @router.get("/service")
 async def service(req: Request):
     require_owner(req)
-    from . import main  # the counters live with the endpoints that count
+    from . import main
+
     counts = dict(main._counts)
-    pairs = sorted(((k[5:], v) for k, v in counts.items() if k.startswith("pair:")), key=lambda x: -x[1])
-    reasons = sorted(((k[7:], v) for k, v in counts.items() if k.startswith("reason:")), key=lambda x: -x[1])
+    pairs = sorted(((key[5:], count) for key, count in counts.items() if key.startswith("pair:")),
+                   key=lambda pair: (-pair[1], pair[0]))
     return {
-        "since": datetime.fromtimestamp(main._ai_state["since"], timezone.utc).isoformat(),
-        "ai": main._ai_status(),
-        "rules": counts.get("rules", 0), "aiAnswers": counts.get("ai", 0),
-        "fallbacks": counts.get("fallback", 0), "aiFailures": counts.get("ai_failed", 0),
-        "pairs": [{"label": k, "count": v} for k, v in pairs[:16]],
-        "reasons": [{"label": k, "count": v} for k, v in reasons[:10]],
-        "aiToday": main._day["total"], "aiDailyCap": main.DAILY_CAP,
+        "since": datetime.fromtimestamp(main._started_at, timezone.utc).isoformat(),
+        "translations": counts.get("translations", 0),
+        "checks": counts.get("checks", 0),
+        "repairs": counts.get("repairs", 0),
+        "declined": counts.get("declined", 0),
+        "flagged": counts.get("flagged", 0),
+        "pairs": [{"label": label, "count": count} for label, count in pairs],
     }
