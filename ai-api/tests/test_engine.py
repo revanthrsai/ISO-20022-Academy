@@ -141,7 +141,7 @@ def test_repair_fixes_what_is_provable():
 def test_repair_leaves_sender_only_problems():
     bad = sample("pacs.008").replace("AE070331234567890123456", "AE070331234567890123457")
     r = engine.repair(bad)
-    assert not r["valid"] and not r["requires_manual_repair"]
+    assert not r["valid"] and not r["needs_ai"]
     assert any("IBAN" in u["issue"] for u in r["unresolved"])
     assert "AE070331234567890123457" in r["message"]  # never guessed
 
@@ -157,6 +157,6 @@ def test_repair_mt():
     assert "{1:F01EBILAEADAXXX0000000000}" in r["message"]
 
 
-def test_broken_xml_requires_manual_repair():
+def test_broken_xml_needs_the_ai():
     r = engine.repair('<?xml version="1.0"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"><FIToFICstmrCdtTrf>')
-    assert not r["valid"] and r["requires_manual_repair"]
+    assert not r["valid"] and r["needs_ai"]

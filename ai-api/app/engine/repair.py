@@ -3,7 +3,8 @@ Rule-based repair: only fixes that are provably right, each one listed.
 
 Anything that only the sender can know (a wrong IBAN checksum, a missing name,
 an amount with too many decimals that aren't zeros) is left alone and reported
-as unresolved. Structural problems require manual repair before translation.
+as unresolved. `needs_ai` says whether what's left is the kind of damage an AI
+might sort out (broken XML, a garbled field layout), as opposed to missing facts.
 """
 from __future__ import annotations
 
@@ -15,8 +16,8 @@ from lxml import etree
 
 from .. import checks, mappings
 
-# Remaining errors that block automatic repair and translation.
-MANUAL_REPAIR_RULES = {"Malformed XML", "MT format", "Namespace", "Unrecognised", "Schema", "Field 32A", "Field 32B",
+# Errors an AI could plausibly untangle (layout / syntax), as opposed to facts only the sender has.
+AI_CAN_HELP = {"Malformed XML", "MT format", "Namespace", "Unrecognised", "Schema", "Field 32A", "Field 32B",
                "Field 33B", "Block 1", "Block 2", "Charges", "Bank operation code"}
 SENDER_ONLY = {
     "IBAN": "The IBAN's check digits don't match, so a character is wrong. Only the sender knows the right account.",
@@ -253,7 +254,7 @@ def repair_mt(text: str) -> tuple[str, list[dict]]:
 
 # ── both ────────────────────────────────────────────────────────────────────
 def repair(text: str) -> dict:
-    """{message, changes, unresolved, requires_manual_repair, valid}."""
+    """{message, changes, unresolved, needs_ai, valid}."""
     det = checks.detect(text)
     fixed, changes = (repair_mx(text) if det["std"] == "MX" else repair_mt(text) if det["std"] == "MT" else (text, []))
     v = checks.validate(fixed)
@@ -266,4 +267,4 @@ def repair(text: str) -> dict:
     unresolved = [{"issue": f"{f['rule']}: {f['message']}", "reason": SENDER_ONLY.get(f["rule"], "This needs a closer look before the message can go.")}
                   for f in errors]
     return {"message": fixed, "changes": changes, "unresolved": unresolved,
-            "requires_manual_repair": any(f["rule"] in MANUAL_REPAIR_RULES for f in errors), "valid": not errors}
+            "needs_ai": any(f["rule"] in AI_CAN_HELP for f in errors), "valid": not errors}

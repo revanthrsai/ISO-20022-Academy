@@ -37,10 +37,10 @@ Every feature answers one of four questions:
 
 **Status (2026-07):** live in production as a **full-stack product**. The static
 academy (History, Library, Playground, Glossary) deploys to **GitHub Pages** from
-`main` via GitHub Actions, with the Library registry
+`main` via GitHub Actions, with Decap CMS at `/admin` and the Library registry
 generated from content frontmatter on every deploy (§6). Behind it runs a
 separate **Python / FastAPI** service (`/ai-api`, on Render) that
-performs live **MT ⇄ MX** translation with a rules engine. Also shipped since the original five
+performs live **MT ⇄ MX** translation with a rules engine and AI fallback. Also shipped since the original five
 phases: per-lesson SEO pages, a static-JSON message catalogue, per-level quizzes,
 a ⌘K command palette, a live compliance calendar, and a status page. The
 full-stack architecture and operations are documented in **§9**.
@@ -284,6 +284,7 @@ in the stack — the transform backend — is documented in §9.
 ```
 index.html                 page shell + script includes + footer status pill
 .github/workflows/pages.yml CI: runs the 3 build scripts, then deploys to GitHub Pages
+admin/                     Decap CMS (config.yml + entry page) at /admin
 content/*.md               Library lessons (frontmatter + Markdown + tokens)
 samples/*.json             18 ISO 20022 sample messages, fetched on demand
 status/index.html          standalone live status page at /status/
@@ -311,7 +312,7 @@ assets/js/signup.js        Formspree email capture (footer)
 assets/js/motion.js        motion design system (reduced-motion gated)
 assets/js/preloader.js     one-time intro animation
 
-ai-api/                    the Translator service: rules engine — see §9
+ai-api/                    the Translator service: rules engine first, Gemini as fallback — see §9
 ```
 
 The Playground is the **Live Translator** (2026-10): pick a Source format (a valid
@@ -333,12 +334,13 @@ hardcode content into UI script or HTML.
 
 ## 6. Authoring & Publishing Articles
 
-*The day-to-day guide. Save an article in `content/` with the required frontmatter.*
+*The day-to-day guide. You write markdown anywhere, paste it into the CMS, and
+the article appears on the right shelf automatically.*
 
 ### The pipeline
 
 ```
-write Markdown → review in GitHub
+write markdown → /admin (Decap CMS) → Drafts → In Review → Ready → Publish
    → commit to content/<num>-<slug>.md on main
    → GitHub Actions (.github/workflows/pages.yml) runs build-toc.js,
      build-seo.js and build-samples.js, then deploys to GitHub Pages
@@ -488,7 +490,7 @@ a practitioner's life in 2026." In priority order:*
 - **Only touch the files a task needs.** Mid-task urges go to §7 / a backlog
   note, not into the current change.
 - **No frameworks or external dependencies.** Raw CSS variables + vanilla DOM.
-  (Runtime CDN exceptions already in place: marked.js.)
+  (Runtime CDN exceptions already in place: marked.js, Decap CMS on /admin.)
 - **Data in `data.js`, UI state in `ui.js`, routing in `app.js`, articles in
   `content/`.**
 - **Every new UI element inherits the established theme tokens** and the §4
@@ -508,7 +510,8 @@ translating and checking payment messages.
                                    ▼
                          TRANSLATOR API · Render (Docker, FastAPI)   /ai-api
                            1. rules engine (app/engine): translate + safe repairs, instant
-                           2. the same checks on every result (validation, pair rules, values)
+                           2. Google ADK + Gemini: only when the engine declines
+                           3. the same checks on every result (validation, pair rules, values)
 ```
 
 ### The Translator service (`/ai-api`)
@@ -518,9 +521,11 @@ translating and checking payment messages.
   MT101, MT104, MT940, MT900/910, MT192, MT199. An MX carrying several
   transactions becomes one MT per transaction. Values with no place in the target
   are listed as dropped. It declines rather than guesses.
-- **Endpoints:** `GET /api/health` (service health, used by `/status/`),
+- **AI fallback** (`app/agents.py`): Google ADK agents on Gemini, called only when
+  the engine declines or its result breaks a rule the source didn't.
+- **Endpoints:** `GET /api/health` (engine + AI state, used by `/status/`),
   `POST /api/check`, `POST /api/translate` (`fix: true` repairs first),
-  `POST /api/repair`, and the private `/api/admin/service` used by Owner insights on `/status/`.
+  `POST /api/repair`, and the private `/api/admin/*` used by `/insights/`.
 - Details, limits and env vars: `ai-api/README.md`.
 
 The retired Java service was removed during repository cleanup; its source remains in Git history.
@@ -550,11 +555,11 @@ SPA's hash router. These outputs are generated and git-ignored.
 
 `/status/` is a standalone page (outside the SPA) that hits the Translator's
 `/api/health` and shows the Website, the Translator (rules engine) with its
-response time.
+response time, and the AI fallback (available, paused at its usage limit, or off).
 It auto-refreshes every 60 s.
 
-Owner insights on `/status/` uses the admin key to show Translator usage since the
-service started. The former `/insights/` URL redirects to `/status/`.
+`/insights/` is the owner-only traffic dashboard: it asks for the admin key and
+reads Cloudflare Web Analytics through `/api/admin/*` on the Translator service.
 
 ### Operational gotcha — the mount-sync gremlin
 

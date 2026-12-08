@@ -1,7 +1,7 @@
 # Official ISO 20022 schemas (optional)
 
-Drop official XSD files here, named by their full message identifier, to validate
-matching XML messages against them:
+Drop official XSD files here, named by their full message identifier, and every
+AI result is validated against them as well:
 
     pacs.008.001.08.xsd
     pain.001.001.09.xsd

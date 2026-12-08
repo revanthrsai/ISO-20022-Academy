@@ -2,7 +2,13 @@
 Field rules for each translation pair, plus the checks that enforce the most
 important ones.
 
-The API runs the rule checks on each translation and shows any findings to the visitor.
+The rules go into every prompt for that pair, so the agent follows the
+standard mapping instead of improvising. The rule checks below run on every
+answer; a broken rule counts as a problem, so the agent gets one retry with
+the exact rule it broke, and anything still wrong is shown to the visitor.
+
+This is how the AI is "taught" here: not by retraining the model, but by giving
+it the rules each time and refusing answers that break them.
 """
 from __future__ import annotations
 

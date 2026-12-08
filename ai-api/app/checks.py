@@ -1,5 +1,9 @@
 """
-Deterministic checks for payment messages and translation results.
+Deterministic checks the AI never gets to skip.
+
+The agents call these as tools while they work, and the API runs them again on
+the final answer before anything reaches the browser, so a model that claims
+"valid" without checking is still caught.
 
   detect()          what kind of message is this?
   validate()        is it well-formed and does it follow the core rules?
