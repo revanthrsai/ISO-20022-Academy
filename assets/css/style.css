@@ -3776,78 +3776,323 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
     max-width: 100%;
 }
 .ach-select { cursor: pointer; }
+
+.payroll-heading {
+    margin-bottom: clamp(20px, 3vw, 38px);
+}
+.payroll-heading .ach-back { margin-bottom: 15px; }
+.payroll-heading .section-title {
+    margin: 0 0 9px;
+    font-size: clamp(32px, 4vw, 59px);
+}
+.payroll-heading p { color: var(--text-muted); }
 .ach-journey-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 2.2fr) minmax(295px, 1fr);
+    gap: clamp(12px, 2vw, 22px);
+    align-items: start;
 }
-.ach-journey-layout .ach-panel { min-width: 0; margin-block: 0; }
-.ach-journey-layout .ach-panel h2 { margin-bottom: 8px; }
-.ach-journey-note { color: var(--text-muted); }
-.ach-journey-actors {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+.payroll-visual {
+    --stage-ink: #f3fff8;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #326553;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at 56% 40%, #225746 0%, #12362b 57%, #0c281f 100%);
+    color: var(--stage-ink);
+    box-shadow: 0 22px 46px -34px #17392c;
+}
+.payroll-map-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 8px;
+    padding: 16px clamp(14px, 2.5vw, 28px) 0;
+}
+#ach-journey-progress {
+    color: #c1efdc;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+.payroll-replay {
+    min-height: 42px;
+    padding: 7px 13px;
+    border: 1px solid #568673;
+    border-radius: 10px;
+    background: #173f32;
+    color: var(--stage-ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.payroll-replay:hover { background: #295d4a; }
+.payroll-map {
+    position: relative;
+    height: clamp(325px, 35vw, 460px);
+    isolation: isolate;
+    container-type: inline-size;
+}
+.payroll-map::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(29deg, transparent 0 24px, #9ce7c518 25px 26px),
+        repeating-linear-gradient(-29deg, transparent 0 24px, #9ce7c518 25px 26px);
+    mask-image: linear-gradient(transparent, black 26%, black 80%, transparent);
+}
+.payroll-map canvas, .ach-journey-actors {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.ach-journey-actors {
+    margin: 0;
     padding: 0;
-    margin: 18px 0 12px;
     list-style: none;
 }
 .ach-journey-actors li {
-    display: grid;
-    place-items: center;
-    min-height: 68px;
-    padding: 8px;
-    text-align: center;
-    overflow-wrap: anywhere;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface-alt);
-    color: var(--text-muted);
-    font-weight: 600;
-}
-.ach-journey-actors .is-involved {
-    background: var(--glow-soft);
-    border-color: var(--primary);
-    color: var(--primary-text);
-}
-.ach-journey-movement {
-    padding: 8px 12px;
-    border-inline-start: 3px solid var(--primary);
-    background: var(--glow-faint);
-    color: var(--primary-text);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-.ach-journey-track {
-    position: relative;
-    height: 2px;
-    margin: 16px 0;
-    background: var(--border);
-}
-.ach-journey-track span {
+    --model-size: clamp(42px, 8.5cqw, 88px);
     position: absolute;
-    top: 50%;
-    left: var(--ach-to);
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    width: clamp(66px, 17cqw, 156px);
+    transform: translate(-50%, calc(var(--model-size) / -2));
+    text-align: center;
+    color: #dbf1e6;
+    transition: filter .25s ease;
+}
+.ach-journey-actors li:not(.is-involved) { filter: saturate(.45); }
+.ach-journey-actors li strong {
+    border: 1px solid #437461;
+    border-radius: 8px;
+    background: #0c2b21;
+    padding: 2px 6px;
+    font-size: clamp(11px, 1.8cqw, 16px);
+    line-height: 1.25;
+}
+.ach-journey-actors li small {
+    color: #c4dfd2;
+    font: 600 clamp(9px, 1.45cqw, 11px)/1.3 var(--font-mono);
+}
+.ach-journey-actors .is-involved strong {
+    color: #f4fff8;
+    border-color: #8fdabd;
+}
+.payroll-visual[data-stage="3"] .ach-journey-actors .is-involved strong { border-color: #e7ad81; }
+.payroll-model {
+    --model-front: #aed8c2;
+    --model-top: #e0f5e9;
+    --model-edge: #4a967d;
+    position: relative;
+    width: var(--model-size);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 10px 9px #061a1380);
+}
+.payroll-model::before {
+    content: "";
+    position: absolute;
+    inset: 23% 8% 8%;
+    border-radius: 11%;
+    background: linear-gradient(125deg, var(--model-top), var(--model-front) 45%, var(--model-edge));
+    box-shadow: inset 0 -5px 0 #0c35284d, inset 2px 2px 0 #fff8;
+    transform: skewY(-12deg);
+}
+.payroll-model::after {
+    content: "";
+    position: absolute;
+    inset: 69% 1% 7%;
+    z-index: -1;
+    border-radius: 35% 22%;
+    background: #78bfa474;
+    transform: skewY(-12deg);
+}
+.payroll-model i, .payroll-model b { position: absolute; display: block; }
+.payroll-model--bank { --model-front: #b9d8db; --model-top: #e9f7f3; --model-edge: #6597a0; }
+.payroll-model--bank i {
+    inset: 9% 5% 58%;
+    clip-path: polygon(50% 0, 100% 80%, 100% 100%, 0 100%, 0 80%);
+    background: linear-gradient(115deg, #f0fff8, #91bdc2);
+    transform: skewY(-12deg);
+}
+.payroll-model--bank b {
+    inset: 43% 21% 21%;
+    background: repeating-linear-gradient(90deg, #326f70 0 14%, #d9edec 14% 28%, transparent 28% 43%);
+    transform: skewY(-12deg);
+}
+.payroll-model--office { --model-front: #e0b782; --model-top: #fff2d7; --model-edge: #9c774d; }
+.payroll-model--office i {
+    inset: 6% 20% 22% 25%;
+    border-radius: 7%;
+    background: linear-gradient(135deg, #fff9ea, #f4d7a4);
+    box-shadow: -4px 4px #957348, inset 0 3px 0 #fff;
+    transform: skewY(-12deg);
+}
+.payroll-model--office b {
+    inset: 30% 29% 39% 37%;
+    background: repeating-linear-gradient(0deg, #9a784d 0 9%, transparent 9% 32%);
+    transform: skewY(-12deg);
+}
+.payroll-model--operator { --model-front: #79c9a8; --model-top: #cbf2da; --model-edge: #327e66; }
+.payroll-model--operator::before { inset: 12%; border-radius: 24%; transform: rotate(45deg); }
+.payroll-model--operator i {
+    inset: 27%;
+    border: 2px solid #286a55;
+    border-radius: 50%;
+    background: radial-gradient(circle, #174f3b 0 23%, transparent 25% 48%, #397f67 50% 59%, transparent 61%);
+}
+.payroll-model--account { --model-front: #b9d9bb; --model-top: #edfae6; --model-edge: #629b76; }
+.payroll-model--account::before { inset: 27% 2% 17%; }
+.payroll-model--account i {
+    inset: 35% 17% 51% 16%;
+    border-radius: 12%;
+    background: #3a805e;
+    transform: skewY(-12deg);
+}
+.payroll-model--account b {
+    inset: 58% 38% 33% 16%;
+    border-radius: 20%;
+    background: #effaf0;
+    transform: skewY(-12deg);
+}
+.payroll-visual[data-stage="3"] .ach-journey-actors li:last-child .payroll-model {
+    --model-front: #eca982;
+    --model-top: #ffdfbe;
+    --model-edge: #a36147;
+}
+.payroll-packet {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    z-index: 1;
     width: 12px;
     height: 12px;
-    border-radius: 50%;
-    background: var(--primary);
-    transform: translate(-50%, -50%);
-    animation: ach-travel 650ms ease-in-out;
+    border: 2px solid #e6fff2;
+    border-radius: 3px;
+    box-shadow: 0 0 18px #b6f7d7;
 }
-@keyframes ach-travel { from { left: var(--ach-from); } }
-.ach-tool button.emerald-link { border: 0; cursor: pointer; }
-.ach-journey-steps button, #ach-evidence-buttons button, #ach-journey-prev { min-height: 44px; }
+.ach-journey-movement {
+    margin: 0 clamp(14px, 2.5vw, 28px) 14px;
+    color: #d0ebdf;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.payroll-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    background: #396150;
+    border-block: 1px solid #396150;
+}
+.payroll-metrics div {
+    min-width: 0;
+    background: #15382c;
+    padding: 11px clamp(8px, 2vw, 20px);
+}
+.payroll-metrics dt { color: #bddfcf; font-size: clamp(11px, 1.15vw, 13px); }
+.payroll-metrics dd {
+    margin: 4px 0 0;
+    font: 700 clamp(12px, 1.5vw, 18px)/1.3 var(--font-mono);
+    overflow-wrap: anywhere;
+}
+.ach-journey-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 14px 8px 16px;
+    background: #102e24;
+}
+.ach-journey-steps button {
+    min-width: 0;
+    min-height: 54px;
+    border: 0;
+    padding: 0 3px;
+    background: transparent;
+    color: #c0d8cb;
+    font: 600 clamp(10px, 1.1vw, 13px)/1.2 var(--font-sans);
+    cursor: pointer;
+}
+.ach-journey-steps button span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto 6px;
+    border: 1px solid #67917f;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+}
+.ach-journey-steps button.is-past span { background: #285845; }
+.ach-journey-steps button[aria-pressed="true"] { color: white; }
+.ach-journey-steps button[aria-pressed="true"] span {
+    background: #91e4c0;
+    border-color: #91e4c0;
+    color: #102e24;
+}
+.payroll-visual button:focus-visible { outline: 2px solid #bdf8df; outline-offset: 2px; }
+.payroll-inspector {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: clamp(16px, 2.2vw, 28px);
+    background: var(--surface);
+    box-shadow: 0 16px 35px -32px #14382b;
+}
+.payroll-inspector h2 {
+    margin: 0 0 10px;
+    font: 750 clamp(23px, 2.25vw, 33px)/1.16 var(--font-display);
+    letter-spacing: -.025em;
+}
+.payroll-inspector > p { margin: 0; color: var(--text-muted); line-height: 1.55; }
+.payroll-evidence {
+    margin-top: 22px;
+    padding-top: 17px;
+    border-top: 1px solid var(--border);
+}
+.payroll-evidence label { display: block; font-weight: 700; margin-bottom: 7px; }
+.payroll-evidence select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-hi);
+    border-radius: 10px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+}
+.payroll-evidence pre {
+    margin: 10px 0;
+    padding: 12px;
+    overflow: auto;
+    border-radius: 10px;
+    background: #102e24;
+    color: #e8fff2;
+    font: 12px/1.6 var(--font-mono);
+}
+.payroll-evidence mark {
+    background: #a3ecc8;
+    color: #102e24;
+    border-radius: 2px;
+}
+.payroll-decoded { margin: 0; }
+.payroll-decoded div { padding: 9px 0; border-bottom: 1px solid var(--border); }
+.payroll-decoded dt { color: var(--text-muted); font-size: 13px; }
+.payroll-decoded dd { margin: 3px 0 0; overflow-wrap: anywhere; font-weight: 650; }
+.payroll-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.payroll-nav button { min-height: 44px; }
+.payroll-nav button.emerald-link { border: 0; cursor: pointer; font-weight: 700; }
 #ach-journey-prev:disabled { opacity: .6; cursor: default; }
+.payroll-footer { margin-top: 22px; color: var(--text-muted); font-size: 14px; }
 @media (max-width: 900px) {
     .ach-journey-layout { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 520px) {
-    .ach-journey-actors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ach-journey-track { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
-    .ach-journey-track span { animation: none; }
+    .payroll-replay { display: none; }
+    .ach-journey-actors li { transition: none; }
 }
 .ach-select:is(:hover, [aria-pressed="true"]) {
     border-color: var(--primary);

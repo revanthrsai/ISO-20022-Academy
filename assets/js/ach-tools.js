@@ -203,7 +203,7 @@ const AchTools = (() => {
         const returnAddenda = ['7', '99', 'R02', originalTrace, ' '.repeat(6), returningBank, ' '.repeat(44), returnTrace].join('');
         const stages = [
             {
-                title: 'Submit the payroll file', from: 0, to: 1, movement: 'File → Originating bank',
+                title: 'Submit the payroll file', movement: 'Employer → Originating bank',
                 description: 'The payroll file contains two credit instructions. Its controls describe what was submitted. They do not prove settlement or that either employee was paid.',
                 records: [
                     ['File header · 1', lines[0], [['Record size', '94 characters'], ['Blocking factor', '10']]],
@@ -215,21 +215,21 @@ const AchTools = (() => {
                 ]
             },
             {
-                title: 'Settle between banks', from: 1, to: 3, movement: 'Originating bank → Operator → Receiving banks',
+                title: 'Settle between banks', movement: 'Originating bank → Operator → Receiving banks',
                 description: 'The operator distributes the entries and facilitates settlement. This extract isolates the payroll batch’s contribution to the banks’ positions. A real settlement report can combine other entries.',
                 records: [['Settlement extract', '2026-12-04  PAYROLL BATCH 0000001\nTRAINING BANK          DEBIT   ' + total +
                     '\nMAYA’S BANK            CREDIT  ' + mayaPay + '\nJORDAN’S BANK          CREDIT  ' + jordanPay,
                     [['Record format', 'Illustrative settlement extract'], ['What it proves', 'The interbank positions changed.']]]]
             },
             {
-                title: 'Post Maya’s credit', from: 3, to: 4, movement: 'Maya’s bank → Maya’s account',
+                title: 'Post Maya’s credit', movement: 'Maya’s bank → Maya’s account',
                 description: 'Maya’s bank records a matching credit on her account. Jordan’s bank cannot post his payment because his account is closed. Maya’s posting says nothing about Jordan’s outcome.',
                 records: [['Maya’s account extract', '2026-12-04  BOOKED CREDIT  ' + mayaPay +
                     '\nEMPLOYEE  EMP-001\nTRACE     ' + maya['Trace number'],
                     [['Record format', 'Illustrative account extract'], ['What it proves', 'Maya’s credit posted.']]]]
             },
             {
-                title: 'Return Jordan’s entry', from: 3, to: 1, movement: 'Jordan’s bank → Operator → Originating bank',
+                title: 'Return Jordan’s entry', movement: 'Jordan’s bank → Operator → Originating bank',
                 description: 'Jordan’s bank originates a return with reason R02 (account closed). Match the original trace in its addenda to record 6. The return is a separate event for Jordan’s amount, and Maya’s credit stays posted.',
                 records: [
                     ['Return addenda · 99', returnAddenda,
@@ -238,67 +238,165 @@ const AchTools = (() => {
                 ]
             }
         ];
-        const actors = ['Employer', 'Originating bank', 'ACH operator', 'Receiving banks', 'Employee accounts'];
-        root.innerHTML = header('ACH Payroll Journey', 'Follow one payroll batch from the file to two different employee outcomes.') +
-            '<p class="ach-journey-note">Synthetic training records. ACH lines use fixed-width fields. Settlement and posting excerpts are illustrative reports.</p>' +
-            '<nav class="ach-journey-steps ach-actions" aria-label="Payroll steps">' + stages.map((stage, index) =>
-                '<button class="ach-select" type="button">' + (index + 1) + ' · ' + stage.title + '</button>').join('') + '</nav>' +
-            '<div class="ach-journey-layout"><section class="ach-panel" aria-labelledby="ach-journey-title">' +
+        const actors = [
+            { name: 'Employer', label: 'Payroll file', icon: 'office', wide: [12, 55], narrow: [16, 25] },
+            { name: 'Originating bank', label: 'ODFI', icon: 'bank', wide: [30, 32], narrow: [48, 16] },
+            { name: 'ACH operator', label: 'Clearing', icon: 'operator', wide: [48, 57], narrow: [79, 32] },
+            { name: 'Receiving banks', label: 'RDFIs', icon: 'bank', wide: [67, 33], narrow: [47, 49] },
+            { name: 'Maya', label: 'Employee account', icon: 'account', wide: [87, 23], narrow: [19, 75] },
+            { name: 'Jordan', label: 'Employee account', icon: 'account', wide: [86, 72], narrow: [77, 75] }
+        ];
+        const routes = [[0, 1], [1, 2, 3], [3, 4], [3, 2, 1]];
+        const links = [[0, 1], [1, 2], [2, 3], [3, 4], [3, 5]];
+        const chapterLabels = ['Payroll file', 'Settlement', 'Employee credit', 'Return'];
+        root.innerHTML =
+            '<header class="payroll-heading"><a class="emerald-link ach-back" href="/payment-rails/ach/">&larr; U.S. ACH</a>' +
+            '<h1 class="section-title">ACH Payroll Journey</h1><p>Follow two salaries from one payroll file to two different outcomes.</p></header>' +
+            '<div class="ach-journey-layout"><section class="payroll-visual" aria-label="Payroll payment map">' +
+            '<div class="payroll-map-header"><p id="ach-journey-progress"></p><button class="payroll-replay" type="button">↻ Replay route</button></div>' +
+            '<div class="payroll-map" aria-hidden="true"><canvas></canvas><ol class="ach-journey-actors">' +
+            actors.map(actor => '<li><div class="payroll-model payroll-model--' + actor.icon + '"><i></i><b></b></div>' +
+                '<strong>' + actor.name + '</strong><small>' + actor.label + '</small></li>').join('') +
+            '</ol><span class="payroll-packet"></span></div>' +
+            '<p class="ach-journey-movement" id="ach-journey-movement"></p>' +
+            '<dl class="payroll-metrics"><div><dt>Payroll batch</dt><dd>' + total + '</dd></div><div><dt>Maya · posted</dt><dd id="payroll-posted">—</dd></div>' +
+            '<div><dt>Jordan · returned</dt><dd id="payroll-returned">—</dd></div></dl>' +
+            '<nav class="ach-journey-steps" aria-label="Payroll steps">' + chapterLabels.map((label, i) =>
+                '<button type="button"><span>' + (i + 1) + '</span>' + label + '</button>').join('') + '</nav></section>' +
+            '<aside class="payroll-inspector" aria-labelledby="ach-journey-title">' +
             '<h2 id="ach-journey-title" aria-live="polite"></h2><p id="ach-journey-description"></p>' +
-            '<ol class="ach-journey-actors">' + actors.map(actor => '<li>' + actor + '</li>').join('') + '</ol>' +
-            '<div class="ach-journey-track" aria-hidden="true"></div><p class="ach-journey-movement" id="ach-journey-movement"></p></section>' +
-            '<section class="ach-panel" aria-labelledby="ach-evidence-title"><h2 id="ach-evidence-title">Records</h2>' +
-            '<div class="ach-actions" id="ach-evidence-buttons" role="group" aria-label="Choose a record"></div>' +
-            '<div id="ach-evidence"></div></section></div>' +
-            '<div class="ach-actions"><button class="ach-select" type="button" id="ach-journey-prev">← Previous step</button>' +
-            '<button class="emerald-link" type="button" id="ach-journey-next">Next step →</button></div>' +
-            '<div class="ach-actions"><a class="emerald-link" href="/payment-rails/ach/explorer/">Open the ACH File Explorer</a>' +
-            '<a class="emerald-link" href="https://www.nacha.org/system/files/2023-08/NACHA_ISO20022_Guide_camt.053_returns%2008-09-23.pdf#page=48">Nacha return record guide</a></div>';
+            '<div class="payroll-evidence"><label for="ach-evidence-buttons">Evidence record</label>' +
+            '<select id="ach-evidence-buttons"></select><div id="ach-evidence"></div></div>' +
+            '<div class="payroll-nav"><button class="ach-select" type="button" id="ach-journey-prev">← Back</button>' +
+            '<button class="emerald-link" type="button" id="ach-journey-next">Next step →</button></div></aside></div>' +
+            '<footer class="payroll-footer"><p>Synthetic training records. Settlement and account posting excerpts are illustrative.</p>' +
+            '<div class="ach-actions"><a class="emerald-link" href="/payment-rails/ach/explorer/">ACH File Explorer</a>' +
+            '<a class="emerald-link" href="https://www.nacha.org/system/files/2023-08/NACHA_ISO20022_Guide_camt.053_returns%2008-09-23.pdf#page=48">Nacha return record guide</a></div></footer>';
 
         const stepButtons = [...root.querySelectorAll('.ach-journey-steps button')];
         const actorNodes = [...root.querySelectorAll('.ach-journey-actors li')];
         const movement = root.querySelector('#ach-journey-movement');
-        const track = root.querySelector('.ach-journey-track');
-        const recordButtons = root.querySelector('#ach-evidence-buttons');
+        const map = root.querySelector('.payroll-map');
+        const canvas = map.querySelector('canvas');
+        const packet = map.querySelector('.payroll-packet');
+        const recordPicker = root.querySelector('#ach-evidence-buttons');
         const evidence = root.querySelector('#ach-evidence');
         const previous = root.querySelector('#ach-journey-prev');
         const next = root.querySelector('#ach-journey-next');
         let index = 0;
+        let packetMotion;
+        let mapSize = '';
+
+        function drawRoute(replay) {
+            const { width, height } = map.getBoundingClientRect();
+            if (!width || !height) return;
+            mapSize = width + 'x' + height;
+            const scale = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            ctx.scale(scale, scale);
+            const points = actors.map((actor, i) => {
+                const [x, y] = width < 470 ? actor.narrow : actor.wide;
+                actorNodes[i].style.left = x + '%';
+                actorNodes[i].style.top = y + '%';
+                return [x * width / 100, y * height / 100];
+            });
+            const route = routes[index];
+            const color = index === 3 ? '#ffba83' : '#87efd0';
+            function stroke(path, ink, lineWidth, dash = []) {
+                ctx.beginPath();
+                path.forEach((node, i) => {
+                    const [x, y] = points[node];
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = lineWidth;
+                ctx.lineJoin = 'round';
+                ctx.setLineDash(dash);
+                ctx.stroke();
+            }
+            links.forEach(link => stroke(link, 'rgba(191, 237, 219, .4)', 1.5, [5, 6]));
+            stroke(route, index === 3 ? 'rgba(255, 186, 131, .15)' : 'rgba(135, 239, 208, .18)', 9);
+            stroke(route, color, 2.5);
+            for (let i = 1; i < route.length; i++) {
+                const [x1, y1] = points[route[i - 1]];
+                const [x2, y2] = points[route[i]];
+                ctx.save();
+                ctx.translate((x1 + x2) / 2, (y1 + y2) / 2);
+                ctx.rotate(Math.atan2(y2 - y1, x2 - x1));
+                ctx.beginPath();
+                ctx.moveTo(-4, -5);
+                ctx.lineTo(5, 0);
+                ctx.lineTo(-4, 5);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            }
+            packetMotion?.cancel();
+            packet.hidden = true;
+            if (!replay || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            packet.style.background = color;
+            packet.hidden = false;
+            packetMotion = packet.animate(route.map(node => {
+                const [x, y] = points[node];
+                return { transform: 'translate(' + x + 'px,' + y + 'px) rotate(45deg)' };
+            }), { duration: route.length > 2 ? 1350 : 950, easing: 'ease-in-out' });
+            packetMotion.onfinish = () => { packet.hidden = true; };
+        }
+
         function showRecord(recordIndex) {
             const [label, raw, decoded] = stages[index].records[recordIndex];
-            [...recordButtons.children].forEach((button, i) => button.setAttribute('aria-pressed', i === recordIndex));
-            evidence.innerHTML = '<pre tabindex="0" aria-label="' + escape(label) + '"><code>' + escape(raw) + '</code></pre>' +
-                '<dl class="ach-fields">' + decoded.map(([field, value]) =>
+            let code = escape(raw);
+            if (index === 3) {
+                const start = recordIndex === 0 ? 6 : 79;
+                const end = start + originalTrace.length;
+                code = escape(raw.slice(0, start)) + '<mark>' + escape(raw.slice(start, end)) + '</mark>' + escape(raw.slice(end));
+            }
+            evidence.innerHTML = '<pre tabindex="0" aria-label="' + escape(label) + '"><code>' + code + '</code></pre>' +
+                '<dl class="payroll-decoded">' + decoded.map(([field, value]) =>
                     '<div><dt>' + escape(field) + '</dt><dd>' + escape(value) + '</dd></div>').join('') + '</dl>';
         }
         function showStep(step) {
             index = step;
             const stage = stages[index];
-            stepButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+            root.querySelector('.payroll-visual').dataset.stage = index;
+            stepButtons.forEach((button, i) => {
+                button.setAttribute('aria-pressed', i === index);
+                button.classList.toggle('is-past', i < index);
+            });
+            root.querySelector('#ach-journey-progress').textContent = 'Step ' + (index + 1) + ' of ' + stages.length;
             root.querySelector('#ach-journey-title').textContent = stage.title;
             root.querySelector('#ach-journey-description').textContent = stage.description;
-            actorNodes.forEach((actor, i) => actor.classList.toggle('is-involved',
-                i >= Math.min(stage.from, stage.to) && i <= Math.max(stage.from, stage.to)));
-            track.style.setProperty('--ach-from', (stage.from * 20 + 10) + '%');
-            track.style.setProperty('--ach-to', (stage.to * 20 + 10) + '%');
-            track.innerHTML = '<span></span>';
+            actorNodes.forEach((actor, i) => actor.classList.toggle('is-involved', routes[index].includes(i) || (i === 5 && index === 3)));
+            actorNodes[4].querySelector('small').textContent = index >= 2 ? 'Credit posted' : actors[4].label;
+            actorNodes[5].querySelector('small').textContent = index === 3 ? 'Account closed' : actors[5].label;
             movement.textContent = stage.movement;
-            recordButtons.innerHTML = stage.records.map(([label], i) =>
-                '<button class="ach-select" type="button" data-record="' + i + '">' + escape(label) + '</button>').join('');
+            root.querySelector('#payroll-posted').textContent = index >= 2 ? mayaPay : '—';
+            root.querySelector('#payroll-returned').textContent = index === 3 ? jordanPay + ' · R02' : '—';
+            recordPicker.innerHTML = stage.records.map(([label], i) => '<option value="' + i + '">' + escape(label) + '</option>').join('');
             showRecord(0);
             previous.disabled = index === 0;
-            next.textContent = index === stages.length - 1 ? 'Restart journey' : 'Next step →';
+            next.textContent = index === stages.length - 1 ? 'Restart journey' : 'Next: ' + chapterLabels[index + 1] + ' →';
+            drawRoute(true);
         }
-        recordButtons.addEventListener('click', event => {
-            const button = event.target.closest('button[data-record]');
-            if (button) showRecord(Number(button.dataset.record));
-        });
+        recordPicker.addEventListener('change', () => showRecord(Number(recordPicker.value)));
         stepButtons.forEach((button, i) => button.addEventListener('click', () => showStep(i)));
+        root.querySelector('.payroll-replay').addEventListener('click', () => drawRoute(true));
         previous.addEventListener('click', () => {
             showStep(index - 1);
             if (previous.disabled) next.focus();
         });
         next.addEventListener('click', () => showStep((index + 1) % stages.length));
+        const observer = new ResizeObserver(() => {
+            if (!map.isConnected) return observer.disconnect();
+            const { width, height } = map.getBoundingClientRect();
+            if (mapSize !== width + 'x' + height) drawRoute(false);
+        });
+        observer.observe(map);
         showStep(0);
     }
 
