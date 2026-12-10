@@ -39,6 +39,8 @@ Real ACH records are fixed-width, **94 characters each**. Dollar amounts are rep
 
 {{embed:ach:explorer}}
 
+{{embed:ach:payroll-journey|Follow the same file through settlement, posting, and return}}
+
 [Source: Nacha’s ACH File Details](https://achdevguide.nacha.org/ach-file-details)
 
 {{embed:workshop:ach-fix-payroll|Practice repairing a payroll file}}

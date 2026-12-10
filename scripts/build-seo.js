@@ -62,7 +62,7 @@ function mapHref(spec) {
     const kind = parts[0], arg = parts[1];
     if (kind === 'article' && arg) return `/library/${arg}/`;
     if (kind === 'page' && arg) return `/${arg}/`;
-    if (kind === 'ach' && (arg === 'explorer' || arg === 'iso-bridge')) return `/payment-rails/ach/${arg}/`;
+    if (kind === 'ach' && ['explorer', 'iso-bridge', 'payroll-journey'].includes(arg)) return `/payment-rails/ach/${arg}/`;
     if (kind === 'workshop' && /^[a-z0-9-]+$/.test(arg || '')) return `/workshop/${arg}/`;
     if (kind === 'explorer') return `/playground/`;
     if (kind === 'playground') return `/playground/`;
@@ -454,6 +454,8 @@ simple('payment-rails/ach/explorer', 'ACH File Explorer', 'Inspect a two-credit 
 simple('payment-rails/ach/iso-bridge', 'From ISO 20022 to ACH', 'Compare a pain.001 instruction for Invoice 0042 with the corresponding U.S. ACH entry and addenda.',
     '<div class="ach-actions"><a class="emerald-link ach-back" href="/payment-rails/ach/">&larr; Back to U.S. ACH</a><a class="emerald-link" href="/library/ach-iso-mapping/">ACH mapping lesson</a></div>');
 simple('playground', 'Live Translator', 'Translate between ISO 20022 (MX) and SWIFT MT: pacs.008 and MT103, pain.001 and MT101, camt.053 and MT940 and more, checked field by field.');
+simple('payment-rails/ach/payroll-journey', 'ACH Payroll Journey', 'Step through an ACH payroll file, interbank settlement, an employee credit and an account-closed return.',
+    '<p><a class="emerald-link ach-back" href="/payment-rails/ach/">&larr; Back to U.S. ACH</a> <a class="emerald-link" href="/payment-rails/ach/explorer/">Inspect the sample file</a></p>');
 simple('history', 'History', 'How money became information: five chapters from the first ledgers to ISO 20022.',
     `<p><a href="/history/evolution-of-payments/">Start with Chapter 1</a></p>
     <ol>${chapters.map(c => `<li><a href="/history/${c.slug}/">${esc(c.title)}</a></li>`).join('')}</ol>`);

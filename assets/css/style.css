@@ -3776,6 +3776,79 @@ body.kinetic-ready .hero-stage .hero-cta { animation-delay: 0.98s; }
     max-width: 100%;
 }
 .ach-select { cursor: pointer; }
+.ach-journey-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 16px;
+}
+.ach-journey-layout .ach-panel { min-width: 0; margin-block: 0; }
+.ach-journey-layout .ach-panel h2 { margin-bottom: 8px; }
+.ach-journey-note { color: var(--text-muted); }
+.ach-journey-actors {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+    margin: 18px 0 12px;
+    list-style: none;
+}
+.ach-journey-actors li {
+    display: grid;
+    place-items: center;
+    min-height: 68px;
+    padding: 8px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-weight: 600;
+}
+.ach-journey-actors .is-involved {
+    background: var(--glow-soft);
+    border-color: var(--primary);
+    color: var(--primary-text);
+}
+.ach-journey-movement {
+    padding: 8px 12px;
+    border-inline-start: 3px solid var(--primary);
+    background: var(--glow-faint);
+    color: var(--primary-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.ach-journey-track {
+    position: relative;
+    height: 2px;
+    margin: 16px 0;
+    background: var(--border);
+}
+.ach-journey-track span {
+    position: absolute;
+    top: 50%;
+    left: var(--ach-to);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    transform: translate(-50%, -50%);
+    animation: ach-travel 650ms ease-in-out;
+}
+@keyframes ach-travel { from { left: var(--ach-from); } }
+.ach-tool button.emerald-link { border: 0; cursor: pointer; }
+.ach-journey-steps button, #ach-evidence-buttons button, #ach-journey-prev { min-height: 44px; }
+#ach-journey-prev:disabled { opacity: .6; cursor: default; }
+@media (max-width: 900px) {
+    .ach-journey-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+    .ach-journey-actors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ach-journey-track { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ach-journey-track span { animation: none; }
+}
 .ach-select:is(:hover, [aria-pressed="true"]) {
     border-color: var(--primary);
     background: var(--glow-soft);

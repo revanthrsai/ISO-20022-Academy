@@ -1,7 +1,7 @@
 // ===========================================================================
 // toc.data.js  —  GENERATED FILE. DO NOT EDIT BY HAND.
 // ===========================================================================
-// Built by scripts/build-toc.js on 2026-12-08 from 68 files in /content.
+// Built by scripts/build-toc.js on 2026-12-10 from 68 files in /content.
 // To change an article's listing, edit its frontmatter and rebuild
 // (Netlify does this automatically on deploy; locally: node scripts/build-toc.js).
 // ---------------------------------------------------------------------------

@@ -46,12 +46,14 @@ function goRoute(route) {
 const ACH_ROUTES = {
     ach: '/payment-rails/ach',
     'ach-explorer': '/payment-rails/ach/explorer',
-    'ach-bridge': '/payment-rails/ach/iso-bridge'
+    'ach-bridge': '/payment-rails/ach/iso-bridge',
+    'ach-journey': '/payment-rails/ach/payroll-journey'
 };
 
 // Tab titles follow the view, so bookmarks and history read properly.
 const PAGE_TITLES = {
     'ach-explorer': 'ACH File Explorer', 'ach-bridge': 'From ISO 20022 to ACH',
+    'ach-journey': 'ACH Payroll Journey',
     library: 'Library', history: 'History', playground: 'Live Translator', workshop: 'Workshop', 'payment-rails': 'Payment Rails',
     glossary: 'Glossary', dictionary: 'Dictionary', 'whats-new': "What's new", journey: 'The life of a payment', ach: 'U.S. ACH'
 };
@@ -72,6 +74,7 @@ const PAGES = {
     ach: '<div class="page" id="ach-root"></div>',
     'ach-explorer': '<div class="page ach-tool" id="ach-tool"></div>',
     'ach-bridge': '<div class="page ach-tool" id="ach-tool"></div>',
+    'ach-journey': '<div class="page ach-tool" id="ach-tool"></div>',
     history: `
         <div class="page history-page">
             <div class="hero-stage">
@@ -321,6 +324,7 @@ const NAV_PARENT = {
     ach: 'payment-rails',
     'ach-explorer': 'payment-rails',
     'ach-bridge': 'payment-rails',
+    'ach-journey': 'payment-rails',
     glossary: 'reference',
     dictionary: 'reference',
     journey: 'library',
@@ -575,7 +579,7 @@ function navigate(page, evt) {
         document.getElementById('payment-rails-grid').innerHTML = Articles.railsIndexHtml();
     } else if (page === 'ach') {
         document.getElementById('ach-root').innerHTML = Articles.achIndexHtml();
-    } else if (page === 'ach-explorer' || page === 'ach-bridge') {
+    } else if (Object.hasOwn(ACH_ROUTES, page)) {
         AchTools.mount(document.getElementById('ach-tool'), page);
     } else if (page === 'whats-new') {
         renderUpdates();

@@ -1,6 +1,7 @@
 /* Training examples for U.S. ACH. Record positions are one-based in the UI. */
 const AchTools = (() => {
     const activities = [
+        ['/payment-rails/ach/payroll-journey/', 'ACH Payroll Journey', 'Step through the payroll file, settlement, an employee credit, and one returned salary.'],
         ['/payment-rails/ach/explorer/', 'ACH File Explorer', 'Inspect a payroll file one record at a time and see why a batch fails its checks.'],
         ['/payment-rails/ach/iso-bridge/', 'From ISO 20022 to ACH', 'Follow Invoice 0042 from a pain.001 instruction into an ACH entry and addenda.'],
         ['/workshop/ach-fix-payroll/', 'Fix the Payroll File', 'Recalculate the control fields without changing anyone’s pay.'],
@@ -186,9 +187,127 @@ const AchTools = (() => {
         show(0);
     }
 
+
+    function mountJourney(root) {
+        const lines = payroll(false);
+        const maya = values(employees[0]);
+        const jordan = values(employees[1]);
+        const currency = cents => (Number(cents) / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        const total = currency(totals.credit);
+        const mayaPay = currency(maya['Amount in cents']);
+        const jordanPay = currency(jordan['Amount in cents']);
+        const originalTrace = jordan['Trace number'];
+        const returningBank = jordan['Receiving DFI ID'];
+        // Type 99 uses a different layout from the type 05 addenda in the Explorer.
+        const returnTrace = returningBank + number(1, 7);
+        const returnAddenda = ['7', '99', 'R02', originalTrace, ' '.repeat(6), returningBank, ' '.repeat(44), returnTrace].join('');
+        const stages = [
+            {
+                title: 'Submit the payroll file', from: 0, to: 1, movement: 'File → Originating bank',
+                description: 'The payroll file contains two credit instructions. Its controls describe what was submitted. They do not prove settlement or that either employee was paid.',
+                records: [
+                    ['File header · 1', lines[0], [['Record size', '94 characters'], ['Blocking factor', '10']]],
+                    ['Batch header · 5', lines[1], [['SEC code', 'PPD'], ['Effective entry date', '4 Dec 2026 (261204)']]],
+                    ['Maya’s entry · 6', employees[0], [['Amount', mayaPay], ['Original trace', maya['Trace number']]]],
+                    ['Jordan’s entry · 6', employees[1], [['Amount', jordanPay], ['Original trace', originalTrace]]],
+                    ['Batch control · 8', lines[4], [['Entry and addenda count', totals.count], ['Credit total', total]]],
+                    ['File control · 9', lines[5], [['Batch count', '1'], ['Credit total', total]]]
+                ]
+            },
+            {
+                title: 'Settle between banks', from: 1, to: 3, movement: 'Originating bank → Operator → Receiving banks',
+                description: 'The operator distributes the entries and facilitates settlement. This extract isolates the payroll batch’s contribution to the banks’ positions. A real settlement report can combine other entries.',
+                records: [['Settlement extract', '2026-12-04  PAYROLL BATCH 0000001\nTRAINING BANK          DEBIT   ' + total +
+                    '\nMAYA’S BANK            CREDIT  ' + mayaPay + '\nJORDAN’S BANK          CREDIT  ' + jordanPay,
+                    [['Record format', 'Illustrative settlement extract'], ['What it proves', 'The interbank positions changed.']]]]
+            },
+            {
+                title: 'Post Maya’s credit', from: 3, to: 4, movement: 'Maya’s bank → Maya’s account',
+                description: 'Maya’s bank records a matching credit on her account. Jordan’s bank cannot post his payment because his account is closed. Maya’s posting says nothing about Jordan’s outcome.',
+                records: [['Maya’s account extract', '2026-12-04  BOOKED CREDIT  ' + mayaPay +
+                    '\nEMPLOYEE  EMP-001\nTRACE     ' + maya['Trace number'],
+                    [['Record format', 'Illustrative account extract'], ['What it proves', 'Maya’s credit posted.']]]]
+            },
+            {
+                title: 'Return Jordan’s entry', from: 3, to: 1, movement: 'Jordan’s bank → Operator → Originating bank',
+                description: 'Jordan’s bank originates a return with reason R02 (account closed). Match the original trace in its addenda to record 6. The return is a separate event for Jordan’s amount, and Maya’s credit stays posted.',
+                records: [
+                    ['Return addenda · 99', returnAddenda,
+                        [['Columns 4–6 · reason', 'R02 · Account closed'], ['Columns 7–21 · original trace', originalTrace], ['Columns 80–94 · return trace', returnTrace]]],
+                    ['Jordan’s original entry · 6', employees[1], [['Original trace', originalTrace], ['Returned amount', jordanPay]]]
+                ]
+            }
+        ];
+        const actors = ['Employer', 'Originating bank', 'ACH operator', 'Receiving banks', 'Employee accounts'];
+        root.innerHTML = header('ACH Payroll Journey', 'Follow one payroll batch from the file to two different employee outcomes.') +
+            '<p class="ach-journey-note">Synthetic training records. ACH lines use fixed-width fields. Settlement and posting excerpts are illustrative reports.</p>' +
+            '<nav class="ach-journey-steps ach-actions" aria-label="Payroll steps">' + stages.map((stage, index) =>
+                '<button class="ach-select" type="button">' + (index + 1) + ' · ' + stage.title + '</button>').join('') + '</nav>' +
+            '<div class="ach-journey-layout"><section class="ach-panel" aria-labelledby="ach-journey-title">' +
+            '<h2 id="ach-journey-title" aria-live="polite"></h2><p id="ach-journey-description"></p>' +
+            '<ol class="ach-journey-actors">' + actors.map(actor => '<li>' + actor + '</li>').join('') + '</ol>' +
+            '<div class="ach-journey-track" aria-hidden="true"></div><p class="ach-journey-movement" id="ach-journey-movement"></p></section>' +
+            '<section class="ach-panel" aria-labelledby="ach-evidence-title"><h2 id="ach-evidence-title">Records</h2>' +
+            '<div class="ach-actions" id="ach-evidence-buttons" role="group" aria-label="Choose a record"></div>' +
+            '<div id="ach-evidence"></div></section></div>' +
+            '<div class="ach-actions"><button class="ach-select" type="button" id="ach-journey-prev">← Previous step</button>' +
+            '<button class="emerald-link" type="button" id="ach-journey-next">Next step →</button></div>' +
+            '<div class="ach-actions"><a class="emerald-link" href="/payment-rails/ach/explorer/">Open the ACH File Explorer</a>' +
+            '<a class="emerald-link" href="https://www.nacha.org/system/files/2023-08/NACHA_ISO20022_Guide_camt.053_returns%2008-09-23.pdf#page=48">Nacha return record guide</a></div>';
+
+        const stepButtons = [...root.querySelectorAll('.ach-journey-steps button')];
+        const actorNodes = [...root.querySelectorAll('.ach-journey-actors li')];
+        const movement = root.querySelector('#ach-journey-movement');
+        const track = root.querySelector('.ach-journey-track');
+        const recordButtons = root.querySelector('#ach-evidence-buttons');
+        const evidence = root.querySelector('#ach-evidence');
+        const previous = root.querySelector('#ach-journey-prev');
+        const next = root.querySelector('#ach-journey-next');
+        let index = 0;
+        function showRecord(recordIndex) {
+            const [label, raw, decoded] = stages[index].records[recordIndex];
+            [...recordButtons.children].forEach((button, i) => button.setAttribute('aria-pressed', i === recordIndex));
+            evidence.innerHTML = '<pre tabindex="0" aria-label="' + escape(label) + '"><code>' + escape(raw) + '</code></pre>' +
+                '<dl class="ach-fields">' + decoded.map(([field, value]) =>
+                    '<div><dt>' + escape(field) + '</dt><dd>' + escape(value) + '</dd></div>').join('') + '</dl>';
+        }
+        function showStep(step) {
+            index = step;
+            const stage = stages[index];
+            stepButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+            root.querySelector('#ach-journey-title').textContent = stage.title;
+            root.querySelector('#ach-journey-description').textContent = stage.description;
+            actorNodes.forEach((actor, i) => actor.classList.toggle('is-involved',
+                i >= Math.min(stage.from, stage.to) && i <= Math.max(stage.from, stage.to)));
+            track.style.setProperty('--ach-from', (stage.from * 20 + 10) + '%');
+            track.style.setProperty('--ach-to', (stage.to * 20 + 10) + '%');
+            track.innerHTML = '<span></span>';
+            movement.textContent = stage.movement;
+            recordButtons.innerHTML = stage.records.map(([label], i) =>
+                '<button class="ach-select" type="button" data-record="' + i + '">' + escape(label) + '</button>').join('');
+            showRecord(0);
+            previous.disabled = index === 0;
+            next.textContent = index === stages.length - 1 ? 'Restart journey' : 'Next step →';
+        }
+        recordButtons.addEventListener('click', event => {
+            const button = event.target.closest('button[data-record]');
+            if (button) showRecord(Number(button.dataset.record));
+        });
+        stepButtons.forEach((button, i) => button.addEventListener('click', () => showStep(i)));
+        previous.addEventListener('click', () => {
+            showStep(index - 1);
+            if (previous.disabled) next.focus();
+        });
+        next.addEventListener('click', () => showStep((index + 1) % stages.length));
+        showStep(0);
+    }
+
     return {
         activitiesHtml,
         mountRepair,
-        mount: (root, page) => page === 'ach-explorer' ? mountExplorer(root) : mountBridge(root)
+        mount: (root, page) => {
+            const render = { 'ach-explorer': mountExplorer, 'ach-bridge': mountBridge, 'ach-journey': mountJourney };
+            render[page](root);
+        }
     };
 })();

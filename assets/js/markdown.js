@@ -122,9 +122,13 @@ const Articles = (function () {
                      title: labels[arg] || ('Open ' + esc(arg)),
                      sub: 'Jump to the interactive ' + esc(arg) + ' view.' };
         }
-        if (kind === 'ach' && (arg === 'explorer' || arg === 'iso-bridge')) {
-            const title = arg === 'explorer' ? 'ACH File Explorer' : 'From ISO 20022 to ACH';
-            const page = arg === 'explorer' ? 'ach-explorer' : 'ach-bridge';
+        const achTools = {
+            explorer: ['ach-explorer', 'ACH File Explorer'],
+            'iso-bridge': ['ach-bridge', 'From ISO 20022 to ACH'],
+            'payroll-journey': ['ach-journey', 'ACH Payroll Journey']
+        };
+        if (kind === 'ach' && Object.hasOwn(achTools, arg)) {
+            const [page, title] = achTools[arg];
             return { onclick: `navigate('${page}')`, kicker: 'U.S. ACH', title, sub: 'Open the interactive example.' };
         }
         if (kind === 'workshop' && /^[a-z0-9-]+$/.test(arg || '')) {
