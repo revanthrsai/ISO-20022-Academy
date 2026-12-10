@@ -5867,10 +5867,7 @@ a.cs-lesson-row:focus-visible { box-shadow: var(--ring-strong); }
     padding: clamp(15px, 2.8vw, 32px);
     border: 1px solid #d6e1d6;
     border-radius: 24px;
-    background:
-        repeating-linear-gradient(151deg, transparent 0 33px, #5c9b7c24 34px 35px),
-        repeating-linear-gradient(29deg, transparent 0 33px, #5c9b7c24 34px 35px),
-        radial-gradient(ellipse at 55% 43%, #e6f0e7, #f1f6ef 61%, #faf9f3);
+    background: var(--surface);
     color: #24382e;
     box-shadow: 0 16px 36px -28px #456253;
 }

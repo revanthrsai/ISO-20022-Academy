@@ -225,7 +225,7 @@ const AchFileExplorer = (() => {
             '<section class="ax-panel ax-inspector" id="ax-inspector" aria-labelledby="ax-record-title"><div id="ax-record"></div></section>' +
             '<section class="ax-panel ax-checks" aria-labelledby="ax-check-title"><h2 id="ax-check-title">File checks</h2>' +
             '<p class="ax-muted">Structure and control totals. Entry amounts and routing checks cover ordinary PPD and CCD.</p><div id="ax-issues"></div></section></div>' +
-            '<section class="ax-learning" aria-labelledby="ax-learning-title"><h2 id="ax-learning-title">Use this file in a lesson</h2>' +
+            '<section class="ax-learning" aria-labelledby="ax-learning-title"><h2 id="ax-learning-title">Related ACH lessons and tools</h2>' +
             '<div class="ach-actions">' + link('/library/ach-read-first-file/', 'Read Your First ACH File') +
             link('/payment-rails/ach/payroll-journey/', 'Follow the Payroll Journey') +
             link('/payment-rails/ach/iso-bridge/', 'See how Invoice 0042 maps to ACH') +

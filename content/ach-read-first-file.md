@@ -19,11 +19,19 @@ This is a record diagram. It uses shortened labels for teaching and cannot be su
 
 ```text
 1  File header
-5  Batch header: payroll | PPD | 220
-6  Entry: Maya   | Credit | $1,200.00
-6  Entry: Jordan | Credit | $1,500.00
-8  Batch control: 2 entry/addenda records | $2,700.00 credits
-9  File control:  1 batch | 2 entry/addenda records | $2,700.00 credits
+5  Batch header
+   Payroll · PPD · 220
+6  Entry · Maya
+   Credit · $1,200.00
+6  Entry · Jordan
+   Credit · $1,500.00
+8  Batch control
+   2 entry/addenda records
+   $2,700.00 in credits
+9  File control
+   1 batch
+   2 entry/addenda records
+   $2,700.00 in credits
 ```
 
 The file header identifies the file. The batch header groups compatible entries. Each entry detail describes an individual transaction. A **type 7 addenda** record can carry extra information where allowed. The batch and file controls summarize counts and amounts, among other fields.
