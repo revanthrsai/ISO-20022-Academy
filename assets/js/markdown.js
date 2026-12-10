@@ -388,6 +388,7 @@ const Articles = (function () {
                 <div class="learn-hero-ctas">
                     ${first ? `<a class="learn-hero-cta learn-hero-cta-primary" href="/library/${first.id}/">Start with ACH Basics &rarr;</a>` : ''}
                     <a class="learn-hero-cta learn-hero-cta-primary" href="/glossary/?category=us-ach">Browse U.S. ACH terms &rarr;</a>
+                    <a class="learn-hero-cta learn-hero-cta-primary" href="/payment-rails/ach/explorer/">ACH File Explorer &rarr;</a>
                 </div>
             </section>
             <section class="learn-level" aria-labelledby="ach-practice">

@@ -76,66 +76,10 @@ const AchTools = (() => {
         return '<a class="emerald-link ach-back" href="/payment-rails/ach/">&larr; Back to U.S. ACH</a><header class="academy-home-intro"><h1 class="section-title">' + title + '</h1><p class="section-description">' + description + '</p></header>';
     }
 
-    function checks(lines) {
-        const batch = values(lines[4]);
-        const file = values(lines[5]);
-        const actual = summarize(lines.slice(2, 4));
-        const controls = (control, scope) => [
-            [scope + ' entry and addenda count', Number(control['Entry and addenda count']), actual.count],
-            [scope + ' entry hash', Number(control['Entry hash']), actual.hash],
-            [scope + ' debit total (cents)', Number(control['Debit total in cents']), actual.debit],
-            [scope + ' credit total (cents)', Number(control['Credit total in cents']), actual.credit]
-        ];
-        return [
-            ['94-character records', lines.filter(line => line.length === 94).length, lines.length],
-            ['Batch service class', batch['Service class'], values(lines[1])['Service class']],
-            ...controls(batch, 'Batch'),
-            ...controls(file, 'File'),
-            ['File batch count', Number(file['Batch count']), lines.filter(line => recordType(line) === '5').length],
-            ['File block count', Number(file['Block count']), lines.length / 10]
-        ].map(([label, found, expected]) => '<li><strong>' + (found === expected ? 'Pass' : 'Mismatch') +
-            '</strong> · ' + label + ' · recorded ' + found + (found === expected ? '' : ', expected ' + expected) + '</li>').join('');
-    }
-
     function mountExplorer(root) {
-        root.innerHTML = header('ACH File Explorer', 'A company sends two payroll credits in one batch. Read the fixed-width records, then switch files to see what happens when two control fields disagree with the entries.') +
-            '<div class="ach-actions"><label for="ach-file">Sample file</label><select id="ach-file"><option value="valid">Balanced payroll</option><option value="broken">Payroll with control errors</option></select><a class="emerald-link" id="ach-download" download>Download sample</a></div>' +
-            '<p>Synthetic training records. The checks below cover this single-batch example.</p>' +
-            '<div id="ach-record-buttons" class="ach-actions" role="group" aria-label="File records"></div>' +
-            '<section class="ach-panel" id="ach-record-detail" aria-labelledby="ach-record-title"></section>' +
-            '<section class="ach-panel" aria-labelledby="ach-check-title"><h2 id="ach-check-title">File checks</h2><ul id="ach-checks"></ul></section>' +
-            '<div class="ach-actions"><a class="emerald-link" href="/workshop/ach-fix-payroll/">Try fixing the payroll file &rarr;</a><a class="emerald-link" href="https://achdevguide.nacha.org/ach-file-details">Nacha ACH file details</a></div>';
-
-        const picker = root.querySelector('#ach-file');
-        const buttons = root.querySelector('#ach-record-buttons');
-        const detail = root.querySelector('#ach-record-detail');
-        let selected = 0;
-        let lines;
-        function showRecord() {
-            const line = lines[selected];
-            buttons.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', index === selected));
-            detail.innerHTML = '<h2 id="ach-record-title">' + names[recordType(line)] + ' · Record ' + (selected + 1) +
-                '</h2><pre tabindex="0"><code>' + escape(line) + '</code></pre><dl class="ach-fields">' +
-                fields(line).map(({name, start, end, value}) => '<div><dt>' + name + ' <small>(' + start +
-                    (start === end ? '' : '–' + end) + ')</small></dt><dd><code>' + (escape(value.trim()) || 'blank') + '</code></dd></div>').join('') + '</dl>';
-        }
-        function showFile() {
-            const broken = picker.value === 'broken';
-            lines = payroll(broken);
-            const download = root.querySelector('#ach-download');
-            download.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lines.join('\r\n') + '\r\n');
-            download.download = broken ? 'training-payroll-with-errors.ach' : 'training-payroll.ach';
-            buttons.innerHTML = lines.map((line, index) => '<button type="button" class="ach-select">' + (index + 1) +
-                ' · ' + names[recordType(line)] + '</button>').join('');
-            buttons.querySelectorAll('button').forEach((button, index) => button.addEventListener('click', () => {
-                selected = index;
-                showRecord();
-            }));
-            root.querySelector('#ach-checks').innerHTML = checks(lines);
-            showRecord();
-        }
-        picker.addEventListener('change', showFile);
-        showFile();
+        const invoice = entry('22', '23456789', '0000012345', 40000, '', 'EXAMPLE SUPPLIES', '1', 3);
+        const addenda = pack(7, ['7', '05', 'INV-0042', '0001', '0000003']);
+        AchFileExplorer.mount(root, { payroll, invoice, addenda, layouts, names, recordType, routingDigit, escape });
     }
 
     function mountRepair(root) {
@@ -304,7 +248,7 @@ const AchTools = (() => {
                 return [x * width / 100, y * height / 100];
             });
             const route = routes[index];
-            const color = index === 3 ? '#ffba83' : '#87efd0';
+            const color = index === 3 ? '#a65729' : '#137956';
             function stroke(path, ink, lineWidth, dash = []) {
                 ctx.beginPath();
                 path.forEach((node, i) => {
@@ -318,8 +262,8 @@ const AchTools = (() => {
                 ctx.setLineDash(dash);
                 ctx.stroke();
             }
-            links.forEach(link => stroke(link, 'rgba(191, 237, 219, .4)', 1.5, [5, 6]));
-            stroke(route, index === 3 ? 'rgba(255, 186, 131, .15)' : 'rgba(135, 239, 208, .18)', 9);
+            links.forEach(link => stroke(link, 'rgba(60, 103, 82, .45)', 1.5, [5, 6]));
+            stroke(route, index === 3 ? 'rgba(166, 87, 41, .15)' : 'rgba(19, 121, 86, .14)', 9);
             stroke(route, color, 2.5);
             for (let i = 1; i < route.length; i++) {
                 const [x1, y1] = points[route[i - 1]];

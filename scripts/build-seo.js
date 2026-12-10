@@ -445,6 +445,7 @@ simple('payment-rails/ach', 'U.S. ACH', 'Follow payroll, read an ACH file, and w
     <div class="learn-hero-ctas">
         <a class="learn-hero-cta learn-hero-cta-primary" href="/library/ach-basics/">Start with ACH Basics &rarr;</a>
         <a class="learn-hero-cta learn-hero-cta-primary" href="/glossary/?category=us-ach">Browse U.S. ACH terms &rarr;</a>
+        <a class="learn-hero-cta learn-hero-cta-primary" href="/payment-rails/ach/explorer/">ACH File Explorer &rarr;</a>
     </div>
     <section><h2>Try it yourself</h2><div class="learn-grid ach-activities">${achActivities}</div></section>
     ${achSections.map(s => `<section><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p>
